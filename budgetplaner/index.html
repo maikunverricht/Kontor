@@ -212,6 +212,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   <div id="auswertung" hidden>
     <div class="leiste glass">
       <label>Zeitraum <select id="zeitraum"></select></label>
+      <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
+      <label id="ebeneFeld" hidden>Ebene <select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
+      <label id="umbFeld" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
       <label>Kategorien <select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
       <span id="ausChips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
       <span class="sp"></span>
@@ -243,7 +246,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       </section>
       <section class="karte glass">
         <h2>Entwicklung des Kontostands</h2>
-        <p class="sub">Aufsummierter Saldo seit Beginn des Zeitraums.</p>
+        <p class="sub" id="kumSub">Aufsummierter Saldo seit Beginn des Zeitraums.</p>
         <div class="diagramm" id="dKum"></div>
       </section>
       <section class="karte glass breit budget">
@@ -320,13 +323,15 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
   S.map = S.map || {}; S.aus = S.aus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
-  S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles';
+  S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
+  if (S.ohneUmb == null) S.ohneUmb = true;
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
   function speichern(){
     try { localStorage.setItem(LS, JSON.stringify(S)); }
     catch(e){ toast('Der Browser-Speicher ist voll – die Datei bleibt nur bis zum Schließen der Seite geladen.'); }
   }
   function toast(t){
+    document.querySelectorAll('.toast').forEach(function(t){ t.remove(); });
     var el = document.createElement('div'); el.className = 'toast glass'; el.setAttribute('role', 'status'); el.textContent = t;
     document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 4200);
   }
@@ -376,9 +381,16 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     { k:'einnahme', n:'Einnahme (eigene Spalte)', re:[/^einnahmen?$|^eingang$|^gutschrift$|^haben$|^credit$|^income$/i, /einnahme|einzahlung/i] },
     { k:'ausgabe', n:'Ausgabe (eigene Spalte)', re:[/^ausgaben?$|^abgang$|^lastschrift$|^soll$|^debit$|^expense$/i, /ausgabe/i] },
     { k:'typ', n:'Art (Einnahme/Ausgabe)', re:[/^typ$|^art$|^type$|einnahme\s*\/\s*ausgabe|soll\s*\/\s*haben|umsatztyp|richtung/i] },
+    { k:'unterkategorie', n:'Unterkategorie', re:[/unterkategorie|subcategory|sub-kategorie/i] },
     { k:'kategorie', n:'Kategorie', re:[/kategorie|category|rubrik/i, /^gruppe|^bereich|^posten/i] },
     { k:'text', n:'Beschreibung', re:[/verwendungszweck|beschreibung|description/i, /buchungstext|^text|zweck|notiz|bezeichnung|memo|vermerk|details/i] },
-    { k:'partei', n:'Empfänger / Auftraggeber', re:[/beg[uü]nstigt|zahlungsempf|empf[aä]nger|payee/i, /auftraggeber|zahlungspflichtig|gegenpartei|h[aä]ndler|^name|gesch[aä]ft|partner/i] }
+    { k:'partei', n:'Empfänger / Auftraggeber', re:[/^beg(ue|ü|u)nstigt|zahlungsempf|empf[aä]nger|payee/i, /^auftraggeber|zahlungspflichtig|gegenpartei|h[aä]ndler|^name$|gesch[aä]ft|partner/i] },
+    /* Seit Maiks Export (Sparkasse „Alle Buchungen“, 01.12.2026): mehrere Konten, Kontostand, Umbuchungen und Verträge. */
+    { k:'konto', n:'Konto', re:[/^name referenzkonto|^kontoname|^konto$/i, /^referenzkonto|^auftragskonto|^eigenes konto/i] },
+    { k:'kontostand', n:'Kontostand', re:[/^kontostand|^saldo$|^balance/i] },
+    { k:'umbuchung', n:'Umbuchung (ja/nein)', re:[/umbuchung|^transfer/i] },
+    { k:'vertrag', n:'Vertrag', re:[/vertrag$|^contract$/i] },
+    { k:'turnus', n:'Vertragsturnus', re:[/turnus|rhythmus|intervall/i] }
   ];
   function spaltenName(i){ var s = ''; i++; while (i > 0) { var r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
   function breite(){ return S.roh ? S.roh.reduce(function(m, r){ return Math.max(m, r.length); }, 0) : 0; }
@@ -459,11 +471,17 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function typEinnahme(v){ var s = String(v).toLowerCase().trim(); return /einnahme|eingang|income|haben|gutschrift|ertrag|^\+|^h$|^e$|^ein/.test(s); }
 
   /* ───────── Buchungen bilden ───────── */
-  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '';
+  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [];
+  function wahr(v){ return v === true || (v !== '' && v != null && !/^(nein|n|no|false|falsch|0|-|–)$/i.test(String(v).trim())); }
+  function feld(r, i){ return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
   function bilden(){
-    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = '';
+    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = [];
     if (!S.roh) return;
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
+    var kontenSet = {};
+    rows.forEach(function(r){ var k = r && feld(r, m.konto); if (k) kontenSet[k] = 1; });
+    KONTEN = Object.keys(kontenSet).sort();
+    if (S.konto && !kontenSet[S.konto]) S.konto = '';
     var hatGetrennt = m.einnahme >= 0 || m.ausgabe >= 0;
     var roh = [];
     rows.forEach(function(r){
@@ -475,7 +493,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         if (e != null || a != null) b = Math.abs(e || 0) - Math.abs(a || 0);
         if (b == null && m.betrag >= 0) b = zahl(r[m.betrag]);
       } else if (m.betrag >= 0) b = zahl(r[m.betrag]);
+      if (S.konto && feld(r, m.konto) !== S.konto) return;
+      /* Kontostand laut Datei: auch Umbuchungen zählen hier mit. */
+      if (d && m.kontostand >= 0) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length }); }
       if (!d || b == null || b === 0) { UEBERSPRUNGEN++; return; }
+      if (m.umbuchung >= 0 && wahr(r[m.umbuchung])) { UMB++; if (S.ohneUmb) return; }
       roh.push({ d:d, b:b, r:r });
     });
     var negativ = roh.some(function(x){ return x.b < 0; });
@@ -483,7 +505,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     if (vz === 'auto') {
       if (hatGetrennt || negativ) vz = 'vorzeichen';
       else if (m.typ >= 0) vz = 'typ';
-      else { vz = 'ausgaben'; VZ_HINWEIS = 'Alle Beträge sind positiv und es gibt keine Spalte für die Art – sie werden als Ausgaben gezählt. Unter „Vorzeichen“ lässt sich das ändern.'; }
+      else { vz = 'ausgaben'; if (roh.length) VZ_HINWEIS = 'Alle Beträge sind positiv und es gibt keine Spalte für die Art – sie werden als Ausgaben gezählt. Unter „Vorzeichen“ lässt sich das ändern.'; }
     }
     roh.forEach(function(x){
       var r = x.r, b = x.b;
@@ -492,8 +514,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       else if (vz === 'umgekehrt') b = -b;
       var text = m.text >= 0 ? String(r[m.text] == null ? '' : r[m.text]) : '';
       var partei = m.partei >= 0 ? String(r[m.partei] == null ? '' : r[m.partei]) : '';
-      var kat = m.kategorie >= 0 ? String(r[m.kategorie] == null ? '' : r[m.kategorie]).trim() : '';
-      ALLE.push({ d:x.d, m:x.d.slice(0, 7), b:Math.round(b * 100) / 100, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b) });
+      var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie);
+      if (S.ebene === 'unter' && unter) kat = unter;
+      ALLE.push({ d:x.d, m:x.d.slice(0, 7), b:Math.round(b * 100) / 100, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
+        v:feld(r, m.vertrag), vt:feld(r, m.turnus) });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
@@ -557,6 +581,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     var fehlt = S.map.datum < 0 ? 'Datum' : (S.map.betrag < 0 && S.map.einnahme < 0 && S.map.ausgabe < 0) ? 'Betrag' : '';
     var hin = fehlt ? 'Bitte die Spalte für ' + fehlt + ' zuordnen.' : ALLE.length + ' Buchungen erkannt' + (UEBERSPRUNGEN ? ' · ' + UEBERSPRUNGEN + ' Zeilen ohne Datum oder Betrag übersprungen (z. B. Summen- oder Leerzeilen)' : '') + '.';
     if (VZ_HINWEIS) hin += ' ' + VZ_HINWEIS;
+    if (UMB) hin += ' ' + UMB + (UMB === 1 ? ' Umbuchung' : ' Umbuchungen') + ' zwischen eigenen Konten ' + (S.ohneUmb ? 'ausgenommen' : 'mitgezählt') + '.';
     $('#zHinweis').textContent = hin;
     $('#zHinweis').className = 'hinweis' + (fehlt || VZ_HINWEIS ? ' warn' : '');
     $('#zInfo').textContent = (S.datei ? S.datei.name + (S.datei.blatt ? ' · Blatt „' + S.datei.blatt + '“' : '') + ' · ' : '') + ALLE.length + ' Buchungen';
@@ -622,7 +647,20 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     return Object.keys(o).map(function(k){ return { k:k, s:o[k] }; }).sort(function(a, b){ return b.s - a.s; });
   }
   function norm(s){ return String(s).toLowerCase().replace(/\d+/g, ' ').replace(/[^a-zäöüß ]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' '); }
+  function turnusMonate(t){ t = String(t).toLowerCase(); return /halbj/.test(t) ? 6 : /quartal|viertelj/.test(t) ? 3 : /jahr|jähr|jaehr/.test(t) ? 12 : /woche/.test(t) ? .25 : /monat/.test(t) ? 1 : 0; }
   function festeKosten(L){
+    /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
+    if (L.some(function(x){ return x.v; })) {
+      var v = {};
+      L.forEach(function(x){ if (x.b < 0 && x.v) (v[x.v] || (v[x.v] = [])).push(x); });
+      return Object.keys(v).map(function(n){
+        var e = v[n], bs = e.map(function(x){ return -x.b; }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
+        var mon = {}; e.forEach(function(x){ mon[x.m] = 1; }); var ms = Object.keys(mon).sort(), nm = ms.length;
+        var span = monateZwischen(ms[0], ms[ms.length - 1]).length;
+        var rh = turnusMonate(e[e.length - 1].vt) || (nm < 2 ? 1 : span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : span / nm <= 7 ? 6 : 12);
+        return { n:n, k:e[e.length - 1].k, betrag:med, rhythmus:rh, monatlich:med / rh, letzte:e[e.length - 1].d, anzahl:e.length };
+      }).sort(function(a, b){ return b.monatlich - a.monatlich; });
+    }
     var g = {};
     L.forEach(function(x){
       if (x.b >= 0) return;
@@ -641,6 +679,25 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       aus.push({ n:g[k].n, k:e[e.length - 1].k, betrag:med, rhythmus:rhythmus, monatlich:med / rhythmus, letzte:e[e.length - 1].d, anzahl:e.length });
     });
     return aus.sort(function(a, b){ return b.monatlich - a.monatlich; });
+  }
+
+  /* Kontostand je Monatsende aus der Spalte Kontostand: je Konto der letzte Stand bis Monatsende
+     (bei gleichem Tag zählt die Reihenfolge der Datei, auf- oder absteigend), dann über die Konten summiert. */
+  function kontostaende(monate){
+    if (!KST.length || !monate.length) return null;
+    var ab = KST.length > 1 && KST[0].d > KST[KST.length - 1].d;   /* Export mit neuester Buchung oben */
+    var je = {};
+    KST.forEach(function(x){ (je[x.a] || (je[x.a] = [])).push(x); });
+    Object.keys(je).forEach(function(a){ je[a].sort(function(p, q){ return p.d < q.d ? -1 : p.d > q.d ? 1 : (ab ? q.i - p.i : p.i - q.i); }); });
+    return monate.map(function(m){
+      var ende = m + '-31', summe = null;
+      Object.keys(je).forEach(function(a){
+        var L = je[a], letzt = null;
+        for (var i = 0; i < L.length && L[i].d <= ende; i++) letzt = L[i];
+        if (letzt) summe = (summe || 0) + letzt.s;
+      });
+      return summe;
+    });
   }
 
   /* ───────── Diagramme ───────── */
@@ -846,9 +903,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     }).join('') : '<div class="befund" style="color:var(--text-2)">Keine Kategorie weicht deutlich ab.</div>');
   }
   function festeZeigen(fix){
-    var R = { 1:'monatlich', 3:'vierteljährlich', 12:'jährlich' };
+    var R = { .25:'wöchentlich', 1:'monatlich', 3:'vierteljährlich', 6:'halbjährlich', 12:'jährlich' };
     $('#dFix').innerHTML = fix.length ? '<table class="tab"><thead><tr><th>Zahlung</th><th>Kategorie</th><th class="z">Betrag</th><th>Rhythmus</th></tr></thead><tbody>'
-      + fix.map(function(x){ return '<tr><td class="t" title="' + esc(x.n) + '">' + esc(x.n) + '</td><td>' + esc(x.k) + '</td><td class="z">' + eur(x.betrag) + '</td><td>' + R[x.rhythmus] + '</td></tr>'; }).join('') + '</tbody></table>'
+      + fix.map(function(x){ return '<tr><td class="t" title="' + esc(x.n) + '">' + esc(x.n) + '</td><td>' + esc(x.k) + '</td><td class="z">' + eur(x.betrag) + '</td><td>' + (R[x.rhythmus] || '') + '</td></tr>'; }).join('') + '</tbody></table>'
       : '<div class="leer">Keine wiederkehrenden Zahlungen erkannt' + (S.map.text < 0 && S.map.partei < 0 ? ' – dafür braucht es eine Spalte Beschreibung oder Empfänger' : '') + '.</div>';
   }
   function empfaenger(L){
@@ -874,6 +931,16 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td></tr>'; }).join('') + '</tbody></table>'
       : '<div class="leer">Keine Buchungen gefunden.</div>';
     var w = $('#katWeg'); if (w) w.addEventListener('click', function(e){ e.preventDefault(); KAT_AKTIV = null; zeichnen(); });
+  }
+  function leisteFelder(){
+    var m = S.map;
+    $('#kontoFeld').hidden = KONTEN.length < 2 && !S.konto;
+    $('#konto').innerHTML = '<option value="">Alle Konten</option>' + KONTEN.map(function(k){ return '<option' + (k === S.konto ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+    $('#ebeneFeld').hidden = !(m.unterkategorie >= 0);
+    $('#ebene').value = S.ebene;
+    $('#umbFeld').hidden = !(m.umbuchung >= 0);
+    $('#ohneUmb').checked = !!S.ohneUmb;
+    $('#umbN').textContent = UMB ? '(' + UMB + ')' : '';
   }
   function ausAuswahl(){
     var kats = {}; ALLE.forEach(function(x){ kats[x.k] = 1; });
@@ -903,8 +970,15 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     zeichneSaldo($('#dSaldo'), M);
     var ein = 0, aus = 0; M.forEach(function(r){ ein += r.ein; aus += r.aus; });
     zeichneLinie($('#dQuote'), M.map(function(r){ return { m:r.m, v:r.quote * 100, tip:tipMonat(r) }; }), function(v){ return nf0.format(v) + ' %'; }, 'var(--ein)', { ref:ein > 0 ? (ein - aus) / ein * 100 : NaN, mitNull:true, label:'Sparquote je Monat', leer:'Keine Einnahmen im Zeitraum.' });
-    var kum = 0;
-    zeichneLinie($('#dKum'), M.map(function(r){ kum += r.saldo; return { m:r.m, v:kum, tip:'<b>' + monL(r.m) + '</b><div class="r"><span>Kontostand</span>' + eur(kum) + '</div><div class="r"><span>Saldo im Monat</span>' + eur(r.saldo) + '</div>' }; }), kurz, 'var(--ein)', { mitNull:true, label:'Kumulierter Saldo' });
+    var KS = kontostaende(G.monate);
+    if (KS) {
+      $('#kumSub').textContent = 'Kontostand laut Datei am Monatsende' + (KONTEN.length > 1 && !S.konto ? ', alle Konten zusammen' : '') + '.';
+      zeichneLinie($('#dKum'), M.map(function(r, i){ var v = KS[i]; return { m:r.m, v:v, tip:'<b>' + monL(r.m) + '</b><div class="r"><span>Kontostand</span>' + (v == null ? '–' : eur(v)) + '</div><div class="r"><span>Saldo im Monat</span>' + eur(r.saldo) + '</div>' }; }), kurz, 'var(--ein)', { mitNull:true, label:'Kontostand am Monatsende' });
+    } else {
+      $('#kumSub').textContent = 'Aufsummierter Saldo seit Beginn des Zeitraums.';
+      var kum = 0;
+      zeichneLinie($('#dKum'), M.map(function(r){ kum += r.saldo; return { m:r.m, v:kum, tip:'<b>' + monL(r.m) + '</b><div class="r"><span>Kontostand</span>' + eur(kum) + '</div><div class="r"><span>Saldo im Monat</span>' + eur(r.saldo) + '</div>' }; }), kurz, 'var(--ein)', { mitNull:true, label:'Kumulierter Saldo' });
+    }
     kategorien(L, M);
     budget();
     heatmap(L, G.monate);
@@ -918,11 +992,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function allesNeu(){
     bilden();
     var da = !!S.roh;
-    $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !ALLE.length; $('#bExport').hidden = !ALLE.length;
+    $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length;
     if (da) zuordnungZeigen();
-    if (ALLE.length) {
-      $('#dateiName').textContent = S.datei ? S.datei.name + ' · ' + datDe(ALLE[0].d) + ' – ' + datDe(ALLE[ALLE.length - 1].d) : '';
-      zeitraeume(); ausAuswahl(); zeichnen();
+    if (!$('#auswertung').hidden) {
+      $('#dateiName').textContent = S.datei ? S.datei.name + (ALLE.length ? ' · ' + datDe(ALLE[0].d) + ' – ' + datDe(ALLE[ALLE.length - 1].d) : '') : '';
+      zeitraeume(); ausAuswahl(); leisteFelder(); zeichnen();
     }
     speichern(); lesekopie();
   }
@@ -934,6 +1008,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   ['dragover', 'dragenter'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); $('#start').classList.add('drueber'); }); });
   ['dragleave', 'drop'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); $('#start').classList.remove('drueber'); }); });
   document.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) dateiLesen(f); });
+  $('#konto').addEventListener('change', function(e){ S.konto = e.target.value; KAT_AKTIV = null; allesNeu(); });
+  $('#ebene').addEventListener('change', function(e){ S.ebene = e.target.value; KAT_AKTIV = null; allesNeu(); });
+  $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   $('#katAus').addEventListener('change', function(e){ if (e.target.value) { S.aus[e.target.value] = 1; if (KAT_AKTIV === e.target.value) KAT_AKTIV = null; allesNeu(); } });
   $('#ausChips').addEventListener('click', function(e){ var b = e.target.closest('[data-ein]'); if (b) { delete S.aus[b.dataset.ein]; allesNeu(); } });
