@@ -109,6 +109,8 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .karte{padding:14px 16px 12px;min-width:0}
 .karte>h2{margin:0;font-size:15px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .karte>h2 .sp{flex:1}
+.kzr{font-size:12px!important;padding:3px 8px!important;width:auto;max-width:150px;color:var(--text-2);font-weight:500}
+.kzr.eigen{border-color:var(--geld)!important;color:var(--geld-text)}
 .karte>p.sub{margin:2px 0 10px;color:var(--text-2);font-size:12.5px}
 .legende{display:flex;gap:14px;font-size:12px;color:var(--text-2);font-weight:500}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -323,6 +325,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
   S.map = S.map || {}; S.aus = S.aus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
+  S.kz = S.kz || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
@@ -561,7 +564,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     S.kopfZeile = kopfFinden(rows);
     autoZuordnen();
     if (neu) S.vz = 'auto';
-    S.zeitraum = 'alles'; S.monat = null;
+    S.zeitraum = 'alles'; S.monat = null; S.kz = {};
     allesNeu();
     if (ALLE.length) toast(ALLE.length + ' Buchungen aus „' + S.datei.name + '“ eingelesen.');
     else toast('Keine Buchungen erkannt – bitte Datum und Betrag unter „Datei und Spalten“ zuordnen.');
@@ -631,13 +634,27 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     Object.keys(jahre).sort().reverse().forEach(function(j){ o.push(['j' + j, j]); });
     if (!o.some(function(x){ return x[0] === S.zeitraum; })) S.zeitraum = 'alles';
     $('#zeitraum').innerHTML = o.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === S.zeitraum ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    document.querySelectorAll('.kzr').forEach(function(sel){
+      var k = sel.dataset.karte, v = S.kz[k] || '';
+      if (v && !o.some(function(x){ return x[0] === v; })) { delete S.kz[k]; v = ''; }
+      sel.innerHTML = '<option value="">wie oben</option>' + o.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+      sel.classList.toggle('eigen', !!v);
+    });
   }
-  function gefiltert(){
+  /* Daten für eine Karte: eigener Zeitraum oder der oben gewählte; je Zeitraum nur einmal gerechnet. */
+  var CACHE = {};
+  function fuer(karte){
+    var z = S.kz[karte] || S.zeitraum;
+    if (!CACHE[z]) { var g = gefiltert(z); CACHE[z] = { L:g.L, monate:g.monate, M:proMonat(g.L, g.monate) }; }
+    return CACHE[z];
+  }
+  function gefiltert(zr){
+    zr = zr || zr;
     var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
     if (!L.length) return { L:[], monate:[] };
     var letzt = ALLE[ALLE.length - 1].m, von = ALLE[0].m, bis = letzt;
-    if (/^\d+$/.test(S.zeitraum)) { var n = +S.zeitraum; von = letzt; for (var i = 1; i < n; i++) { var y = +von.slice(0, 4), mo = +von.slice(5) - 1; if (mo < 1) { mo = 12; y--; } von = y + '-' + pad(mo); } }
-    else if (S.zeitraum[0] === 'j') { von = S.zeitraum.slice(1) + '-01'; bis = S.zeitraum.slice(1) + '-12'; if (bis > letzt) bis = letzt; if (von < ALLE[0].m) von = ALLE[0].m; }
+    if (/^\d+$/.test(zr)) { var n = +zr; von = letzt; for (var i = 1; i < n; i++) { var y = +von.slice(0, 4), mo = +von.slice(5) - 1; if (mo < 1) { mo = 12; y--; } von = y + '-' + pad(mo); } }
+    else if (zr[0] === 'j') { von = zr.slice(1) + '-01'; bis = zr.slice(1) + '-12'; if (bis > letzt) bis = letzt; if (von < ALLE[0].m) von = ALLE[0].m; }
     L = L.filter(function(x){ return x.m >= von && x.m <= bis; });
     return { L:L, monate:von <= bis ? monateZwischen(von, bis) : [] };
   }
@@ -967,14 +984,15 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   }
 
   function zeichnen(){
-    TIPS = [];
-    var G = gefiltert(), L = G.L, M = proMonat(L, G.monate);
-    var fix = festeKosten(L);
-    kpis(M, L, fix);
-    zeichneMonate($('#dMonate'), M);
-    zeichneSaldo($('#dSaldo'), M);
+    TIPS = []; CACHE = {};
+    var G = fuer(''), L = G.L, M = G.M;
+    kpis(M, L, festeKosten(L));
+    zeichneMonate($('#dMonate'), fuer('monate').M);
+    zeichneSaldo($('#dSaldo'), fuer('saldo').M);
+    M = fuer('quote').M;
     var ein = 0, aus = 0; M.forEach(function(r){ ein += r.ein; aus += r.aus; });
     zeichneLinie($('#dQuote'), M.map(function(r){ return { m:r.m, v:r.quote * 100, tip:tipMonat(r) }; }), function(v){ return nf0.format(v) + ' %'; }, 'var(--ein)', { ref:ein > 0 ? (ein - aus) / ein * 100 : NaN, mitNull:true, label:'Sparquote je Monat', leer:'Keine Einnahmen im Zeitraum.' });
+    G = fuer('kum'); M = G.M;
     var KS = kontostaende(G.monate);
     if (KS) {
       $('#kumSub').textContent = 'Kontostand laut Datei am Monatsende' + (KONTEN.length > 1 && !S.konto ? ', alle Konten zusammen' : '') + '.';
@@ -984,15 +1002,15 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       var kum = 0;
       zeichneLinie($('#dKum'), M.map(function(r){ kum += r.saldo; return { m:r.m, v:kum, tip:'<b>' + monL(r.m) + '</b><div class="r"><span>Kontostand</span>' + eur(kum) + '</div><div class="r"><span>Saldo im Monat</span>' + eur(r.saldo) + '</div>' }; }), kurz, 'var(--ein)', { mitNull:true, label:'Kumulierter Saldo' });
     }
-    kategorien(L, M);
+    G = fuer('kat'); kategorien(G.L, G.M);
     budget();
-    heatmap(L, G.monate);
-    auffaellig(L, G.monate);
-    festeZeigen(fix);
-    zeichneWoche($('#dWoche'), L, G.monate);
-    empfaenger(L);
-    tabelle(M);
-    buchungen(L);
+    G = fuer('heat'); heatmap(G.L, G.monate);
+    G = fuer('trend'); auffaellig(G.L, G.monate);
+    festeZeigen(festeKosten(fuer('fix').L));
+    G = fuer('woche'); zeichneWoche($('#dWoche'), G.L, G.monate);
+    empfaenger(fuer('empf').L);
+    tabelle(fuer('tabelle').M);
+    buchungen(fuer('buch').L);
   }
   function allesNeu(){
     bilden();
@@ -1017,6 +1035,21 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#ebene').addEventListener('change', function(e){ S.ebene = e.target.value; KAT_AKTIV = null; allesNeu(); });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
+  /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
+  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['heat','#dHeat'],['trend','#dTrend'],
+   ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
+    var h = $(x[1]).closest('section').querySelector('h2');
+    if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
+    var sel = document.createElement('select'); sel.className = 'kzr'; sel.dataset.karte = x[0];
+    sel.title = 'Zeitraum nur für diese Karte'; sel.setAttribute('aria-label', 'Zeitraum für „' + h.firstChild.textContent.trim() + '“');
+    h.appendChild(sel);
+  });
+  document.addEventListener('change', function(e){
+    var sel = e.target.closest && e.target.closest('.kzr'); if (!sel) return;
+    if (sel.value) S.kz[sel.dataset.karte] = sel.value; else delete S.kz[sel.dataset.karte];
+    sel.classList.toggle('eigen', !!sel.value);
+    speichern(); zeichnen();
+  });
   $('#katAus').addEventListener('change', function(e){ if (e.target.value) { S.aus[e.target.value] = 1; if (KAT_AKTIV === e.target.value) KAT_AKTIV = null; allesNeu(); } });
   $('#ausChips').addEventListener('click', function(e){ var b = e.target.closest('[data-ein]'); if (b) { delete S.aus[b.dataset.ein]; allesNeu(); } });
   $('#bMonat').addEventListener('change', function(e){ S.monat = e.target.value; speichern(); budget(); });
@@ -1040,7 +1073,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     if (KAT_AKTIV) $('#buchTitel').scrollIntoView({ behavior:'smooth', block:'start' });
   }
   $('#dKat').addEventListener('click', katKlick); $('#dKat').addEventListener('keydown', katKlick);
-  var sw; $('#suche').addEventListener('input', function(){ clearTimeout(sw); sw = setTimeout(function(){ buchungen(gefiltert().L); }, 150); });
+  var sw; $('#suche').addEventListener('input', function(){ clearTimeout(sw); sw = setTimeout(function(){ buchungen(fuer('buch').L); }, 150); });
 
   /* Tooltip */
   var TIP = $('#tip');
