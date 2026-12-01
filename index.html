@@ -1527,6 +1527,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
      wb-rechnungsbuch-data   Rechnungen und Zahlungen    (Rechnungsbuch)
      wb-belegbuch-<bereich>-data     Zähler und Summen   (Belegbuch, kontor | privat)
      wb-belegbuch-<bereich>-fristen  offene Rechnungen   (Belegbuch → Terminbuch)
+     wb-budgetplaner-stand   Kennzahlen letzter Monat    (Budgetplaner, privat)
    ════════════════════════════════════════════════════════════════ */
 const WB = (function(){
   const KANAL = 'werkbank', WECK = 'wb-signal';
@@ -2821,6 +2822,14 @@ const PRIVAT = [
   { id:'familienplan', name:'Familienplan', tag:'Familie', url:'https://maikunverricht.github.io/Kontor/familienplan/',
     desc:'Tag, Woche, Küche und Kinder auf einen Blick – mit Routinen, Punkten, Einkaufszettel und Kindmodus.', farbe:'var(--amber)',
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="10" cy="14" r="1.6"/><circle cx="14.5" cy="15" r="1.2"/><path d="M8 20c0-2 .9-3 2-3s2 1 2 3M13 20c0-1.4.6-2.2 1.5-2.2S16 18.6 16 20"/></svg>' },
+  /* Seit 01.12.2026: Budgetplaner unter /budgetplaner/ – liest Excel/CSV, Daten nur auf dem Gerät (wb-budgetplaner-data),
+     Lesekopie wb-budgetplaner-stand mit den Kennzahlen des letzten Monats. Keine Lizenz nötig. */
+  { id:'budgetplaner', name:'Budgetplaner', tag:'Haushalt', url:'https://maikunverricht.github.io/Kontor/budgetplaner/',
+    desc:'Kontoauszug oder Haushaltsbuch aus Excel auswerten – Monate, Kategorien, Sparquote, Trends, feste Kosten und Budgets.', farbe:'var(--geld)',
+    /* Zahl an der Ecke: Kategorien über Budget im letzten Monat. */
+    zahl:() => { const d = WB.lesen('wb-budgetplaner-stand'); const n = d && Array.isArray(d.ueber) ? d.ueber.length : 0;
+      return n ? { n, rot:true, titel:n + (n === 1 ? ' Kategorie' : ' Kategorien') + ' über Budget: ' + d.ueber.join(', ') } : null; },
+    zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M10 16V8M14 16v-6M18 16V5"/><circle cx="18" cy="5" r="0.6" fill="currentColor"/></svg>' },
   { name:'Frei', tag:'folgt' }
 ];
 function ansichtBauen(LISTE, gridEl){
@@ -3462,7 +3471,7 @@ const LIZ_KACHEL = { noteos:['notizbuch'], kapazitaetenplaner:['kapazitaetenplan
   anforderungsbuch:['anforderungsbuch','prozessbuch','verlauf','suche'], funktionsentwurf:['funktionsentwurf','verlauf','suche'], schaltplan:['schaltplan','verlauf','suche'],
   codecompare:['codecompare','verlauf','suche'], testcasemanager:['testcasemanager','verlauf','suche'] };
 /* Seit 21.11.2026: Werkzeuge, die ohne Lizenz sichtbar sind (privat, keine Firmendaten). */
-const OHNE_LIZENZ = new Set(['familienplan']);
+const OHNE_LIZENZ = new Set(['familienplan', 'budgetplaner']);
 const KATALOG = [].concat(
   APPS.map(a => Object.assign({}, a, { zeichen:ZEICHEN[a.id], farbe:SYMFARBE[a.id], bereich:'firma' })),
   PRODUKTIV.map(a => Object.assign({}, a, { bereich:'produktiv' })),
@@ -3751,6 +3760,16 @@ const LIVE = {
   }},
   belegbuch: { w(){ return belegLive('kontor'); } },
   'belegbuch-privat': { w(){ return belegLive('privat'); } },
+  /* Budgetplaner (01.12.2026): Saldo und Sparquote des letzten Monats in der Datei. */
+  budgetplaner: { w(){
+    const d = lsJson('wb-budgetplaner-stand');
+    if (!d || !d.monat) return null;
+    const p = String(d.monat).split('-'), mon = new Date(+p[0], +p[1] - 1, 15).toLocaleDateString('de-DE', { month:'long', year:'numeric' });
+    const eur = v => (+v || 0).toLocaleString('de-DE', { maximumFractionDigits:0 }) + ' €';
+    const u = Array.isArray(d.ueber) ? d.ueber.length : 0;
+    return { gross:(d.saldo >= 0 ? '+' : '−') + eur(Math.abs(d.saldo)), klein:true, rot:u > 0,
+      sub:mon + (d.sparquote != null ? ' · Sparquote ' + Math.round(d.sparquote * 100) + ' %' : '') + (u ? ' · ' + u + ' über Budget' : '') };
+  }},
   notizbuch: { w(){
     const d = lsJson(WB_NOTES_LS);
     if (!d) return null;
