@@ -179,6 +179,22 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .karte>h2{margin:0;font-size:15px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .karte>h2 .sp{flex:1}
 .kzr{font-size:12px!important;padding:3px 8px!important;width:auto;max-width:150px;color:var(--text-3);font-weight:500;background:transparent!important;border-color:transparent!important}
+.kweg{border:none;background:none;cursor:pointer;color:var(--text-3);padding:3px;border-radius:8px;display:inline-grid;place-items:center;opacity:.55}
+.kweg svg{width:16px;height:16px}
+.karte:hover .kweg,.kweg:focus-visible{opacity:1}
+.kweg:hover{color:var(--text);background:var(--line)}
+section.karte.weg{display:none!important}
+.wegleiste{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--text-3)}
+.wegleiste:empty{display:none}
+.wegleiste .pill{padding:3px 10px;font-size:12px;font-weight:500;color:var(--text-2)}
+.btab tr.auf td{cursor:pointer}
+.btab tr.auf:hover td{background:var(--line)}
+.btab .pfeil{display:inline-block;width:14px;color:var(--text-3);transition:transform .15s}
+.btab tr.offen>td:first-child .pfeil{transform:rotate(90deg)}
+.btab tr.firma td{font-size:12.5px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.btab tr.firma td:first-child{padding-left:22px}
+.btab tr.einzel td{font-size:12px;color:var(--text-2);border-bottom-style:dashed}
+.btab tr.einzel td:first-child{padding-left:44px}
 .kzr:hover,.kzr:focus{border-color:var(--line-strong)!important;color:var(--text-2)}
 .kzr.eigen{border-color:var(--geld)!important;color:var(--geld-text)}
 .karte>p.sub{margin:2px 0 10px;color:var(--text-2);font-size:12.5px}
@@ -1027,14 +1043,32 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     var rows = R.map(function(r){
       sb += r.budget || 0; si += r.ist;
       var p = r.budget ? r.ist / r.budget : 0, cls = !r.budget ? '' : p > 1 ? 'ueber' : p >= .8 ? 'knapp' : '';
-      return '<tr><td>' + esc(r.k) + '</td><td class="z"><input type="number" min="0" step="10" inputmode="decimal" data-budget="' + esc(r.k) + '" value="' + (r.budget || '') + '" placeholder="–" aria-label="Budget ' + esc(r.k) + '"></td>'
+      return '<tr class="auf' + (BUD_AUF[r.k] ? ' offen' : '') + '" data-auf="' + esc(r.k) + '"><td><span class="pfeil">▸</span>' + esc(r.k) + '</td><td class="z"><input type="number" min="0" step="10" inputmode="decimal" data-budget="' + esc(r.k) + '" value="' + (r.budget || '') + '" placeholder="–" aria-label="Budget ' + esc(r.k) + '"></td>'
         + '<td class="z">' + eur(r.ist) + '</td><td style="width:32%"><div class="spur"><em class="' + cls + '" style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></em></div></td>'
         + '<td class="z">' + (r.budget ? (r.ist <= r.budget ? eur(r.budget - r.ist) : '−' + eur(r.ist - r.budget).replace('-', '')) : '') + '</td>'
         + '<td>' + (cls === 'ueber' ? '<span class="marke ueber">▲ über Budget</span>' : cls === 'knapp' ? '<span class="marke knapp">● knapp</span>' : '') + '</td>'
-        + '<td class="z" style="color:var(--text-3)">' + eur0(r.schnitt) + '</td></tr>';
+        + '<td class="z" style="color:var(--text-3)">' + eur0(r.schnitt) + '</td></tr>'
+        + (BUD_AUF[r.k] ? budgetFirmen(r.k) : '');
     }).join('');
-    $('#dBudget').innerHTML = '<div class="scroll" style="max-height:none"><table><thead><tr><th>Kategorie</th><th class="z">Budget / Monat</th><th class="z">Ist ' + MON[+S.monat.slice(5) - 1] + '</th><th>Verbrauch</th><th class="z">Rest</th><th></th><th class="z">Ø 3 Monate</th></tr></thead><tbody>' + rows + '</tbody>'
+    $('#dBudget').innerHTML = '<div class="scroll" style="max-height:none"><table class="btab"><thead><tr><th>Kategorie <small style="font-weight:500;color:var(--text-3)">· aufklappen für Firmen und Buchungen</small></th><th class="z">Budget / Monat</th><th class="z">Ist ' + MON[+S.monat.slice(5) - 1] + '</th><th>Verbrauch</th><th class="z">Rest</th><th></th><th class="z">Ø 3 Monate</th></tr></thead><tbody>' + rows + '</tbody>'
       + '<tfoot><tr><td>Gesamt</td><td class="z">' + (sb ? eur(sb) : '') + '</td><td class="z">' + eur(si) + '</td><td></td><td class="z">' + (sb ? eur(sb - si) : '') + '</td><td></td><td></td></tr></tfoot></table></div>';
+  }
+  /* Budget aufklappen (01.12.2026): Kategorie → je Firma/Empfänger → einzelne Buchungen des gewählten Monats. */
+  var BUD_AUF = {};
+  function budgetFirmen(kat){
+    var A = ALLE.filter(function(x){ return x.b < 0 && x.m === S.monat && x.k === kat; });
+    if (!A.length) return '<tr class="firma"><td colspan="7" style="color:var(--text-3)">Keine Buchungen in diesem Monat.</td></tr>';
+    var g = {};
+    A.forEach(function(x){ var key = norm(x.p || x.t) || '–'; var e = g[key] || (g[key] = { key:key, n:(x.p || x.t || 'ohne Angabe').slice(0, 60), s:0, L:[] }); e.s -= x.b; e.L.push(x); });
+    var summe = A.reduce(function(a, x){ return a - x.b; }, 0);
+    return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; }).map(function(f){
+      var id = kat + '|' + f.key, auf = BUD_AUF[id];
+      return '<tr class="firma auf' + (auf ? ' offen' : '') + '" data-auf="' + esc(id) + '"><td><span class="pfeil">▸</span>' + esc(f.n) + '</td><td class="z" style="color:var(--text-3)">' + f.L.length + '×</td><td class="z">' + eur(f.s) + '</td>'
+        + '<td><div class="spur"><em style="width:' + (f.s / summe * 100).toFixed(1) + '%;background:var(--c0)"></em></div></td><td class="z" style="color:var(--text-3)">' + nf0.format(f.s / summe * 100) + ' %</td><td></td><td></td></tr>'
+        + (auf ? f.L.slice().reverse().map(function(x){
+          return '<tr class="einzel"><td colspan="2">' + datDe(x.d) + ' · ' + esc(x.t || x.p || '') + (x.a && KONTEN.length > 1 ? ' <small style="display:inline;color:var(--text-3)">· ' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(-x.b) + '</td><td colspan="4"></td></tr>';
+        }).join('') : '');
+    }).join('');
   }
   function budgetZeilen(monat){
     var vorher = []; var m = monat;
@@ -1634,6 +1668,34 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     sel.title = 'Zeitraum nur für diese Karte'; sel.setAttribute('aria-label', 'Zeitraum für „' + h.firstChild.textContent.trim() + '“');
     h.appendChild(sel);
   });
+  /* Karten einzeln ausblenden (01.12.2026): Knopf in jeder Überschrift, ausgeblendete stehen am Ende ihres Abschnitts zum Wiedereinblenden. */
+  S.kWeg = S.kWeg || {};
+  var KNAME = {};
+  document.querySelectorAll('details.gruppe section.karte').forEach(function(sec){
+    var h = sec.querySelector('h2'), sel = h.querySelector('.kzr');
+    var key = sel ? sel.dataset.karte : (sec.id || 'budget');
+    sec.dataset.kk = key; KNAME[key] = (h.firstChild.textContent || h.textContent).trim();
+    if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'kweg'; b.dataset.weg = key;
+    b.title = 'Karte ausblenden'; b.setAttribute('aria-label', 'Karte „' + KNAME[key] + '“ ausblenden');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg>';
+    h.appendChild(b);
+  });
+  document.querySelectorAll('details.gruppe').forEach(function(d){ var l = document.createElement('div'); l.className = 'wegleiste'; d.appendChild(l); });
+  function kartenWeg(){
+    document.querySelectorAll('details.gruppe section.karte').forEach(function(sec){ sec.classList.toggle('weg', !!S.kWeg[sec.dataset.kk]); });
+    document.querySelectorAll('details.gruppe').forEach(function(d){
+      var W = [].filter.call(d.querySelectorAll('section.karte'), function(sec){ return S.kWeg[sec.dataset.kk]; });
+      d.querySelector('.wegleiste').innerHTML = W.length ? '<span>Ausgeblendet:</span>' + W.map(function(sec){ return '<button type="button" class="pill" data-ein-karte="' + sec.dataset.kk + '" title="Wieder einblenden">' + esc(KNAME[sec.dataset.kk]) + ' +</button>'; }).join('') : '';
+    });
+  }
+  kartenWeg();
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.kweg, [data-ein-karte]'); if (!b) return;
+    e.preventDefault();
+    if (b.dataset.weg) S.kWeg[b.dataset.weg] = 1; else { delete S.kWeg[b.dataset.einKarte]; }
+    speichern(); kartenWeg(); if (!b.dataset.weg && ALLE.length) zeichnen();
+  });
   $('#dEinZahler').addEventListener('click', function(e){ var tr = e.target.closest('tr[data-zahler]'); if (!tr) return; EIN_AKTIV = EIN_AKTIV === tr.dataset.zahler ? null : tr.dataset.zahler; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   $('#einListeT').addEventListener('click', function(e){ if (e.target.id !== 'einAlle') return; e.preventDefault(); EIN_AKTIV = null; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   var G0;
@@ -1646,10 +1708,18 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#katAus').addEventListener('change', function(e){ if (e.target.value) { S.aus[e.target.value] = 1; if (KAT_AKTIV === e.target.value) KAT_AKTIV = null; allesNeu(); } });
   $('#ausChips').addEventListener('click', function(e){ var b = e.target.closest('[data-ein]'); if (b) { delete S.aus[b.dataset.ein]; allesNeu(); } });
   $('#bMonat').addEventListener('change', function(e){ S.monat = e.target.value; speichern(); budget(); });
+  $('#dBudget').addEventListener('click', function(e){
+    if (e.target.closest('input')) return;
+    var tr = e.target.closest('tr[data-auf]'); if (!tr) return;
+    var k = tr.dataset.auf;
+    if (BUD_AUF[k]) { delete BUD_AUF[k]; Object.keys(BUD_AUF).forEach(function(x){ if (x.indexOf(k + '|') === 0) delete BUD_AUF[x]; }); } else BUD_AUF[k] = 1;
+    budget();
+  });
   $('#dBudget').addEventListener('change', function(e){
     var el = e.target; if (!el.dataset.budget) return;
     var v = zahl(el.value); if (v && v > 0) S.budget[el.dataset.budget] = Math.round(v * 100) / 100; else delete S.budget[el.dataset.budget];
-    speichern(); budget(); lesekopie();
+    /* erst nach dem laufenden Ereignis neu zeichnen: die Änderung kommt oft beim Verlassen des Felds, während die Tabelle gerade ersetzt wird */
+    speichern(); setTimeout(function(){ budget(); lesekopie(); }, 0);
   });
   $('#bVorschlag').addEventListener('click', function(){
     var n = 0;
