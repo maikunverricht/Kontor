@@ -184,6 +184,14 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .karte:hover .kweg,.kweg:focus-visible{opacity:1}
 .kweg:hover{color:var(--text);background:var(--line)}
 section.karte.weg{display:none!important}
+.kweg.bw{opacity:0}
+tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
+@media (hover:none){.kweg.bw{opacity:.45}}
+.bwegliste{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.bwegliste>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text-2)}
+.bwegliste[open]>summary{margin-bottom:6px}
+.bwegInfo{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--text-2)}
+.bwegInfo a{color:var(--teal-text)}
 .wegleiste{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--text-3)}
 .wegleiste:empty{display:none}
 .wegleiste .pill{padding:3px 10px;font-size:12px;font-weight:500;color:var(--text-2)}
@@ -311,6 +319,7 @@ section.karte.weg{display:none!important}
             <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
             <span class="chips" id="ausChips"></span>
             <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
+            <p id="bwegInfo" class="bwegInfo" hidden></p>
             <label id="umbFeld" class="check" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen zwischen eigenen Konten ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
           </div>
         </details>
@@ -422,6 +431,7 @@ section.karte.weg{display:none!important}
         <h2 id="buchTitel">Buchungen<span class="sp"></span><input type="search" id="suche" placeholder="Buchungen durchsuchen …" aria-label="Buchungen durchsuchen"></h2>
         <p class="sub" id="buchSub"></p>
         <div class="scroll" id="dBuch"></div>
+        <details class="bwegliste" id="dBuchWeg" hidden></details>
       </section>
     </div>
   </div>
@@ -456,7 +466,7 @@ section.karte.weg{display:none!important}
   var S = null;
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
-  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
+  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
   S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
@@ -610,11 +620,11 @@ section.karte.weg{display:none!important}
 
   /* ───────── Buchungen bilden ───────── */
   var vertragName = function(){ return ''; };
-  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], ALLEKONTEN = [], UMB = 0, KST = [], SPLIT = 0, UMBL = [];
+  var BWEG = [], ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], ALLEKONTEN = [], UMB = 0, KST = [], SPLIT = 0, UMBL = [];
   function wahr(v){ return v === true || (v !== '' && v != null && !/^(nein|n|no|false|falsch|0|-|–)$/i.test(String(v).trim())); }
   function feld(r, i){ return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
   function bilden(){
-    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0; UMBL = [];
+    ALLE = []; BWEG = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0; UMBL = [];
     if (!S.roh) return;
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
     var kontenSet = {};
@@ -661,6 +671,7 @@ section.karte.weg{display:none!important}
       else if (m.typ >= 0) vz = 'typ';
       else { vz = 'ausgaben'; if (roh.length) VZ_HINWEIS = 'Alle Beträge sind positiv und es gibt keine Spalte für die Art – sie werden als Ausgaben gezählt. Unter „Vorzeichen“ lässt sich das ändern.'; }
     }
+    var idZ = {};
     roh.forEach(function(x){
       var r = x.r, b = x.b;
       if (vz === 'typ' && m.typ >= 0) b = typEinnahme(r[m.typ]) ? Math.abs(b) : -Math.abs(b);
@@ -670,7 +681,12 @@ section.karte.weg{display:none!important}
       var partei = m.partei >= 0 ? String(r[m.partei] == null ? '' : r[m.partei]) : '';
       var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie);
       if (S.ebene === 'unter' && unter) kat = unter;
-      ALLE.push({ d:x.d, m:x.d.slice(0, 7), b:Math.round(b * 100) / 100, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
+      /* Kennung je Buchung: Datum, Konto, Betrag, Empfänger, Text – gleiche Buchungen werden durchgezählt. */
+      var bb = Math.round(b * 100) / 100, kon = feld(r, m.konto), id0 = [x.d, kon, bb, partei.slice(0, 80), text.slice(0, 120)].join('|');
+      idZ[id0] = (idZ[id0] || 0) + 1;
+      var id = id0 + '#' + idZ[id0];
+      if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon }); return; }
+      ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
         v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), ub:x.ub });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
@@ -1066,7 +1082,7 @@ section.karte.weg{display:none!important}
       return '<tr class="firma auf' + (auf ? ' offen' : '') + '" data-auf="' + esc(id) + '"><td><span class="pfeil">▸</span>' + esc(f.n) + '</td><td class="z" style="color:var(--text-3)">' + f.L.length + '×</td><td class="z">' + eur(f.s) + '</td>'
         + '<td><div class="spur"><em style="width:' + (f.s / summe * 100).toFixed(1) + '%;background:var(--c0)"></em></div></td><td class="z" style="color:var(--text-3)">' + nf0.format(f.s / summe * 100) + ' %</td><td></td><td></td></tr>'
         + (auf ? f.L.slice().reverse().map(function(x){
-          return '<tr class="einzel"><td colspan="2">' + datDe(x.d) + ' · ' + esc(x.t || x.p || '') + (x.a && KONTEN.length > 1 ? ' <small style="display:inline;color:var(--text-3)">· ' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(-x.b) + '</td><td colspan="4"></td></tr>';
+          return '<tr class="einzel"><td colspan="2">' + datDe(x.d) + ' · ' + esc(x.t || x.p || '') + (x.a && KONTEN.length > 1 ? ' <small style="display:inline;color:var(--text-3)">· ' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(-x.b) + '</td><td colspan="3"></td><td class="z">' + wegKnopf(x) + '</td></tr>';
         }).join('') : '');
     }).join('');
   }
@@ -1478,8 +1494,8 @@ section.karte.weg{display:none!important}
     /* Einzelne Eingänge, neueste zuerst */
     var B = E.filter(function(x){ return !EIN_AKTIV || (norm(x.p || x.t) || '–') === EIN_AKTIV; }).slice().reverse();
     $('#einListeT').innerHTML = 'Einzelne Eingänge' + (EIN_AKTIV ? ' von ' + esc(g[EIN_AKTIV].n) + ' <a href="#" id="einAlle">alle zeigen</a>' : ' <small style="font-weight:500;color:var(--text-3)">· Zeile oben anklicken, um nach Zahler zu filtern</small>');
-    $('#dEinListe').innerHTML = '<table class="tab"><thead><tr><th>Datum</th><th>Von wem</th><th>Verwendungszweck</th>' + (mitKonto ? '<th>Konto</th>' : '') + '<th>Kategorie</th><th class="z">Betrag</th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(x.p) + '">' + esc(x.p || '–') + '</td><td class="t" title="' + esc(x.t) + '">' + esc(x.t) + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '') + '<td>' + esc(x.k) + '</td><td class="z plus">' + eur(x.b) + '</td></tr>'; }).join('')
+    $('#dEinListe').innerHTML = '<table class="tab"><thead><tr><th>Datum</th><th>Von wem</th><th>Verwendungszweck</th>' + (mitKonto ? '<th>Konto</th>' : '') + '<th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
+      + B.slice(0, 400).map(function(x){ return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(x.p) + '">' + esc(x.p || '–') + '</td><td class="t" title="' + esc(x.t) + '">' + esc(x.t) + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '') + '<td>' + esc(x.k) + '</td><td class="z plus">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('')
       + '</tbody></table>' + (B.length > 400 ? '<div class="leer">Gezeigt werden die neuesten 400 von ' + B.length + '.</div>' : '');
   }
   function empfaenger(L){
@@ -1496,14 +1512,22 @@ section.karte.weg{display:none!important}
       + M.map(function(r){ se += r.ein; sa += r.aus; return '<tr><td>' + monL(r.m) + '</td><td class="z">' + eur(r.ein) + '</td><td class="z">' + eur(r.aus) + '</td><td class="z">' + eur(r.saldo) + '</td><td class="z">' + proz(r.quote) + '</td><td class="z">' + eur(se - sa) + '</td></tr>'; }).join('')
       + '</tbody></table>';
   }
+  function wegKnopf(x){ return '<button type="button" class="kweg bw" data-bweg="' + esc(x.id) + '" title="Buchung ausblenden – zählt dann nirgends mehr mit" aria-label="Buchung ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg></button>'; }
   function buchungen(L){
     var q = $('#suche').value.trim().toLowerCase();
     var B = L.filter(function(x){ return (!KAT_AKTIV || x.k === KAT_AKTIV) && (!q || (x.t + ' ' + x.p + ' ' + x.k + ' ' + x.d).toLowerCase().indexOf(q) >= 0); }).slice().reverse();
     var summe = B.reduce(function(s, x){ return s + x.b; }, 0);
     $('#buchSub').innerHTML = (KAT_AKTIV ? 'Kategorie „' + esc(KAT_AKTIV) + '“ · <a href="#" id="katWeg" style="color:var(--teal-text)">alle zeigen</a> · ' : '') + B.length + ' Buchungen · Summe ' + eur(summe) + (B.length > 400 ? ' · gezeigt werden die neuesten 400' : '');
-    $('#dBuch').innerHTML = B.length ? '<table class="tab"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th class="z">Betrag</th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td></tr>'; }).join('') + '</tbody></table>'
+    $('#dBuch').innerHTML = B.length ? '<table class="tab"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
+      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
       : '<div class="leer">Keine Buchungen gefunden.</div>';
+    /* Ausgeblendete Buchungen zum Zurückholen */
+    var W = BWEG.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }), offen = $('#dBuchWeg').open;
+    $('#dBuchWeg').hidden = !W.length;
+    $('#dBuchWeg').innerHTML = W.length ? '<summary>' + W.length + (W.length === 1 ? ' ausgeblendete Buchung' : ' ausgeblendete Buchungen') + ' · zusammen ' + eur(W.reduce(function(a, x){ return a + x.b; }, 0)) + '</summary><table class="tab"><tbody>'
+      + W.map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + (x.a && ALLEKONTEN.length > 1 ? '<small>' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(x.b) + '</td><td class="z"><button type="button" class="pill" data-bein="' + esc(x.id) + '" style="padding:2px 10px;font-size:12px">einblenden</button></td></tr>'; }).join('')
+      + '</tbody></table>' : '';
+    $('#dBuchWeg').open = offen;
     var w = $('#katWeg'); if (w) w.addEventListener('click', function(e){ e.preventDefault(); KAT_AKTIV = null; zeichnen(); });
   }
   function leisteFelder(){
@@ -1530,7 +1554,9 @@ section.karte.weg{display:none!important}
     $('#katAus').innerHTML = '<option value="">ausnehmen …</option>' + frei.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('');
     $('#ausChips').innerHTML = Object.keys(S.aus).map(function(k){ return '<button type="button" class="pill" data-ein="' + esc(k) + '" title="Wieder einbeziehen" style="padding:3px 10px;font-size:12px">' + esc(k) + ' ×</button>'; }).join('');
     /* Anzahl aktiver Filter am Knopf „Filter“ */
-    var n = Object.keys(S.aus).length + Object.keys(S.kAus).filter(function(k){ return ALLEKONTEN.indexOf(k) >= 0; }).length + (S.ebene === 'unter' ? 1 : 0);
+    var n = Object.keys(S.aus).length + Object.keys(S.kAus).filter(function(k){ return ALLEKONTEN.indexOf(k) >= 0; }).length + (S.ebene === 'unter' ? 1 : 0) + BWEG.length;
+    $('#bwegInfo').hidden = !BWEG.length;
+    $('#bwegInfo').innerHTML = BWEG.length + (BWEG.length === 1 ? ' Buchung' : ' Buchungen') + ' ausgeblendet · <a href="#" id="bwegZu">ansehen und zurückholen</a>';
     $('#filterN').hidden = !n; $('#filterN').textContent = n;
   }
 
@@ -1691,11 +1717,20 @@ section.karte.weg{display:none!important}
   }
   kartenWeg();
   document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('.kweg, [data-ein-karte]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('.kweg[data-weg], [data-ein-karte]'); if (!b) return;
     e.preventDefault();
     if (b.dataset.weg) S.kWeg[b.dataset.weg] = 1; else { delete S.kWeg[b.dataset.einKarte]; }
     speichern(); kartenWeg(); if (!b.dataset.weg && ALLE.length) zeichnen();
   });
+  /* Einzelne Buchungen aus- und wieder einblenden (01.12.2026) */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.id === 'bwegZu') { $('#filter').open = false; var gb = $('#g-buchungen'); gb.open = true; $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unter „Buchungen“.'); }
+    else delete S.bWeg[b.dataset.bein];
+    allesNeu();
+  }, true);
   $('#dEinZahler').addEventListener('click', function(e){ var tr = e.target.closest('tr[data-zahler]'); if (!tr) return; EIN_AKTIV = EIN_AKTIV === tr.dataset.zahler ? null : tr.dataset.zahler; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   $('#einListeT').addEventListener('click', function(e){ if (e.target.id !== 'einAlle') return; e.preventDefault(); EIN_AKTIV = null; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   var G0;
