@@ -30,6 +30,8 @@ document.documentElement.setAttribute('data-theme',t);})();
   --glow-a:rgba(217,168,108,.11);--glow-t:rgba(51,140,237,.07);--shadow:0 18px 46px -22px rgba(0,0,0,.75);
   /* Reihen: Einnahmen blau, Ausgaben orange, negativ rot – Stufen für den dunklen Grund. */
   --ein:#338ced;--aus:#e76624;--neg:#eb6263;--null:#383838;--gut:#0aac23;
+  /* Kategorien in fester Reihenfolge (validierte Palette, dunkle Stufen); c0 = Sonstige */
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c0:#6b7480;
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
 html[data-theme="light"]{
@@ -39,6 +41,7 @@ html[data-theme="light"]{
   --amber:#E0A21F;--amber-text:#8A5A00;--teal:#2FA894;--teal-text:#0F6E5E;--red-ink:#B83A47;--geld:#A56B2F;--geld-text:#8A5420;
   --glow-a:rgba(165,107,47,.12);--glow-t:rgba(37,125,224,.08);--shadow:0 18px 40px -24px rgba(30,40,60,.30);
   --ein:#257de0;--aus:#f47230;--neg:#ec4647;--null:#d9dde3;--gut:#008a17;
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c0:#9aa3ae;
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -274,6 +277,13 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         <h2>Kategorie im Detail <select id="detailKat" aria-label="Kategorie wählen" style="font-size:13px;font-weight:600"></select></h2>
         <p class="sub">Wie viel für eine Kategorie rausgeht – je Monat, von welchem Konto und an wen. Auch per Klick auf eine Kategorie oben.</p>
         <div id="dDetail"></div>
+      </section>
+      <section class="karte glass breit" id="vertragKarte">
+        <h2>Vertragskosten über die Zeit</h2>
+        <p class="sub" id="vertragSub">Abbuchungen mit Vertrag je Monat, gestapelt nach Kategorie.</p>
+        <div class="legende" id="vertragLeg" style="flex-wrap:wrap;margin-bottom:6px"></div>
+        <div class="diagramm" id="dVertrag"></div>
+        <div class="scroll" id="dVertragTab" style="margin-top:10px"></div>
       </section>
       <section class="karte glass breit" id="kontenKarte" hidden>
         <h2>Konten im Vergleich</h2>
@@ -698,21 +708,37 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     return Object.keys(o).map(function(k){ return { k:k, s:o[k] }; }).sort(function(a, b){ return b.s - a.s; });
   }
   function norm(s){ return String(s).toLowerCase().replace(/\d+/g, ' ').replace(/[^a-zäöüß ]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' '); }
-  function turnusMonate(t){ t = String(t).toLowerCase(); return /halbj/.test(t) ? 6 : /quartal|viertelj/.test(t) ? 3 : /jahr|jähr|jaehr/.test(t) ? 12 : /woche/.test(t) ? .25 : /monat/.test(t) ? 1 : 0; }
+  /* Analyse-Vertragsturnus ist Text („monatlich“, „vierteljährlich“, „alle 2 Monate“, „unregelmäßig“ …) → Monate je Zahlung; 0 = unbekannt. */
+  function turnusMonate(t){
+    t = String(t).toLowerCase().replace(/ae/g, 'ä').replace(/ue/g, 'ü');
+    if (!t || /unregelm|einmal|unbekannt|keine/.test(t)) return 0;
+    var z = t.match(/(\d+)\s*(monat|woche|jahr|tag)/); if (z) return +z[1] * (/woche/.test(z[2]) ? .25 : /jahr/.test(z[2]) ? 12 : /tag/.test(z[2]) ? 1 / 30 : 1);
+    if (/zweimonat/.test(t)) return 2;
+    if (/14|zweiwöch|vierzehn/.test(t)) return .5;
+    if (/halbj/.test(t)) return 6;
+    if (/quartal|viertelj/.test(t)) return 3;
+    if (/zweijähr|alle zwei jahre/.test(t)) return 24;
+    if (/jähr|jahr|annual/.test(t)) return 12;
+    if (/wöch|woche|week/.test(t)) return .25;
+    if (/täg|daily/.test(t)) return 1 / 30;
+    if (/monat|month/.test(t)) return 1;
+    return 0;
+  }
+  function vertragVon(x){ return x.v || (x.vt ? (x.p || x.t || '').slice(0, 60) : ''); }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
     var VT = [];
-    if (L.some(function(x){ return x.v; })) {
+    if (L.some(function(x){ return vertragVon(x); })) {
       var v = {};
-      L.forEach(function(x){ if (x.b < 0 && x.v) (v[x.v] || (v[x.v] = [])).push(x); });
+      L.forEach(function(x){ var n = vertragVon(x); if (x.b < 0 && n) (v[n] || (v[n] = [])).push(x); });
       VT = Object.keys(v).map(function(n){
         var e = v[n], bs = e.map(function(x){ return -x.b; }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
         var mon = {}; e.forEach(function(x){ mon[x.m] = 1; }); var ms = Object.keys(mon).sort(), nm = ms.length;
         var span = monateZwischen(ms[0], ms[ms.length - 1]).length;
         var rh = turnusMonate(e[e.length - 1].vt) || (nm < 2 ? 1 : span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : span / nm <= 7 ? 6 : 12);
-        return { q:'vertrag', n:n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rh, monatlich:med / rh, letzte:e[e.length - 1].d, anzahl:e.length };
+        return { q:'vertrag', turnus:e[e.length - 1].vt, n:n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rh, monatlich:med / rh, letzte:e[e.length - 1].d, anzahl:e.length };
       });
-      L = L.filter(function(x){ return !x.v; });   /* übrige Buchungen zusätzlich nach Wiederholungen durchsuchen */
+      L = L.filter(function(x){ return !vertragVon(x); });   /* übrige Buchungen zusätzlich nach Wiederholungen durchsuchen */
     }
     var g = {};
     L.forEach(function(x){
@@ -970,7 +996,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
             var wer = (x.p && norm(x.p) !== norm(x.n) ? esc(x.p) : '') + (x.q === 'vertrag' ? '' : (x.p && norm(x.p) !== norm(x.n) ? ' · ' : '') + 'erkannt an Wiederholung');
             wer = wer ? '<small>' + wer + '</small>' : '';
             return '<tr><td class="t" title="' + esc(x.n + (x.p ? ' · ' + x.p : '')) + '">' + esc(x.n) + wer + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '')
-              + '<td class="z">' + eur(x.betrag) + '</td><td>' + (R[x.rhythmus] || '') + '</td><td class="z">' + eur(x.monatlich) + '</td></tr>';
+              + '<td class="z">' + eur(x.betrag) + '</td><td>' + (x.turnus ? esc(x.turnus) : (R[x.rhythmus] || '')) + '</td><td class="z">' + eur(x.monatlich) + '</td></tr>';
           }).join('');
       }).join('') + '</tbody><tfoot><tr><td colspan="' + (mitKonto ? 4 : 3) + '"><b>Gesamt je Monat</b></td><td class="z"><b>' + eur(gesamt) + '</b></td></tr></tfoot></table>';
   }
@@ -1053,7 +1079,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       var jetzt = proMonat(L, [laufend])[0];
       var fix = festeKosten(L.filter(function(x){ return x.m < laufend && x.m >= voll[0]; }));
       var offen = fix.filter(function(f){
-        var schon = L.some(function(x){ return x.m === laufend && x.b < 0 && ((f.q === 'vertrag' && x.v === f.n) || (f.q !== 'vertrag' && norm(x.p || x.t) === norm(f.n))); });
+        var schon = L.some(function(x){ return x.m === laufend && x.b < 0 && ((f.q === 'vertrag' && vertragVon(x) === f.n) || (f.q !== 'vertrag' && norm(x.p || x.t) === norm(f.n))); });
         if (schon) return false;
         var fl = f.letzte.slice(0, 7), ab = 0; for (var m = fl; m < laufend && ab < 30; m = naechsterMonat(m)) ab++;
         return ab >= Math.round(Math.max(1, f.rhythmus));
@@ -1071,6 +1097,54 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       $('#blickSub').textContent = 'Kontostände laut Datei und Durchschnitt der letzten ' + V.length + ' Monate. Die Datei endet im ' + monL(letzt) + ' – für eine Prognose des laufenden Monats einen aktuellen Export laden.';
     }
     $('#blick').innerHTML = T.join('');
+  }
+  /* Vertragskosten über die Zeit (01.12.2026): Buchungen mit Vertrag oder Turnus, je Monat nach Kategorie gestapelt.
+     Bis zu sieben Kategorien in fester Farbfolge (nach Summe über alle Daten, damit die Farbe beim Filtern bleibt), Rest „Sonstige“. */
+  function vertragskosten(L, monate){
+    var V = L.filter(function(x){ return x.b < 0 && vertragVon(x); });
+    if (!ALLE.some(function(x){ return vertragVon(x); })) {
+      $('#vertragKarte').hidden = true; return;
+    }
+    $('#vertragKarte').hidden = false;
+    if (!V.length || !monate.length) { $('#vertragLeg').innerHTML = ''; $('#dVertragTab').innerHTML = ''; $('#dVertrag').innerHTML = '<div class="leer">Keine Vertragskosten im Zeitraum.</div>'; return; }
+    var rang = {}; ALLE.forEach(function(x){ if (x.b < 0 && vertragVon(x)) rang[x.k] = (rang[x.k] || 0) - x.b; });
+    var top = Object.keys(rang).sort(function(a, b){ return rang[b] - rang[a]; }).slice(0, 7);
+    var farbe = {}; top.forEach(function(k, i){ farbe[k] = 'var(--c' + (i + 1) + ')'; });
+    var serie = function(k){ return farbe[k] ? k : 'Sonstige'; };
+    var w = {}, kats = {};
+    V.forEach(function(x){ var k = serie(x.k); kats[k] = 1; var key = k + '|' + x.m; w[key] = (w[key] || 0) - x.b; });
+    var S2 = top.filter(function(k){ return kats[k]; }).concat(kats['Sonstige'] ? ['Sonstige'] : []);
+    var fb = function(k){ return farbe[k] || 'var(--c0)'; };
+    $('#vertragLeg').innerHTML = S2.map(function(k){ return '<span><i style="background:' + fb(k) + '"></i>' + esc(k) + '</span>'; }).join('');
+    var sum = monate.map(function(m){ return S2.reduce(function(a, k){ return a + (w[k + '|' + m] || 0); }, 0); });
+    var f = rahmen($('#dVertrag'), 240), T = schritte(0, Math.max.apply(null, sum.concat([1])), 4), hoch = T[T.length - 1];
+    var y = function(v){ return f.t + (f.H - f.t - f.b) * (1 - v / hoch); };
+    var gw = (f.W - f.l - f.r) / monate.length, bw = Math.max(3, Math.min(30, gw * .62)), x = function(i){ return f.l + i * gw; };
+    var s = yAchse(f, T, y, kurz);
+    monate.forEach(function(m, i){
+      var basis = 0, teile = '', tipz = '<b>Verträge · ' + monL(m) + '</b>';
+      S2.forEach(function(k){ var v = w[k + '|' + m] || 0; if (!v) return;
+        var y0 = y(basis), y1 = y(basis + v); basis += v;
+        teile += '<rect x="' + (x(i) + (gw - bw) / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + Math.max(1, y0 - y1) + '" fill="' + fb(k) + '" stroke="var(--void)" stroke-width="1"/>';
+        tipz += '<div class="r"><span><i style="background:' + fb(k) + '"></i>' + esc(k) + '</span>' + eur(v) + '</div>'; });
+      tipz += '<div class="r"><span>Gesamt</span>' + eur(sum[i]) + '</div>';
+      s += '<g class="hit"' + tip(tipz) + '><rect class="ziel" x="' + x(i) + '" y="' + f.t + '" width="' + gw + '" height="' + (f.H - f.t - f.b) + '" rx="6"/>' + teile + '</g>';
+    });
+    s += xBeschriftung(f, monate, x, gw);
+    $('#dVertrag').innerHTML = '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '" role="img" aria-label="Vertragskosten je Monat nach Kategorie">' + s + '</svg>';
+    var ges = sum.reduce(function(a, v){ return a + v; }, 0), n = Math.max(1, monate.length);
+    $('#vertragSub').textContent = 'Abbuchungen mit Vertrag je Monat, gestapelt nach Kategorie – im Zeitraum ' + eur0(ges) + ', Ø ' + eur0(ges / n) + ' je Monat.';
+    /* Tabelle je Kategorie: Summe, Ø je Monat, Anteil, erster und letzter Monat */
+    var K = S2.map(function(k){ var t = 0; monate.forEach(function(m){ t += w[k + '|' + m] || 0; }); return { k:k, t:t }; }).sort(function(a, b){ return b.t - a.t; });
+    var halb = Math.floor(monate.length / 2), A = monate.slice(0, halb), B = monate.slice(halb);
+    $('#dVertragTab').innerHTML = '<table class="tab"><thead><tr><th>Kategorie</th><th class="z">Summe</th><th class="z">Ø je Monat</th><th class="z">Anteil</th>' + (halb ? '<th class="z">Entwicklung</th>' : '') + '</tr></thead><tbody>'
+      + K.map(function(r){
+        var ea = 0, eb = 0; A.forEach(function(m){ ea += w[r.k + '|' + m] || 0; }); B.forEach(function(m){ eb += w[r.k + '|' + m] || 0; });
+        ea /= (A.length || 1); eb /= (B.length || 1);
+        var d = eb - ea, ent = Math.abs(d) < 1 ? '± 0 €' : (d > 0 ? '▲ +' : '▼ −') + eur0(Math.abs(d)) + ' je Monat';
+        return '<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;background:' + fb(r.k) + '"></i>' + esc(r.k) + '</td><td class="z">' + eur(r.t) + '</td><td class="z">' + eur(r.t / n) + '</td><td class="z">' + proz(r.t / (ges || 1)) + '</td>'
+          + (halb ? '<td class="z" title="zweite Hälfte des Zeitraums gegenüber der ersten">' + ent + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table>';
   }
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
@@ -1160,6 +1234,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     G = fuer('kat'); kategorien(G.L, G.M);
     G = fuer('detail'); detail(G.L, G.M);
     G = fuer('konten'); konten(G.L);
+    G = fuer('vertrag'); vertragskosten(G.L, G.monate);
     budget();
     G = fuer('heat'); heatmap(G.L, G.monate);
     G = fuer('trend'); auffaellig(G.L, G.monate);
@@ -1193,7 +1268,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
-  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['detail','#dDetail'],['konten','#dKonten'],['heat','#dHeat'],['trend','#dTrend'],
+  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['detail','#dDetail'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
    ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
     var h = $(x[1]).closest('section').querySelector('h2');
     if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
