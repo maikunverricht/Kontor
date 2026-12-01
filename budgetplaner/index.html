@@ -390,7 +390,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     { k:'kontostand', n:'Kontostand', re:[/^kontostand|^saldo$|^balance/i] },
     { k:'umbuchung', n:'Umbuchung (ja/nein)', re:[/umbuchung|^transfer/i] },
     { k:'vertrag', n:'Vertrag', re:[/vertrag$|^contract$/i] },
-    { k:'turnus', n:'Vertragsturnus', re:[/turnus|rhythmus|intervall/i] }
+    { k:'turnus', n:'Vertragsturnus', re:[/turnus|rhythmus|intervall/i] },
+    /* Split-Buchungen (Sparkasse): „Original“ steht neben „Teilbuchung“ und „Restbetrag“ – gezählt werden nur die Teile. */
+    { k:'split', n:'Split-Typ', re:[/split/i] }
   ];
   function spaltenName(i){ var s = ''; i++; while (i > 0) { var r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
   function breite(){ return S.roh ? S.roh.reduce(function(m, r){ return Math.max(m, r.length); }, 0) : 0; }
@@ -471,11 +473,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function typEinnahme(v){ var s = String(v).toLowerCase().trim(); return /einnahme|eingang|income|haben|gutschrift|ertrag|^\+|^h$|^e$|^ein/.test(s); }
 
   /* ───────── Buchungen bilden ───────── */
-  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [];
+  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [], SPLIT = 0;
   function wahr(v){ return v === true || (v !== '' && v != null && !/^(nein|n|no|false|falsch|0|-|–)$/i.test(String(v).trim())); }
   function feld(r, i){ return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
   function bilden(){
-    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = [];
+    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0;
     if (!S.roh) return;
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
     var kontenSet = {};
@@ -495,8 +497,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       } else if (m.betrag >= 0) b = zahl(r[m.betrag]);
       if (S.konto && feld(r, m.konto) !== S.konto) return;
       /* Kontostand laut Datei: auch Umbuchungen zählen hier mit. */
-      if (d && m.kontostand >= 0) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length }); }
+      var sp = feld(r, m.split).toLowerCase(), teil = /^(teil|rest)/.test(sp);
+      if (d && m.kontostand >= 0 && !teil) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length }); }
       if (!d || b == null || b === 0) { UEBERSPRUNGEN++; return; }
+      if (/^orig/.test(sp)) { SPLIT++; return; }   /* aufgeteilte Gesamtbuchung: steckt schon in den Teilen */
       if (m.umbuchung >= 0 && wahr(r[m.umbuchung])) { UMB++; if (S.ohneUmb) return; }
       roh.push({ d:d, b:b, r:r });
     });
@@ -581,6 +585,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     var fehlt = S.map.datum < 0 ? 'Datum' : (S.map.betrag < 0 && S.map.einnahme < 0 && S.map.ausgabe < 0) ? 'Betrag' : '';
     var hin = fehlt ? 'Bitte die Spalte für ' + fehlt + ' zuordnen.' : ALLE.length + ' Buchungen erkannt' + (UEBERSPRUNGEN ? ' · ' + UEBERSPRUNGEN + ' Zeilen ohne Datum oder Betrag übersprungen (z. B. Summen- oder Leerzeilen)' : '') + '.';
     if (VZ_HINWEIS) hin += ' ' + VZ_HINWEIS;
+    if (SPLIT) hin += ' ' + SPLIT + (SPLIT === 1 ? ' aufgeteilte Buchung' : ' aufgeteilte Buchungen') + ' nur über ihre Teile gezählt (Split-Typ „Original“ ausgelassen).';
     if (UMB) hin += ' ' + UMB + (UMB === 1 ? ' Umbuchung' : ' Umbuchungen') + ' zwischen eigenen Konten ' + (S.ohneUmb ? 'ausgenommen' : 'mitgezählt') + '.';
     $('#zHinweis').textContent = hin;
     $('#zHinweis').className = 'hinweis' + (fehlt || VZ_HINWEIS ? ' warn' : '');
