@@ -63,6 +63,10 @@ header.kopf h1 em{font-style:italic;color:var(--geld-text)}
 .pill.haupt{border-color:var(--geld);color:var(--geld-text)}
 .pill svg{width:16px;height:16px}
 .glass{background:var(--glass);border:1px solid var(--glass-edge);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.reiter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.reiter button{border:1px solid var(--line-strong);background:var(--glass);border-radius:12px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2);display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.reiter button small{font-weight:500;font-size:11px;color:var(--text-3)}
+.reiter button[aria-current="page"]{border-color:var(--geld);color:var(--text);background:var(--surface);box-shadow:inset 0 -2px 0 var(--geld)}
 .leiste{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px}
 .leiste label,.feld{font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center}
 select,input[type=search],input[type=text],input[type=number]{background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:6px 10px;font-size:13px;min-width:0}
@@ -229,6 +233,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   </details>
 
   <div id="auswertung" hidden>
+    <nav class="reiter" id="reiter" aria-label="Seite wählen" hidden></nav>
     <div class="leiste glass">
       <label>Zeitraum <select id="zeitraum"></select></label>
       <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
@@ -244,6 +249,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       <h2>Auf einen Blick</h2>
       <p class="sub" id="blickSub"></p>
       <div class="blick" id="blick"></div>
+    </section>
+    <section class="karte glass" id="kontoSeite" style="margin-bottom:14px" hidden>
+      <h2><span id="ksName"></span><span class="sp"></span><label class="feld">Kontoart <select id="ksTyp"></select></label></h2>
+      <p class="sub" id="ksSub"></p>
+      <div id="ksInhalt"></div>
     </section>
     <div class="kpis" id="kpis"></div>
 
@@ -364,7 +374,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
   S.map = S.map || {}; S.aus = S.aus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
-  S.kz = S.kz || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
+  S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
@@ -515,11 +525,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function typEinnahme(v){ var s = String(v).toLowerCase().trim(); return /einnahme|eingang|income|haben|gutschrift|ertrag|^\+|^h$|^e$|^ein/.test(s); }
 
   /* ───────── Buchungen bilden ───────── */
-  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [], SPLIT = 0;
+  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [], SPLIT = 0, UMBL = [];
   function wahr(v){ return v === true || (v !== '' && v != null && !/^(nein|n|no|false|falsch|0|-|–)$/i.test(String(v).trim())); }
   function feld(r, i){ return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
   function bilden(){
-    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0;
+    ALLE = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0; UMBL = [];
     if (!S.roh) return;
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
     var kontenSet = {};
@@ -527,7 +537,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     KONTEN = Object.keys(kontenSet).sort();
     if (S.konto && !kontenSet[S.konto]) S.konto = '';
     var hatGetrennt = m.einnahme >= 0 || m.ausgabe >= 0;
-    var roh = [];
+    var roh = [], NEG = false;
     rows.forEach(function(r){
       if (!r || !r.some(function(c){ return c !== '' && c != null; })) return;
       var d = m.datum >= 0 ? datum(r[m.datum]) : null;
@@ -537,16 +547,18 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         if (e != null || a != null) b = Math.abs(e || 0) - Math.abs(a || 0);
         if (b == null && m.betrag >= 0) b = zahl(r[m.betrag]);
       } else if (m.betrag >= 0) b = zahl(r[m.betrag]);
+      if (b != null && b < 0) NEG = true;   /* Vorzeichen-Erkennung über alle Konten, nicht nur das gewählte */
       if (S.konto && feld(r, m.konto) !== S.konto) return;
       /* Kontostand laut Datei: auch Umbuchungen zählen hier mit. */
       var sp = feld(r, m.split).toLowerCase(), teil = /^(teil|rest)/.test(sp);
       if (d && m.kontostand >= 0 && !teil) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length }); }
       if (!d || b == null || b === 0) { UEBERSPRUNGEN++; return; }
       if (/^orig/.test(sp)) { SPLIT++; return; }   /* aufgeteilte Gesamtbuchung: steckt schon in den Teilen */
-      if (m.umbuchung >= 0 && wahr(r[m.umbuchung])) { UMB++; if (S.ohneUmb) return; }
-      roh.push({ d:d, b:b, r:r });
+      var istUmb = m.umbuchung >= 0 && wahr(r[m.umbuchung]);
+      if (istUmb) { UMB++; UMBL.push({ d:d, m:d.slice(0, 7), b:b, a:feld(r, m.konto), p:feld(r, m.partei), t:feld(r, m.text) }); if (S.ohneUmb) return; }
+      roh.push({ d:d, b:b, r:r, ub:istUmb });
     });
-    var negativ = roh.some(function(x){ return x.b < 0; });
+    var negativ = NEG;
     var vz = S.vz;
     if (vz === 'auto') {
       if (hatGetrennt || negativ) vz = 'vorzeichen';
@@ -563,7 +575,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie);
       if (S.ebene === 'unter' && unter) kat = unter;
       ALLE.push({ d:x.d, m:x.d.slice(0, 7), b:Math.round(b * 100) / 100, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
-        v:feld(r, m.vertrag), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie) });
+        v:feld(r, m.vertrag), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), ub:x.ub });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
@@ -688,12 +700,14 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     return CACHE[z];
   }
   function gefiltert(zr){
-    zr = zr || zr;
+    zr = zr || S.zeitraum;
     var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
-    if (!L.length) return { L:[], monate:[] };
-    var letzt = ALLE[ALLE.length - 1].m, von = ALLE[0].m, bis = letzt;
+    /* Auf einer Kontoseite zählen auch Monate mit nur Umbuchungen (z. B. Sparkonto). */
+    var ms = ALLE.map(function(x){ return x.m; }).concat(S.konto ? UMBL.map(function(x){ return x.m; }) : []).sort();
+    if (!ms.length) return { L:[], monate:[] };
+    var letzt = ms[ms.length - 1], von = ms[0], bis = letzt;
     if (/^\d+$/.test(zr)) { var n = +zr; von = letzt; for (var i = 1; i < n; i++) { var y = +von.slice(0, 4), mo = +von.slice(5) - 1; if (mo < 1) { mo = 12; y--; } von = y + '-' + pad(mo); } }
-    else if (zr[0] === 'j') { von = zr.slice(1) + '-01'; bis = zr.slice(1) + '-12'; if (bis > letzt) bis = letzt; if (von < ALLE[0].m) von = ALLE[0].m; }
+    else if (zr[0] === 'j') { von = zr.slice(1) + '-01'; bis = zr.slice(1) + '-12'; if (bis > letzt) bis = letzt; if (von < ms[0]) von = ms[0]; }
     L = L.filter(function(x){ return x.m >= von && x.m <= bis; });
     return { L:L, monate:von <= bis ? monateZwischen(von, bis) : [] };
   }
@@ -1146,6 +1160,106 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
           + (halb ? '<td class="z" title="zweite Hälfte des Zeitraums gegenüber der ersten">' + ent + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table>';
   }
+
+  /* ───────── Seite je Konto (01.12.2026) ─────────
+     Jedes Konto bekommt einen eigenen Reiter. Je nach Kontoart stehen oben andere Kennzahlen:
+     Eingangskonto, Vermietung & Verpachtung, Lebensmittel, Sparen. Die Kontoart wird aus dem Namen
+     geraten und lässt sich je Konto umstellen (gespeichert). Darunter folgen die üblichen Karten, nur für dieses Konto. */
+  var KTYP = {
+    giro:{ n:'Eingangskonto', d:'Woher das Geld kommt, was direkt ausgegeben und was auf andere Konten weitergeleitet wird.' },
+    miete:{ n:'Vermietung & Verpachtung', d:'Mieteinnahmen je Mieter, Kosten nach Kategorie, Überschuss je Monat und Jahr, fehlende Mietzahlungen.' },
+    lebensmittel:{ n:'Lebensmittel', d:'Was Einkaufen kostet – je Monat, Woche, Einkauf und Händler – und ob die Zuführung reicht.' },
+    spar:{ n:'Sparkonto', d:'Kontostand, Einzahlungen und Entnahmen, Sparrate, Erträge und ein Sparziel.' },
+    sonst:{ n:'Sonstiges Konto', d:'Einnahmen und Ausgaben dieses Kontos.' }
+  };
+  function kontoTyp(k){
+    if (S.kontoTyp[k] && KTYP[S.kontoTyp[k]]) return S.kontoTyp[k];
+    var t = String(k).toLowerCase();
+    return /vermiet|verpacht|miete|immobil|objekt|wohnung|haus/.test(t) ? 'miete' : /lebensmittel|haushalt|essen|einkauf|küche/.test(t) ? 'lebensmittel'
+      : /spar|tagesgeld|festgeld|depot|rücklage|ruecklage|reserve|anlage/.test(t) ? 'spar' : /giro|eingang|gehalt|haupt|privat/.test(t) ? 'giro' : 'giro';
+  }
+  function kz(arr){ return '<div class="dkpis">' + arr.map(function(k){ return '<div' + (k[2] ? tip(k[2]) : '') + '><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('') + '</div>'; }
+  function spalten(teile){ return '<div class="dgrid">' + teile.filter(Boolean).map(function(t){ return '<div><h3>' + t[0] + '</h3>' + t[1] + '</div>'; }).join('') + '</div>'; }
+  function einGruppen(L, fn, n){ var g = {}; L.forEach(function(x){ var k = fn(x); if (!k) return; var e = g[k] || (g[k] = { n:k, s:0, c:0 }); e.s += Math.abs(x.b); e.c++; });
+    return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; }).slice(0, n || 10); }
+  function kontoSeite(){
+    var k = S.konto, el = $('#kontoSeite');
+    if (!k || KONTEN.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    var typ = kontoTyp(k);
+    $('#ksName').textContent = k;
+    $('#ksTyp').innerHTML = Object.keys(KTYP).map(function(t){ return '<option value="' + t + '"' + (t === typ ? ' selected' : '') + '>' + KTYP[t].n + '</option>'; }).join('');
+    /* Umbuchungen laufen hier immer getrennt (U), egal ob sie oben ausgenommen sind. */
+    var G = fuer('kontoseite'), mon = G.monate, L = G.L.filter(function(x){ return !x.ub; }), M = proMonat(L, mon), n = Math.max(1, mon.length);
+    var U = UMBL.filter(function(x){ return mon.indexOf(x.m) >= 0; });
+    var uIn = U.filter(function(x){ return x.b > 0; }), uOut = U.filter(function(x){ return x.b < 0; });
+    var sIn = uIn.reduce(function(a, x){ return a + x.b; }, 0), sOut = -uOut.reduce(function(a, x){ return a + x.b; }, 0);
+    var ein = 0, aus = 0; M.forEach(function(r){ ein += r.ein; aus += r.aus; });
+    var E = L.filter(function(x){ return x.b > 0; }), A = L.filter(function(x){ return x.b < 0; });
+    var stand = letzteStaende()[k];
+    $('#ksSub').textContent = KTYP[typ].d + (mon.length ? ' Zeitraum: ' + monK(mon[0]) + ' – ' + monK(mon[mon.length - 1]) + '.' : '');
+    var H = '';
+    if (typ === 'miete') {
+      var jahre = {}; L.forEach(function(x){ var j = x.d.slice(0, 4), o = jahre[j] || (jahre[j] = { e:0, a:0 }); if (x.b > 0) o.e += x.b; else o.a -= x.b; });
+      /* Mietausfall: Mieter mit mindestens drei Zahlungen, Monate in ihrer Spanne ohne Eingang */
+      var mieter = {}; E.forEach(function(x){ var p = x.p || x.t; if (p) (mieter[p] || (mieter[p] = {}))[x.m] = 1; });
+      var luecken = [];
+      Object.keys(mieter).forEach(function(p){ var ms = Object.keys(mieter[p]).sort(); if (ms.length < 3) return;
+        monateZwischen(ms[0], mon[mon.length - 1]).forEach(function(m){ if (!mieter[p][m] && m < mon[mon.length - 1]) luecken.push({ p:p, m:m }); }); });
+      H = kz([['Mieteinnahmen', eur0(ein)], ['Ø je Monat', eur0(ein / n)], ['Kosten', eur0(aus)], ['Überschuss', eur0(ein - aus)], ['Kostenquote', proz(ein ? aus / ein : NaN)]].concat(stand ? [['Kontostand', eur0(stand.s)]] : []))
+        + '<div class="diagramm" id="ksD1"></div>'
+        + spalten([['Einnahmen je Mieter', balkenListe(einGruppen(E, function(x){ return (x.p || x.t).slice(0, 50); }), 'Keine Einnahmen.')],
+          ['Kosten nach Kategorie', balkenListe(einGruppen(A, function(x){ return x.k; }), 'Keine Kosten.')],
+          ['Je Jahr (für die Anlage V)', '<table class="tab"><thead><tr><th>Jahr</th><th class="z">Einnahmen</th><th class="z">Kosten</th><th class="z">Überschuss</th></tr></thead><tbody>' + Object.keys(jahre).sort().reverse().map(function(j){ var o = jahre[j]; return '<tr><td>' + j + '</td><td class="z">' + eur0(o.e) + '</td><td class="z">' + eur0(o.a) + '</td><td class="z">' + eur0(o.e - o.a) + '</td></tr>'; }).join('') + '</tbody></table>'],
+          ['Fehlende Mietzahlungen', luecken.length ? '<div class="befunde">' + luecken.slice(-10).reverse().map(function(x){ return '<div class="befund"><b class="rauf">' + monK(x.m) + '</b><span>' + esc(x.p) + '</span></div>'; }).join('') + '</div>' : '<div class="leer">Alle regelmäßigen Mieter haben jeden Monat gezahlt.</div>']]);
+      el.querySelector('#ksInhalt').innerHTML = H; zeichneMonate($('#ksD1'), M);
+    } else if (typ === 'lebensmittel') {
+      var wochen = Math.max(1, mon.length * 4.345), tage = {}; A.forEach(function(x){ tage[x.d + '|' + (x.p || x.t)] = 1; });
+      var einkaeufe = Object.keys(tage).length;
+      var proM = {}; A.forEach(function(x){ proM[x.m] = (proM[x.m] || 0) - x.b; });
+      var zuf = (sIn + ein) / n;
+      H = kz([['Ø je Monat', eur0(aus / n)], ['Ø je Woche', eur0(aus / wochen)], ['Einkäufe je Monat', nf1.format(einkaeufe / n)], ['Ø je Einkauf', eur(einkaeufe ? aus / einkaeufe : 0)],
+          ['Ø Zuführung je Monat', eur0(zuf), 'Umbuchungen und Eingänge auf dieses Konto'], ['Deckung', (zuf - aus / n >= 0 ? '+' : '') + eur0(zuf - aus / n)]].concat(stand ? [['Kontostand', eur0(stand.s)]] : []))
+        + '<div class="diagramm" id="ksD1"></div>'
+        + spalten([['Je Händler', balkenListe(einGruppen(A, function(x){ return (x.p || x.t).slice(0, 50); }), 'Keine Ausgaben.')],
+          ['Je Wochentag (Ø)', '<div class="diagramm" id="ksD2"></div>'],
+          ['Nach Kategorie', balkenListe(einGruppen(A, function(x){ return x.k; }), 'Keine Ausgaben.')]]);
+      el.querySelector('#ksInhalt').innerHTML = H;
+      zeichneEinfach($('#ksD1'), mon.map(function(m){ var v = proM[m] || 0; return { m:m, v:v, tip:'<b>' + monL(m) + '</b><div class="r"><span>Einkäufe</span>' + eur(v) + '</div>' }; }));
+      zeichneWoche($('#ksD2'), L, mon);
+    } else if (typ === 'spar') {
+      var netto = {}; L.concat(U).forEach(function(x){ netto[x.m] = (netto[x.m] || 0) + x.b; });
+      var rate = mon.reduce(function(a, m){ return a + (netto[m] || 0); }, 0) / n;
+      var zins = E.filter(function(x){ return /zins|ertrag|dividende|ausschüttung|bonus/i.test(x.t + ' ' + x.p + ' ' + x.k); }).reduce(function(a, x){ return a + x.b; }, 0);
+      var einz = sIn + ein - zins, entn = sOut + aus;
+      var ziel = +S.sparziel[k] || 0, ist = stand ? stand.s : null, prognose = '';
+      if (ziel && ist != null) {
+        if (ist >= ziel) prognose = 'Ziel erreicht.';
+        else if (rate > 0) { var mm = Math.ceil((ziel - ist) / rate), d = new Date(); d.setMonth(d.getMonth() + mm); prognose = 'Bei Ø ' + eur0(rate) + ' im Monat erreicht etwa ' + MON_L[d.getMonth()] + ' ' + d.getFullYear() + ' (' + mm + ' Monate).'; }
+        else prognose = 'Mit der aktuellen Sparrate wird das Ziel nicht erreicht.';
+      }
+      H = kz([['Kontostand', ist != null ? eur0(ist) : '–'], ['Ø Sparrate je Monat', (rate >= 0 ? '+' : '') + eur0(rate)], ['Einzahlungen', eur0(einz)], ['Entnahmen', eur0(entn)], ['Zinsen & Erträge', eur0(zins)]])
+        + '<div class="feld" style="margin:0 0 10px;flex-wrap:wrap">Sparziel <input type="number" min="0" step="100" id="ksZiel" value="' + (ziel || '') + '" placeholder="z. B. 10000" style="width:120px">'
+        + (ziel && ist != null ? '<span class="spur" style="display:inline-block;width:200px;height:10px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;vertical-align:middle"><em style="position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gut);width:' + Math.min(100, ist / ziel * 100).toFixed(1) + '%"></em></span><b style="color:var(--text)">' + proz(ist / ziel) + '</b>' : '') + '<span>' + esc(prognose) + '</span></div>'
+        + '<div class="diagramm" id="ksD1"></div>'
+        + spalten([['Einzahlungen und Entnahmen je Monat', '<div class="diagramm" id="ksD2"></div>'], ['Woher die Einzahlungen kommen', balkenListe(einGruppen(uIn.concat(E), function(x){ return (x.p || x.t || 'ohne Angabe').slice(0, 50); }), 'Keine Einzahlungen.')]]);
+      el.querySelector('#ksInhalt').innerHTML = H;
+      var KS = kontostaende(mon), kum = 0;
+      zeichneLinie($('#ksD1'), mon.map(function(m, i){ kum += netto[m] || 0; var v = KS ? KS[i] : kum; return { m:m, v:v, tip:'<b>' + monL(m) + '</b><div class="r"><span>Kontostand</span>' + (v == null ? '–' : eur(v)) + '</div><div class="r"><span>Netto im Monat</span>' + eur(netto[m] || 0) + '</div>' }; }), kurz, 'var(--gut)', { mitNull:true, label:'Kontostand' });
+      var io = mon.map(function(m){ var r = { m:m, ein:0, aus:0 }; L.concat(U).forEach(function(x){ if (x.m !== m) return; if (x.b > 0) r.ein += x.b; else r.aus -= x.b; }); r.saldo = r.ein - r.aus; r.quote = NaN; return r; });
+      zeichneMonate($('#ksD2'), io);
+      var zi = $('#ksZiel'); zi.addEventListener('change', function(){ var v = zahl(zi.value); if (v > 0) S.sparziel[k] = v; else delete S.sparziel[k]; speichern(); kontoSeite(); });
+    } else {
+      H = kz([['Eingänge', eur0(ein)], ['Ø Eingang je Monat', eur0(ein / n)], ['Direkt ausgegeben', eur0(aus)], ['Weitergeleitet an andere Konten', eur0(sOut), 'Umbuchungen von diesem Konto'], ['Ø übrig je Monat', eur0((ein + sIn - aus - sOut) / n)]].concat(stand ? [['Kontostand', eur0(stand.s)]] : []))
+        + '<div class="diagramm" id="ksD1"></div>'
+        + spalten([['Woher das Geld kommt', balkenListe(einGruppen(E, function(x){ return (x.p || x.t).slice(0, 50); }), 'Keine Eingänge.')],
+          uOut.length ? ['Wohin weitergeleitet', balkenListe(einGruppen(uOut, function(x){ return (x.t || x.p || 'Umbuchung').slice(0, 50); }), '')] : null,
+          ['Direkte Ausgaben nach Kategorie', balkenListe(einGruppen(A, function(x){ return x.k; }), 'Keine Ausgaben.')]]);
+      el.querySelector('#ksInhalt').innerHTML = H; zeichneMonate($('#ksD1'), M);
+    }
+  }
+  $('#reiter').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); $('#reiter').scrollIntoView({ block:'start' }); });
+  $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[S.konto] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
     var zeig = KONTEN.length > 1 && !S.konto;
@@ -1184,6 +1298,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   }
   function leisteFelder(){
     var m = S.map;
+    var tabs = KONTEN.length > 1;
+    $('#reiter').hidden = !tabs;
+    if (tabs) $('#reiter').innerHTML = '<button type="button" data-k=""' + (!S.konto ? ' aria-current="page"' : '') + '>Übersicht<small>alle Konten</small></button>'
+      + KONTEN.map(function(k){ return '<button type="button" data-k="' + esc(k) + '"' + (k === S.konto ? ' aria-current="page"' : '') + '>' + esc(k) + '<small>' + esc(KTYP[kontoTyp(k)].n) + '</small></button>'; }).join('');
     $('#kontoFeld').hidden = KONTEN.length < 2 && !S.konto;
     $('#konto').innerHTML = '<option value="">Alle Konten</option>' + KONTEN.map(function(k){ return '<option' + (k === S.konto ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
     $('#ebeneFeld').hidden = !(m.unterkategorie >= 0);
@@ -1215,6 +1333,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     TIPS = []; CACHE = {};
     var G = fuer(''), L = G.L, M = G.M;
     blick();
+    kontoSeite();
     kpis(M, L, festeKosten(L));
     zeichneMonate($('#dMonate'), fuer('monate').M);
     zeichneSaldo($('#dSaldo'), fuer('saldo').M);
@@ -1268,7 +1387,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
-  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['detail','#dDetail'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
+  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
    ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
     var h = $(x[1]).closest('section').querySelector('h2');
     if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
