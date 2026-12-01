@@ -103,7 +103,14 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .kpi small{display:block;font-size:12px;color:var(--text-3)}
 .kpi i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
 
-.raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-auto-flow:row dense}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin-top:6px}
+.dgrid h3{margin:0 0 8px;font-size:12.5px;color:var(--text-2);font-weight:700}
+.dkpis{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 12px}
+.dkpis div span{display:block;font-size:11.5px;color:var(--text-2)}
+.dkpis div b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.tab tr.gruppe td{font-weight:800;background:var(--line);border-bottom:none}
+.tab td small{display:block;color:var(--text-3);font-size:11.5px}
 .raster .breit{grid-column:1/-1}
 @media (max-width:860px){.raster{grid-template-columns:minmax(0,1fr)}}
 .karte{padding:14px 16px 12px;min-width:0}
@@ -251,6 +258,16 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         <p class="sub" id="kumSub">Aufsummierter Saldo seit Beginn des Zeitraums.</p>
         <div class="diagramm" id="dKum"></div>
       </section>
+      <section class="karte glass breit" id="detailKarte">
+        <h2>Kategorie im Detail <select id="detailKat" aria-label="Kategorie wählen" style="font-size:13px;font-weight:600"></select></h2>
+        <p class="sub">Wie viel für eine Kategorie rausgeht – je Monat, von welchem Konto und an wen. Auch per Klick auf eine Kategorie oben.</p>
+        <div id="dDetail"></div>
+      </section>
+      <section class="karte glass breit" id="kontenKarte" hidden>
+        <h2>Konten im Vergleich</h2>
+        <p class="sub">Einnahmen und Ausgaben je Konto im Zeitraum, dazu der letzte Kontostand aus der Datei.</p>
+        <div class="scroll" id="dKonten"></div>
+      </section>
       <section class="karte glass breit budget">
         <h2>Budget je Kategorie<span class="sp"></span><label class="feld">Monat <select id="bMonat"></select></label><button type="button" class="pill" id="bVorschlag" title="Leere Budgets mit dem Durchschnitt der letzten drei Monate füllen">Vorschlag aus Ø 3 Monaten</button></h2>
         <p class="sub">Monatsbudget eintragen – der Balken zeigt, wie viel davon im gewählten Monat verbraucht ist. Die Budgets bleiben auf diesem Gerät gespeichert.</p>
@@ -266,9 +283,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         <p class="sub" id="trendSub">Letzter Monat im Vergleich zum Durchschnitt der drei Monate davor.</p>
         <div class="befunde" id="dTrend"></div>
       </section>
-      <section class="karte glass">
-        <h2>Feste Kosten</h2>
-        <p class="sub">Zahlungen, die in mindestens drei Monaten mit ähnlichem Betrag wiederkehren.</p>
+      <section class="karte glass breit">
+        <h2>Feste Kosten nach Kategorie</h2>
+        <p class="sub" id="fixSub">Wiederkehrende Abbuchungen, je Kategorie zusammengefasst und auf den Monat gerechnet – darunter an wen.</p>
         <div class="scroll" id="dFix"></div>
       </section>
       <section class="karte glass">
@@ -524,7 +541,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie);
       if (S.ebene === 'unter' && unter) kat = unter;
       ALLE.push({ d:x.d, m:x.d.slice(0, 7), b:Math.round(b * 100) / 100, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
-        v:feld(r, m.vertrag), vt:feld(r, m.turnus) });
+        v:feld(r, m.vertrag), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie) });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
@@ -672,16 +689,18 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function turnusMonate(t){ t = String(t).toLowerCase(); return /halbj/.test(t) ? 6 : /quartal|viertelj/.test(t) ? 3 : /jahr|jähr|jaehr/.test(t) ? 12 : /woche/.test(t) ? .25 : /monat/.test(t) ? 1 : 0; }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
+    var VT = [];
     if (L.some(function(x){ return x.v; })) {
       var v = {};
       L.forEach(function(x){ if (x.b < 0 && x.v) (v[x.v] || (v[x.v] = [])).push(x); });
-      return Object.keys(v).map(function(n){
+      VT = Object.keys(v).map(function(n){
         var e = v[n], bs = e.map(function(x){ return -x.b; }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
         var mon = {}; e.forEach(function(x){ mon[x.m] = 1; }); var ms = Object.keys(mon).sort(), nm = ms.length;
         var span = monateZwischen(ms[0], ms[ms.length - 1]).length;
         var rh = turnusMonate(e[e.length - 1].vt) || (nm < 2 ? 1 : span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : span / nm <= 7 ? 6 : 12);
-        return { n:n, k:e[e.length - 1].k, betrag:med, rhythmus:rh, monatlich:med / rh, letzte:e[e.length - 1].d, anzahl:e.length };
-      }).sort(function(a, b){ return b.monatlich - a.monatlich; });
+        return { q:'vertrag', n:n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rh, monatlich:med / rh, letzte:e[e.length - 1].d, anzahl:e.length };
+      });
+      L = L.filter(function(x){ return !x.v; });   /* übrige Buchungen zusätzlich nach Wiederholungen durchsuchen */
     }
     var g = {};
     L.forEach(function(x){
@@ -698,9 +717,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       if (nah / bs.length < .7) return;
       var ms = Object.keys(mon).sort(), span = monateZwischen(ms[0], ms[ms.length - 1]).length;
       var rhythmus = span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : 12;
-      aus.push({ n:g[k].n, k:e[e.length - 1].k, betrag:med, rhythmus:rhythmus, monatlich:med / rhythmus, letzte:e[e.length - 1].d, anzahl:e.length });
+      aus.push({ n:g[k].n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rhythmus, monatlich:med / rhythmus, letzte:e[e.length - 1].d, anzahl:e.length });
     });
-    return aus.sort(function(a, b){ return b.monatlich - a.monatlich; });
+    return VT.concat(aus).sort(function(a, b){ return b.monatlich - a.monatlich; });
   }
 
   /* Kontostand je Monatsende aus der Spalte Kontostand: je Konto der letzte Stand bis Monatsende
@@ -926,9 +945,81 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   }
   function festeZeigen(fix){
     var R = { .25:'wöchentlich', 1:'monatlich', 3:'vierteljährlich', 6:'halbjährlich', 12:'jährlich' };
-    $('#dFix').innerHTML = fix.length ? '<table class="tab"><thead><tr><th>Zahlung</th><th>Kategorie</th><th class="z">Betrag</th><th>Rhythmus</th></tr></thead><tbody>'
-      + fix.map(function(x){ return '<tr><td class="t" title="' + esc(x.n) + '">' + esc(x.n) + '</td><td>' + esc(x.k) + '</td><td class="z">' + eur(x.betrag) + '</td><td>' + (R[x.rhythmus] || '') + '</td></tr>'; }).join('') + '</tbody></table>'
-      : '<div class="leer">Keine wiederkehrenden Zahlungen erkannt' + (S.map.text < 0 && S.map.partei < 0 ? ' – dafür braucht es eine Spalte Beschreibung oder Empfänger' : '') + '.</div>';
+    if (!fix.length) { $('#dFix').innerHTML = '<div class="leer">Keine wiederkehrenden Zahlungen erkannt' + (S.map.text < 0 && S.map.partei < 0 ? ' – dafür braucht es eine Spalte Beschreibung oder Empfänger' : '') + '.</div>'; return; }
+    var g = {}, gesamt = 0;
+    fix.forEach(function(x){ var e = g[x.k] || (g[x.k] = { k:x.k, s:0, L:[] }); e.s += x.monatlich; e.L.push(x); gesamt += x.monatlich; });
+    var G = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; });
+    var mitKonto = fix.some(function(x){ return x.a; }) && KONTEN.length > 1;
+    $('#fixSub').textContent = fix.length + ' wiederkehrende Abbuchungen, zusammen ' + eur(gesamt) + ' je Monat – je Kategorie und darunter an wen.';
+    $('#dFix').innerHTML = '<table class="tab"><thead><tr><th>Kategorie · an wen</th>' + (mitKonto ? '<th>Konto</th>' : '') + '<th class="z">Betrag</th><th>Rhythmus</th><th class="z">je Monat</th></tr></thead><tbody>'
+      + G.map(function(gr){
+        return '<tr class="gruppe"><td colspan="' + (mitKonto ? 4 : 3) + '">' + esc(gr.k) + ' <span style="font-weight:500;color:var(--text-3)">· ' + gr.L.length + '</span></td><td class="z">' + eur(gr.s) + '</td></tr>'
+          + gr.L.sort(function(a, b){ return b.monatlich - a.monatlich; }).map(function(x){
+            var wer = (x.p && norm(x.p) !== norm(x.n) ? esc(x.p) : '') + (x.q === 'vertrag' ? '' : (x.p && norm(x.p) !== norm(x.n) ? ' · ' : '') + 'erkannt an Wiederholung');
+            wer = wer ? '<small>' + wer + '</small>' : '';
+            return '<tr><td class="t" title="' + esc(x.n + (x.p ? ' · ' + x.p : '')) + '">' + esc(x.n) + wer + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '')
+              + '<td class="z">' + eur(x.betrag) + '</td><td>' + (R[x.rhythmus] || '') + '</td><td class="z">' + eur(x.monatlich) + '</td></tr>';
+          }).join('');
+      }).join('') + '</tbody><tfoot><tr><td colspan="' + (mitKonto ? 4 : 3) + '"><b>Gesamt je Monat</b></td><td class="z"><b>' + eur(gesamt) + '</b></td></tr></tfoot></table>';
+  }
+  function balkenListe(E, leer){
+    if (!E.length) return '<div class="leer">' + leer + '</div>';
+    var max = E[0].s, sum = E.reduce(function(a, x){ return a + x.s; }, 0);
+    return '<div class="liste">' + E.map(function(x){
+      return '<div class="lz" style="cursor:default"' + tip('<b>' + esc(x.n) + '</b><div class="r"><span>Summe</span>' + eur(x.s) + '</div><div class="r"><span>Anteil</span>' + proz(x.s / sum) + '</div><div class="r"><span>Buchungen</span>' + x.c + '</div>') + '><span class="nm" title="' + esc(x.n) + '">' + esc(x.n) + '</span><span class="spur"><em style="width:' + (x.s / max * 100).toFixed(1) + '%"></em></span><span class="wert">' + eur0(x.s) + '<small>' + nf0.format(x.s / sum * 100) + ' %</small></span></div>';
+    }).join('') + '</div>';
+  }
+  function gruppieren(L, fn, n){
+    var g = {};
+    L.forEach(function(x){ var k = fn(x); if (!k) return; var e = g[k] || (g[k] = { n:k, s:0, c:0 }); e.s -= x.b; e.c++; });
+    return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; }).slice(0, n || 99);
+  }
+  /* Kategorie im Detail (01.12.2026): Summe, je Monat, je Konto, je Unterkategorie, an wen. */
+  function detail(L, M){
+    var K = jeKategorie(L);
+    if (!K.length) { $('#detailKat').innerHTML = ''; $('#dDetail').innerHTML = '<div class="leer">Keine Ausgaben im Zeitraum.</div>'; return; }
+    var gew = KAT_AKTIV || S.detailKat;
+    if (!K.some(function(x){ return x.k === gew; })) gew = K[0].k;
+    $('#detailKat').innerHTML = K.map(function(x){ return '<option' + (x.k === gew ? ' selected' : '') + '>' + esc(x.k) + '</option>'; }).join('');
+    var A = L.filter(function(x){ return x.b < 0 && x.k === gew; });
+    var summe = -A.reduce(function(a, x){ return a + x.b; }, 0), gesamt = K.reduce(function(a, x){ return a + x.s; }, 0), n = Math.max(1, M.length);
+    var proM = {}; A.forEach(function(x){ proM[x.m] = (proM[x.m] || 0) - x.b; });
+    var pts = M.map(function(r){ var v = proM[r.m] || 0; return { m:r.m, v:v, tip:'<b>' + esc(gew) + ' · ' + monL(r.m) + '</b><div class="r"><span>Ausgaben</span>' + eur(v) + '</div>' }; });
+    var konten = gruppieren(A, function(x){ return x.a; }), unter = S.ebene !== 'unter' && S.map.unterkategorie >= 0 ? gruppieren(A, function(x){ return x.u; }) : [];
+    var wer = gruppieren(A, function(x){ return (x.p || x.t).slice(0, 60); }, 10);
+    $('#dDetail').innerHTML = '<div class="dkpis">'
+      + [['Summe', eur0(summe)], ['Ø je Monat', eur0(summe / n)], ['Anteil an allen Ausgaben', proz(summe / (gesamt || 1))], ['Buchungen', nf0.format(A.length)], ['Ø je Buchung', eur(A.length ? summe / A.length : 0)]]
+        .map(function(k){ return '<div><span>' + k[0] + '</span><b>' + k[1] + '</b></div>'; }).join('') + '</div>'
+      + '<div class="diagramm" id="dDetailMon"></div>'
+      + '<div class="dgrid">'
+      + (konten.length ? '<div><h3>Von welchem Konto</h3>' + balkenListe(konten, '') + '</div>' : '')
+      + (unter.length ? '<div><h3>Je Unterkategorie</h3>' + balkenListe(unter, '') + '</div>' : '')
+      + '<div><h3>An wen</h3>' + balkenListe(wer, 'Keine Empfänger in der Datei.') + '</div></div>';
+    zeichneEinfach($('#dDetailMon'), pts);
+  }
+  function zeichneEinfach(el, pts){
+    var f = rahmen(el, 170), T = schritte(0, Math.max.apply(null, pts.map(function(p){ return p.v; }).concat([1])), 3), top = T[T.length - 1];
+    var y = function(v){ return f.t + (f.H - f.t - f.b) * (1 - v / top); };
+    var gw = (f.W - f.l - f.r) / Math.max(1, pts.length), bw = Math.max(2, Math.min(26, gw * .6)), x = function(i){ return f.l + i * gw; };
+    var s = yAchse(f, T, y, kurz);
+    pts.forEach(function(p, i){
+      s += '<g class="hit"' + tip(p.tip) + '><rect class="ziel" x="' + x(i) + '" y="' + f.t + '" width="' + gw + '" height="' + (f.H - f.t - f.b) + '" rx="6"/>'
+        + (p.v ? '<path d="' + balkenPfad(x(i) + (gw - bw) / 2, y(0), y(p.v), bw, 4) + '" fill="var(--aus)"/>' : '') + '</g>';
+    });
+    s += xBeschriftung(f, pts.map(function(p){ return p.m; }), x, gw);
+    el.innerHTML = '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '" role="img" aria-label="Ausgaben der Kategorie je Monat">' + s + '</svg>';
+  }
+  /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
+  function konten(L){
+    var zeig = KONTEN.length > 1 && !S.konto;
+    $('#kontenKarte').hidden = !zeig; if (!zeig) return;
+    var g = {};
+    L.forEach(function(x){ var e = g[x.a || '–'] || (g[x.a || '–'] = { a:x.a || '–', ein:0, aus:0, c:0 }); if (x.b > 0) e.ein += x.b; else e.aus -= x.b; e.c++; });
+    var stand = {}; KST.forEach(function(x){ var o = stand[x.a]; if (!o || x.d > o.d || (x.d === o.d && (KST[0].d > KST[KST.length - 1].d ? x.i < o.i : x.i > o.i))) stand[x.a] = x; });
+    var R = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.aus - a.aus; });
+    $('#dKonten').innerHTML = '<table class="tab"><thead><tr><th>Konto</th><th class="z">Einnahmen</th><th class="z">Ausgaben</th><th class="z">Saldo</th><th class="z">Buchungen</th><th class="z">Kontostand</th></tr></thead><tbody>'
+      + R.map(function(r){ var st = stand[r.a]; return '<tr><td>' + esc(r.a) + '</td><td class="z">' + eur(r.ein) + '</td><td class="z">' + eur(r.aus) + '</td><td class="z">' + eur(r.ein - r.aus) + '</td><td class="z">' + r.c + '</td><td class="z">' + (st ? eur(st.s) + '<small>' + datDe(st.d) + '</small>' : '–') + '</td></tr>'; }).join('')
+      + '</tbody></table>';
   }
   function empfaenger(L){
     var g = {};
@@ -1003,6 +1094,8 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       zeichneLinie($('#dKum'), M.map(function(r){ kum += r.saldo; return { m:r.m, v:kum, tip:'<b>' + monL(r.m) + '</b><div class="r"><span>Kontostand</span>' + eur(kum) + '</div><div class="r"><span>Saldo im Monat</span>' + eur(r.saldo) + '</div>' }; }), kurz, 'var(--ein)', { mitNull:true, label:'Kumulierter Saldo' });
     }
     G = fuer('kat'); kategorien(G.L, G.M);
+    G = fuer('detail'); detail(G.L, G.M);
+    G = fuer('konten'); konten(G.L);
     budget();
     G = fuer('heat'); heatmap(G.L, G.monate);
     G = fuer('trend'); auffaellig(G.L, G.monate);
@@ -1036,7 +1129,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
-  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['heat','#dHeat'],['trend','#dTrend'],
+  [['monate','#dMonate'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['detail','#dDetail'],['konten','#dKonten'],['heat','#dHeat'],['trend','#dTrend'],
    ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
     var h = $(x[1]).closest('section').querySelector('h2');
     if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
@@ -1070,8 +1163,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     e.preventDefault();
     KAT_AKTIV = KAT_AKTIV === z.dataset.kat ? null : z.dataset.kat;
     zeichnen();
-    if (KAT_AKTIV) $('#buchTitel').scrollIntoView({ behavior:'smooth', block:'start' });
+    if (KAT_AKTIV) { S.detailKat = KAT_AKTIV; speichern(); $('#detailKarte').scrollIntoView({ behavior:'smooth', block:'start' }); }
   }
+  $('#detailKat').addEventListener('change', function(e){ S.detailKat = e.target.value; KAT_AKTIV = e.target.value; speichern(); zeichnen(); });
   $('#dKat').addEventListener('click', katKlick); $('#dKat').addEventListener('keydown', katKlick);
   var sw; $('#suche').addEventListener('input', function(){ clearTimeout(sw); sw = setTimeout(function(){ buchungen(fuer('buch').L); }, 150); });
 
@@ -1087,6 +1181,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     TIP.style.left = Math.max(8, x) + 'px'; TIP.style.top = Math.max(8, y) + 'px';
   });
   document.addEventListener('pointerleave', function(){ TIP.hidden = true; });
+  addEventListener('scroll', function(){ TIP.hidden = true; }, { passive:true });
   var rw, altW = innerWidth; addEventListener('resize', function(){ if (innerWidth === altW || !ALLE.length) return; altW = innerWidth; clearTimeout(rw); rw = setTimeout(zeichnen, 150); });
 
   /* Export und Vorlage */
