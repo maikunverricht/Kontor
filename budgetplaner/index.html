@@ -104,6 +104,13 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .kpi i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
 
 .raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-auto-flow:row dense}
+.blick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.blick>div{border:1px solid var(--line);border-radius:14px;padding:10px 13px;background:var(--surface)}
+.blick span{display:block;font-size:12px;color:var(--text-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blick b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.blick small{display:block;font-size:11.5px;color:var(--text-3)}
+.blick .konto{border-left:3px solid var(--ein)}
+.blick .prog{border-left:3px solid var(--geld)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin-top:6px}
 .dgrid h3{margin:0 0 8px;font-size:12.5px;color:var(--text-2);font-weight:700}
 .dkpis{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 12px}
@@ -230,6 +237,11 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       <span class="datei" id="dateiName"></span>
     </div>
 
+    <section class="karte glass" id="blickKarte" style="margin-bottom:14px">
+      <h2>Auf einen Blick</h2>
+      <p class="sub" id="blickSub"></p>
+      <div class="blick" id="blick"></div>
+    </section>
     <div class="kpis" id="kpis"></div>
 
     <div class="raster">
@@ -1009,13 +1021,64 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     s += xBeschriftung(f, pts.map(function(p){ return p.m; }), x, gw);
     el.innerHTML = '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '" role="img" aria-label="Ausgaben der Kategorie je Monat">' + s + '</svg>';
   }
+  /* Letzter Kontostand je Konto laut Datei (bei gleichem Tag zählt die Reihenfolge der Datei). */
+  function letzteStaende(){
+    var stand = {}, ab = KST.length > 1 && KST[0].d > KST[KST.length - 1].d;
+    KST.forEach(function(x){ var o = stand[x.a]; if (!o || x.d > o.d || (x.d === o.d && (ab ? x.i < o.i : x.i > o.i))) stand[x.a] = x; });
+    return stand;
+  }
+  function monatZurueck(m, n){ var y = +m.slice(0, 4), mo = +m.slice(5) - n; while (mo < 1) { mo += 12; y--; } return y + '-' + pad(mo); }
+  /* Auf einen Blick (01.12.2026): Kontostände, Ø je Monat über die letzten 12 vollen Monate,
+     Prognose für den laufenden Monat = bisher gebucht + offene feste Kosten + restliche variable Ausgaben. */
+  function blick(){
+    var heute = new Date(), mH = heute.getFullYear() + '-' + pad(heute.getMonth() + 1);
+    var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
+    if (!L.length) { $('#blickKarte').hidden = true; return; }
+    $('#blickKarte').hidden = false;
+    var letzt = L[L.length - 1].m, laufend = letzt >= mH ? letzt : mH;
+    var aktuell = letzt >= monatZurueck(mH, 1);          /* Prognose nur, wenn die Datei bis in den Vormonat reicht */
+    var voll = []; for (var i = 1; i <= 12; i++) { var mm = monatZurueck(laufend, i); if (mm >= L[0].m) voll.push(mm); }
+    var V = proMonat(L, voll.reverse()), n = Math.max(1, V.length);
+    var einO = V.reduce(function(a, r){ return a + r.ein; }, 0) / n, ausO = V.reduce(function(a, r){ return a + r.aus; }, 0) / n;
+    var T = [];
+    var stand = letzteStaende(), konten = Object.keys(stand).sort(function(a, b){ return stand[b].s - stand[a].s; }), summe = 0;
+    konten.forEach(function(a){ var x = stand[a]; summe += x.s; T.push('<div class="konto"><span title="' + esc(a || 'Konto') + '">' + esc(a || 'Kontostand') + '</span><b>' + eur(x.s) + '</b><small>Stand ' + datDe(x.d) + '</small></div>'); });
+    if (konten.length > 1) T.push('<div class="konto"><span>Alle Konten zusammen</span><b>' + eur(summe) + '</b><small>' + konten.length + ' Konten</small></div>');
+    T.push('<div><span>Ø Einnahmen je Monat</span><b>' + eur0(einO) + '</b><small>' + V.length + ' volle Monate bis ' + (V.length ? monK(V[V.length - 1].m) : '–') + '</small></div>');
+    T.push('<div><span>Ø Ausgaben je Monat</span><b>' + eur0(ausO) + '</b><small>Ø übrig ' + eur0(einO - ausO) + ' (' + proz(einO ? (einO - ausO) / einO : NaN) + ')</small></div>');
+    if (aktuell) {
+      var tage = new Date(+laufend.slice(0, 4), +laufend.slice(5), 0).getDate();
+      var rest = laufend === mH ? Math.max(0, tage - heute.getDate()) / tage : 1;
+      if (laufend === letzt && laufend !== mH) rest = 0;
+      var jetzt = proMonat(L, [laufend])[0];
+      var fix = festeKosten(L.filter(function(x){ return x.m < laufend && x.m >= voll[0]; }));
+      var offen = fix.filter(function(f){
+        var schon = L.some(function(x){ return x.m === laufend && x.b < 0 && ((f.q === 'vertrag' && x.v === f.n) || (f.q !== 'vertrag' && norm(x.p || x.t) === norm(f.n))); });
+        if (schon) return false;
+        var fl = f.letzte.slice(0, 7), ab = 0; for (var m = fl; m < laufend && ab < 30; m = naechsterMonat(m)) ab++;
+        return ab >= Math.round(Math.max(1, f.rhythmus));
+      });
+      var offenS = offen.reduce(function(a, f){ return a + f.betrag; }, 0);
+      var fixM = fix.reduce(function(a, f){ return a + f.monatlich; }, 0);
+      var varRest = Math.max(0, ausO - fixM) * rest;
+      var einE = Math.max(jetzt.ein, einO), ausE = jetzt.aus + offenS + varRest;
+      var mN = MON_L[+laufend.slice(5) - 1];
+      T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Einnahmen bisher</span>' + eur(jetzt.ein) + '</div><div class="r"><span>Ø Einnahmen</span>' + eur(einO) + '</div>') + '><span>Erwartete Einnahmen ' + mN + '</span><b>' + eur0(einE) + '</b><small>bisher ' + eur0(jetzt.ein) + '</small></div>');
+      T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Bisher gebucht</span>' + eur(jetzt.aus) + '</div><div class="r"><span>Offene feste Kosten</span>' + eur(offenS) + '</div>' + offen.slice(0, 8).map(function(f){ return '<div class="r"><span>· ' + esc(f.n.slice(0, 24)) + '</span>' + eur(f.betrag) + '</div>'; }).join('') + '<div class="r"><span>Variable Ausgaben (Rest)</span>' + eur(varRest) + '</div>') + '><span>Erwartete Ausgaben ' + mN + '</span><b>' + eur0(ausE) + '</b><small>bisher ' + eur0(jetzt.aus) + ' · ' + offen.length + ' feste offen (' + eur0(offenS) + ')</small></div>');
+      T.push('<div class="prog"><span>Erwarteter Saldo ' + mN + '</span><b>' + (einE - ausE >= 0 ? '+' : '') + eur0(einE - ausE) + '</b><small>' + (einE - ausE >= 0 ? 'bleibt voraussichtlich übrig' : 'voraussichtlich im Minus') + '</small></div>');
+      $('#blickSub').textContent = 'Kontostände laut Datei, Durchschnitt der letzten ' + V.length + ' vollen Monate und eine Prognose für ' + monL(laufend) + ' aus Gebuchtem, offenen festen Kosten und den übrigen Ausgaben im Schnitt.';
+    } else {
+      $('#blickSub').textContent = 'Kontostände laut Datei und Durchschnitt der letzten ' + V.length + ' Monate. Die Datei endet im ' + monL(letzt) + ' – für eine Prognose des laufenden Monats einen aktuellen Export laden.';
+    }
+    $('#blick').innerHTML = T.join('');
+  }
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
     var zeig = KONTEN.length > 1 && !S.konto;
     $('#kontenKarte').hidden = !zeig; if (!zeig) return;
     var g = {};
     L.forEach(function(x){ var e = g[x.a || '–'] || (g[x.a || '–'] = { a:x.a || '–', ein:0, aus:0, c:0 }); if (x.b > 0) e.ein += x.b; else e.aus -= x.b; e.c++; });
-    var stand = {}; KST.forEach(function(x){ var o = stand[x.a]; if (!o || x.d > o.d || (x.d === o.d && (KST[0].d > KST[KST.length - 1].d ? x.i < o.i : x.i > o.i))) stand[x.a] = x; });
+    var stand = letzteStaende();
     var R = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.aus - a.aus; });
     $('#dKonten').innerHTML = '<table class="tab"><thead><tr><th>Konto</th><th class="z">Einnahmen</th><th class="z">Ausgaben</th><th class="z">Saldo</th><th class="z">Buchungen</th><th class="z">Kontostand</th></tr></thead><tbody>'
       + R.map(function(r){ var st = stand[r.a]; return '<tr><td>' + esc(r.a) + '</td><td class="z">' + eur(r.ein) + '</td><td class="z">' + eur(r.aus) + '</td><td class="z">' + eur(r.ein - r.aus) + '</td><td class="z">' + r.c + '</td><td class="z">' + (st ? eur(st.s) + '<small>' + datDe(st.d) + '</small>' : '–') + '</td></tr>'; }).join('')
@@ -1077,6 +1140,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function zeichnen(){
     TIPS = []; CACHE = {};
     var G = fuer(''), L = G.L, M = G.M;
+    blick();
     kpis(M, L, festeKosten(L));
     zeichneMonate($('#dMonate'), fuer('monate').M);
     zeichneSaldo($('#dSaldo'), fuer('saldo').M);
