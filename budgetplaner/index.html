@@ -242,6 +242,8 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     <div class="leiste glass">
       <label>Zeitraum <select id="zeitraum"></select></label>
       <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
+      <label id="kAusFeld" hidden>Konten <select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
+      <span id="kAusChips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
       <label id="ebeneFeld" hidden>Ebene <select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
       <label id="umbFeld" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
       <label>Kategorien <select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
@@ -386,7 +388,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   var S = null;
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
-  S.map = S.map || {}; S.aus = S.aus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
+  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
   S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
@@ -540,7 +542,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 
   /* ───────── Buchungen bilden ───────── */
   var vertragName = function(){ return ''; };
-  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], UMB = 0, KST = [], SPLIT = 0, UMBL = [];
+  var ALLE = [], UEBERSPRUNGEN = 0, VZ_HINWEIS = '', KONTEN = [], ALLEKONTEN = [], UMB = 0, KST = [], SPLIT = 0, UMBL = [];
   function wahr(v){ return v === true || (v !== '' && v != null && !/^(nein|n|no|false|falsch|0|-|–)$/i.test(String(v).trim())); }
   function feld(r, i){ return i >= 0 && r[i] != null ? String(r[i]).trim() : ''; }
   function bilden(){
@@ -549,8 +551,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
     var kontenSet = {};
     rows.forEach(function(r){ var k = r && feld(r, m.konto); if (k) kontenSet[k] = 1; });
-    KONTEN = Object.keys(kontenSet).sort();
-    if (S.konto && !kontenSet[S.konto]) S.konto = '';
+    ALLEKONTEN = Object.keys(kontenSet).sort();
+    /* Ausgeblendete Konten (01.12.2026): fehlen in Übersicht, Kennzahlen, Karten und Reitern. */
+    KONTEN = ALLEKONTEN.filter(function(k){ return !S.kAus[k]; });
+    if (S.konto && (!kontenSet[S.konto] || S.kAus[S.konto])) S.konto = '';
     var hatGetrennt = m.einnahme >= 0 || m.ausgabe >= 0;
     var roh = [], NEG = false;
     rows.forEach(function(r){
@@ -563,6 +567,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
         if (b == null && m.betrag >= 0) b = zahl(r[m.betrag]);
       } else if (m.betrag >= 0) b = zahl(r[m.betrag]);
       if (b != null && b < 0) NEG = true;   /* Vorzeichen-Erkennung über alle Konten, nicht nur das gewählte */
+      if (S.kAus[feld(r, m.konto)]) return;
       if (S.konto && feld(r, m.konto) !== S.konto) return;
       /* Kontostand laut Datei: auch Umbuchungen zählen hier mit. */
       var sp = feld(r, m.split).toLowerCase(), teil = /^(teil|rest)/.test(sp);
@@ -1422,6 +1427,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     if (tabs) $('#reiter').innerHTML = '<button type="button" data-k=""' + (!S.konto ? ' aria-current="page"' : '') + '>Übersicht<small>alle Konten</small></button>'
       + KONTEN.map(function(k){ return '<button type="button" data-k="' + esc(k) + '"' + (k === S.konto ? ' aria-current="page"' : '') + '>' + esc(k) + '<small>' + esc(KTYP[kontoTyp(k)].n) + '</small></button>'; }).join('');
     $('#kontoFeld').hidden = KONTEN.length < 2 && !S.konto;
+    var ausK = ALLEKONTEN.filter(function(k){ return S.kAus[k]; });
+    $('#kAusFeld').hidden = ALLEKONTEN.length < 2;
+    $('#kAus').innerHTML = '<option value="">ausblenden …</option>' + (KONTEN.length > 1 ? KONTEN.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') : '');
+    $('#kAusChips').innerHTML = ausK.map(function(k){ return '<button type="button" class="pill" data-kein="' + esc(k) + '" title="Konto wieder einblenden" style="padding:3px 10px;font-size:12px">' + esc(k) + ' ×</button>'; }).join('');
     $('#konto').innerHTML = '<option value="">Alle Konten</option>' + KONTEN.map(function(k){ return '<option' + (k === S.konto ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
     $('#ebeneFeld').hidden = !(m.unterkategorie >= 0);
     $('#ebene').value = S.ebene;
@@ -1504,6 +1513,8 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   document.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) dateiLesen(f); });
   $('#konto').addEventListener('change', function(e){ S.konto = e.target.value; KAT_AKTIV = null; allesNeu(); });
   $('#ebene').addEventListener('change', function(e){ S.ebene = e.target.value; KAT_AKTIV = null; allesNeu(); });
+  $('#kAus').addEventListener('change', function(e){ var k = e.target.value; if (!k) return; S.kAus[k] = 1; if (S.konto === k) S.konto = ''; KAT_AKTIV = null; allesNeu(); });
+  $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
