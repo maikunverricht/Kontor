@@ -63,11 +63,38 @@ header.kopf h1 em{font-style:italic;color:var(--geld-text)}
 .pill.haupt{border-color:var(--geld);color:var(--geld-text)}
 .pill svg{width:16px;height:16px}
 .glass{background:var(--glass);border:1px solid var(--glass-edge);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.reiter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.reiter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.reiter::-webkit-scrollbar{display:none}
+.reiter button{flex:none}
 .reiter button{border:1px solid var(--line-strong);background:var(--glass);border-radius:12px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text-2);display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
 .reiter button small{font-weight:500;font-size:11px;color:var(--text-3)}
 .reiter button[aria-current="page"]{border-color:var(--geld);color:var(--text);background:var(--surface);box-shadow:inset 0 -2px 0 var(--geld)}
-.leiste{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px}
+.leiste{position:sticky;top:8px;z-index:30;padding:8px 12px;margin-bottom:18px;background:var(--surface)}
+.lzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sprung{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding-top:6px;border-top:1px solid var(--line)}
+.sprung::-webkit-scrollbar{display:none}
+.sprung a{flex:none;font-size:12.5px;font-weight:600;color:var(--text-2);text-decoration:none;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.sprung a:hover{background:var(--line);color:var(--text)}
+.sprung a.aktiv{background:var(--line);color:var(--text);box-shadow:inset 0 -2px 0 var(--geld)}
+details.filter{position:static}
+details.filter>summary{list-style:none;padding:5px 12px}
+details.filter>summary::-webkit-details-marker{display:none}
+details.filter[open]>summary{border-color:var(--geld);color:var(--geld-text)}
+details.filter>summary b{background:var(--geld);color:var(--void);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
+.fpanel{position:absolute;left:0;right:0;top:calc(100% + 6px);padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 18px;align-items:start;background:var(--surface)}
+.fpanel label{display:grid!important;gap:4px;font-size:12px;color:var(--text-2)}
+.fpanel label.check{display:flex!important;align-items:center;grid-column:1/-1}
+.fpanel .chips{display:flex;gap:6px;flex-wrap:wrap;align-self:end}
+.fpanel .chips:empty{display:none}
+details.gruppe{margin:0 0 26px;scroll-margin-top:110px}
+details.gruppe>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:2px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+details.gruppe>summary::-webkit-details-marker{display:none}
+details.gruppe>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(45deg);align-self:center;margin:0 4px -2px 4px;transition:transform .2s}
+details.gruppe:not([open])>summary::before{transform:rotate(-45deg)}
+details.gruppe:not([open])>summary{margin-bottom:0}
+details.gruppe>summary .gt{font-size:19px;font-weight:800;letter-spacing:-.01em}
+details.gruppe>summary small{font-size:12.5px;color:var(--text-3)}
+details.gruppe>summary:hover .gt{color:var(--geld-text)}
 .leiste label,.feld{font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center}
 select,input[type=search],input[type=text],input[type=number]{background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:6px 10px;font-size:13px;min-width:0}
 .leiste .datei{font:500 12px var(--mono);color:var(--text-3);overflow-wrap:anywhere}
@@ -103,8 +130,8 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .regeln .regel button{border:none;background:none;cursor:pointer;color:var(--text-3);padding:0 6px}
 
 /* Kennzahlen */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-bottom:14px}
-.kpi{padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;background:var(--glass);border:1px solid var(--glass-edge);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.kpi{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
 .kpi span{display:block;font-size:12px;color:var(--text-2);font-weight:600}
 .kpi b{display:block;font-size:24px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:2px 0}
 .kpi small{display:block;font-size:12px;color:var(--text-3)}
@@ -132,10 +159,27 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .tab td small{display:block;color:var(--text-3);font-size:11.5px}
 .raster .breit{grid-column:1/-1}
 @media (max-width:860px){.raster{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .wrap{padding:14px 12px 60px}
+  .leiste{top:4px;padding:8px 10px}
+  .leiste .datei{display:none}
+  .lzeile label{font-size:0;gap:0}
+  .lzeile label select{font-size:13px;max-width:44vw}
+  .karte{padding:12px 12px 10px}
+  .blick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .blick b{font-size:17px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:20px}
+  details.gruppe>summary .gt{font-size:17px}
+  details.gruppe>summary small{display:none}
+  .lz{grid-template-columns:minmax(70px,110px) 1fr auto}
+  .fpanel{grid-template-columns:1fr}
+}
 .karte{padding:14px 16px 12px;min-width:0}
 .karte>h2{margin:0;font-size:15px;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .karte>h2 .sp{flex:1}
-.kzr{font-size:12px!important;padding:3px 8px!important;width:auto;max-width:150px;color:var(--text-2);font-weight:500}
+.kzr{font-size:12px!important;padding:3px 8px!important;width:auto;max-width:150px;color:var(--text-3);font-weight:500;background:transparent!important;border-color:transparent!important}
+.kzr:hover,.kzr:focus{border-color:var(--line-strong)!important;color:var(--text-2)}
 .kzr.eigen{border-color:var(--geld)!important;color:var(--geld-text)}
 .karte>p.sub{margin:2px 0 10px;color:var(--text-2);font-size:12.5px}
 .legende{display:flex;gap:14px;font-size:12px;color:var(--text-2);font-weight:500}
@@ -212,7 +256,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     <span class="sp"></span>
     <label class="pill haupt" for="datei" title="Excel- oder CSV-Datei einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Excel laden</label>
     <input type="file" id="datei" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" hidden>
-    <button class="pill" type="button" id="bExport" hidden title="Auswertung als Excel-Datei sichern">Auswertung exportieren</button>
+    <button class="pill" type="button" id="bExport" hidden title="Auswertung als Excel-Datei sichern">Exportieren</button>
     <button class="pill" type="button" id="bVorlage" title="Leere Excel-Vorlage mit passenden Spalten">Vorlage</button>
     <button class="pill" type="button" id="bTheme" aria-label="Hell oder dunkel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </header>
@@ -239,17 +283,25 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 
   <div id="auswertung" hidden>
     <nav class="reiter" id="reiter" aria-label="Seite wählen" hidden></nav>
-    <div class="leiste glass">
-      <label>Zeitraum <select id="zeitraum"></select></label>
-      <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
-      <label id="kAusFeld" hidden>Konten <select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
-      <span id="kAusChips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
-      <label id="ebeneFeld" hidden>Ebene <select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
-      <label id="umbFeld" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
-      <label>Kategorien <select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
-      <span id="ausChips" style="display:flex;gap:6px;flex-wrap:wrap"></span>
-      <span class="sp"></span>
-      <span class="datei" id="dateiName"></span>
+    <div class="leiste glass" id="leiste">
+      <div class="lzeile">
+        <label>Zeitraum <select id="zeitraum"></select></label>
+        <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
+        <details class="filter" id="filter">
+          <summary class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<b id="filterN" hidden></b></summary>
+          <div class="fpanel glass">
+            <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
+            <span class="chips" id="kAusChips"></span>
+            <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
+            <span class="chips" id="ausChips"></span>
+            <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
+            <label id="umbFeld" class="check" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen zwischen eigenen Konten ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
+          </div>
+        </details>
+        <span class="sp"></span>
+        <span class="datei" id="dateiName"></span>
+      </div>
+      <nav class="sprung" id="sprung" aria-label="Zu Abschnitt springen"></nav>
     </div>
 
     <section class="karte glass" id="blickKarte" style="margin-bottom:14px">
@@ -630,7 +682,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       }, { n:MAPPE.SheetNames[0], z:-1 }).n;
       S.datei = { name:f.name, zeit:Date.now(), blaetter:MAPPE.SheetNames.slice(0, 40) };
       blattLaden(blatt, true);
-      $('#zuord').open = true;
+      $('#zuord').open = !ALLE.length;   /* nur aufklappen, wenn die Zuordnung nicht von selbst klappt */
     };
     rd.readAsArrayBuffer(f);
   }
@@ -954,7 +1006,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
       ['Feste Kosten', eur0(fixM), fix.length + ' wiederkehrende Zahlungen je Monat'],
       ['Trend', trend ? (trend.indexOf('steigen') >= 0 ? '▲' : trend.indexOf('sinken') >= 0 ? '▼' : '◆') + ' ' + (trend.match(/[\d.]+\s?€/) || [''])[0] : '–', trend || 'ab vier Monaten']
     ];
-    $('#kpis').innerHTML = K.map(function(k){ return '<div class="kpi glass"><span>' + (k[3] ? '<i style="background:' + k[3] + '"></i>' : '') + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('');
+    $('#kpis').innerHTML = K.map(function(k){ return '<div class="kpi"><span>' + (k[3] ? '<i style="background:' + k[3] + '"></i>' : '') + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('');
   }
   function kategorien(L, M){
     var K = jeKategorie(L), sum = K.reduce(function(s, x){ return s + x.s; }, 0), max = K.length ? K[0].s : 1, n = Math.max(1, M.length);
@@ -1426,7 +1478,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     $('#reiter').hidden = !tabs;
     if (tabs) $('#reiter').innerHTML = '<button type="button" data-k=""' + (!S.konto ? ' aria-current="page"' : '') + '>Übersicht<small>alle Konten</small></button>'
       + KONTEN.map(function(k){ return '<button type="button" data-k="' + esc(k) + '"' + (k === S.konto ? ' aria-current="page"' : '') + '>' + esc(k) + '<small>' + esc(KTYP[kontoTyp(k)].n) + '</small></button>'; }).join('');
-    $('#kontoFeld').hidden = KONTEN.length < 2 && !S.konto;
+    $('#kontoFeld').hidden = tabs || (KONTEN.length < 2 && !S.konto);   /* mit Reitern ist die Auswahl doppelt */
     var ausK = ALLEKONTEN.filter(function(k){ return S.kAus[k]; });
     $('#kAusFeld').hidden = ALLEKONTEN.length < 2;
     $('#kAus').innerHTML = '<option value="">ausblenden …</option>' + (KONTEN.length > 1 ? KONTEN.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') : '');
@@ -1443,6 +1495,9 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     var frei = Object.keys(kats).filter(function(k){ return !S.aus[k]; }).sort(function(a, b){ return a.localeCompare(b, 'de'); });
     $('#katAus').innerHTML = '<option value="">ausnehmen …</option>' + frei.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('');
     $('#ausChips').innerHTML = Object.keys(S.aus).map(function(k){ return '<button type="button" class="pill" data-ein="' + esc(k) + '" title="Wieder einbeziehen" style="padding:3px 10px;font-size:12px">' + esc(k) + ' ×</button>'; }).join('');
+    /* Anzahl aktiver Filter am Knopf „Filter“ */
+    var n = Object.keys(S.aus).length + Object.keys(S.kAus).filter(function(k){ return ALLEKONTEN.indexOf(k) >= 0; }).length + (S.ebene === 'unter' ? 1 : 0);
+    $('#filterN').hidden = !n; $('#filterN').textContent = n;
   }
 
   /* Lesekopie fürs Kontor: Kennzahlen des letzten Monats. */
@@ -1495,7 +1550,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function allesNeu(){
     bilden();
     var da = !!S.roh;
-    $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length;
+    $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length; $('#bVorlage').hidden = !!ALLE.length; $('.unter').hidden = !!ALLE.length;
     if (da) zuordnungZeigen();
     if (!$('#auswertung').hidden) {
       $('#dateiName').textContent = S.datei ? S.datei.name + (ALLE.length ? ' · ' + datDe(ALLE[0].d) + ' – ' + datDe(ALLE[ALLE.length - 1].d) : '') : '';
@@ -1517,6 +1572,59 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
+  /* Abschnitte (01.12.2026): Karten nach Thema gruppiert, einklappbar, mit Sprungleiste oben. */
+  S.zu = S.zu || {};
+  var GRUPPEN = [
+    ['ueberblick', 'Überblick', 'Kontostände, Prognose und Kennzahlen im Zeitraum', ['#kontoSeite', '#blickKarte', '#kpis']],
+    ['geld', 'Einnahmen & Ausgaben', 'Was reinkommt, was rausgeht und was übrig bleibt', ['#dMonate', '#dSaldo', '#dQuote', '#einKarte', '#dKum', '#dTabelle']],
+    ['ausgaben', 'Wofür das Geld geht', 'Kategorien, Empfänger und Auffälligkeiten', ['#dKat', '#dEmpf', '#dDetail', '#dHeat', '#dTrend', '#dWoche']],
+    ['fix', 'Feste Kosten & Verträge', 'Wiederkehrende Abbuchungen und Vertragskosten', ['#dFix', '#vertragKarte']],
+    ['konten', 'Konten & Budget', 'Konten im Vergleich und Monatsbudgets', ['#dKonten', '#dBudget']],
+    ['buchungen', 'Buchungen', 'Alle Buchungen zum Durchsuchen', ['#dBuch']]
+  ];
+  (function(){
+    var alt = $('#auswertung .raster'), ziel = $('#auswertung');
+    GRUPPEN.forEach(function(g){
+      var d = document.createElement('details'); d.className = 'gruppe'; d.id = 'g-' + g[0]; d.dataset.g = g[0]; d.open = !S.zu[g[0]];
+      d.innerHTML = '<summary><span class="gt">' + g[1] + '</span><small>' + g[2] + '</small></summary><div class="raster"></div>';
+      var ras = d.querySelector('.raster');
+      g[3].forEach(function(sel){
+        var el = $(sel), k = el.id === 'kpis' || el.tagName === 'SECTION' ? el : el.closest('section');
+        if (k.id === 'kpis' || k.id === 'blickKarte' || k.id === 'kontoSeite') { k.classList.add('breit'); k.style.marginBottom = ''; }
+        ras.appendChild(k);
+      });
+      ziel.appendChild(d);
+    });
+    $('#dKum').closest('section').classList.add('breit');
+    alt.remove();
+    $('#sprung').innerHTML = GRUPPEN.map(function(g){ return '<a href="#g-' + g[0] + '" data-g="' + g[0] + '">' + g[1] + '</a>'; }).join('');
+    $('#sprung').addEventListener('click', function(e){
+      var a = e.target.closest('a[data-g]'); if (!a) return; e.preventDefault();
+      var d = $('#g-' + a.dataset.g); if (!d.open) d.open = true;
+      d.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    document.querySelectorAll('details.gruppe').forEach(function(d){
+      d.addEventListener('toggle', function(){
+        if (d.open) delete S.zu[d.dataset.g]; else S.zu[d.dataset.g] = 1;
+        speichern(); if (d.open && ALLE.length) zeichnen();
+      });
+    });
+    /* Aktiven Abschnitt in der Sprungleiste markieren */
+    if ('IntersectionObserver' in window) {
+      var sicht = {};
+      var io = new IntersectionObserver(function(E){
+        E.forEach(function(e){ sicht[e.target.dataset.g] = e.isIntersecting; });
+        var akt = GRUPPEN.map(function(g){ return g[0]; }).filter(function(g){ return sicht[g]; })[0];
+        document.querySelectorAll('#sprung a').forEach(function(a){
+          var an = a.dataset.g === akt; if (an && !a.classList.contains('aktiv')) a.scrollIntoView({ block:'nearest', inline:'nearest' });
+          a.classList.toggle('aktiv', an);
+        });
+      }, { rootMargin:'-140px 0px -55% 0px' });
+      document.querySelectorAll('details.gruppe').forEach(function(d){ io.observe(d); });
+    }
+    /* Filter schließt bei Klick daneben */
+    document.addEventListener('click', function(e){ var f = $('#filter'); if (f.open && !f.contains(e.target)) f.open = false; });
+  })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
   [['monate','#dMonate'],['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
    ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
