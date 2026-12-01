@@ -1165,6 +1165,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
      Jedes Konto bekommt einen eigenen Reiter. Je nach Kontoart stehen oben andere Kennzahlen:
      Eingangskonto, Vermietung & Verpachtung, Lebensmittel, Sparen. Die Kontoart wird aus dem Namen
      geraten und lässt sich je Konto umstellen (gespeichert). Darunter folgen die üblichen Karten, nur für dieses Konto. */
+  var KS_K = '';
   var KTYP = {
     giro:{ n:'Eingangskonto', d:'Woher das Geld kommt, was direkt ausgegeben und was auf andere Konten weitergeleitet wird.' },
     miete:{ n:'Vermietung & Verpachtung', d:'Mieteinnahmen je Mieter, Kosten nach Kategorie, Überschuss je Monat und Jahr, fehlende Mietzahlungen.' },
@@ -1183,8 +1184,10 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
   function einGruppen(L, fn, n){ var g = {}; L.forEach(function(x){ var k = fn(x); if (!k) return; var e = g[k] || (g[k] = { n:k, s:0, c:0 }); e.s += Math.abs(x.b); e.c++; });
     return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; }).slice(0, n || 10); }
   function kontoSeite(){
-    var k = S.konto, el = $('#kontoSeite');
-    if (!k || KONTEN.length < 2) { el.hidden = true; return; }
+    /* Bei nur einem Konto in der Datei gibt es keine Reiter – die Kontoseite steht dann direkt oben. */
+    var k = S.konto || (KONTEN.length === 1 ? KONTEN[0] : ''), el = $('#kontoSeite');
+    KS_K = k;
+    if (!k) { el.hidden = true; return; }
     el.hidden = false;
     var typ = kontoTyp(k);
     $('#ksName').textContent = k;
@@ -1259,7 +1262,7 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     }
   }
   $('#reiter').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); $('#reiter').scrollIntoView({ block:'start' }); });
-  $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[S.konto] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
+  $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[KS_K] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
     var zeig = KONTEN.length > 1 && !S.konto;
@@ -1473,6 +1476,14 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
     try { localStorage.setItem('wb-theme', th); localStorage.setItem('wb-cockpit-theme', th); } catch(e){}
   });
 
+  /* Gespeicherte Zuordnung aus einer älteren Fassung: neu hinzugekommene Spalten (Konto, Kontostand,
+     Umbuchung, Vertrag, Turnus, Split …) nachträglich erkennen, ohne die eigene Zuordnung zu überschreiben. */
+  if (S.roh && ROLLEN.some(function(r){ return S.map[r.k] === undefined; })) {
+    var alt = S.map; autoZuordnen(); var neu = S.map, belegt = {};
+    Object.keys(alt).forEach(function(k){ if (alt[k] >= 0) belegt[alt[k]] = 1; });
+    S.map = alt;
+    ROLLEN.forEach(function(r){ if (alt[r.k] === undefined) S.map[r.k] = neu[r.k] >= 0 && !belegt[neu[r.k]] ? neu[r.k] : -1; });
+  }
   allesNeu();
 })();
 </script>
