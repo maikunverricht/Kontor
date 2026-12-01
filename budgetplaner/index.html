@@ -471,9 +471,36 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
+  /* Speichern (seit 01.12.2026): Einstellungen im localStorage, die eingelesene Tabelle in IndexedDB –
+     dort ist Platz für große Exporte über mehrere Jahre. Ohne IndexedDB wie früher alles im localStorage. */
+  var IDB = null, ROH_REF = null;
+  function idb(){
+    if (IDB) return IDB;
+    IDB = new Promise(function(ok, nein){
+      if (!window.indexedDB) return nein(new Error('kein IndexedDB'));
+      var q = indexedDB.open('wb-budgetplaner', 1);
+      q.onupgradeneeded = function(){ q.result.createObjectStore('kv'); };
+      q.onsuccess = function(){ ok(q.result); };
+      q.onerror = function(){ nein(q.error); };
+    });
+    return IDB;
+  }
+  function idbGet(k){ return idb().then(function(db){ return new Promise(function(ok, nein){ var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ nein(q.error); }; }); }); }
+  function idbPut(k, v){ return idb().then(function(db){ return new Promise(function(ok, nein){ var t = db.transaction('kv', 'readwrite'); if (v == null) t.objectStore('kv').delete(k); else t.objectStore('kv').put(v, k); t.oncomplete = function(){ ok(); }; t.onerror = function(){ nein(t.error); }; }); }); }
+  var ROH_IN_LS = false;   /* Rückfall, falls IndexedDB nicht geht */
+  var ROH_BEREIT = false;  /* erst nach dem Laden der gespeicherten Tabelle schreiben – sonst würde ein frühes Speichern sie löschen */
   function speichern(){
-    try { localStorage.setItem(LS, JSON.stringify(S)); }
-    catch(e){ toast('Der Browser-Speicher ist voll – die Datei bleibt nur bis zum Schließen der Seite geladen.'); }
+    var ohneRoh = JSON.stringify(S, function(k, v){ return k === 'roh' && this === S && !ROH_IN_LS ? undefined : v; });
+    try { localStorage.setItem(LS, ohneRoh); }
+    catch(e){ toast('Der Browser-Speicher ist voll – Einstellungen konnten nicht gesichert werden.'); }
+    if (ROH_BEREIT && !ROH_IN_LS && S.roh !== ROH_REF) {
+      var roh = S.roh; ROH_REF = roh;
+      idbPut('roh', roh || null).catch(function(){
+        ROH_IN_LS = true;
+        try { localStorage.setItem(LS, JSON.stringify(S)); }
+        catch(e){ toast('Der Browser-Speicher ist voll – die Datei bleibt nur bis zum Schließen der Seite geladen.'); }
+      });
+    }
   }
   function toast(t){
     document.querySelectorAll('.toast').forEach(function(t){ t.remove(); });
@@ -1820,15 +1847,21 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     try { localStorage.setItem('wb-theme', th); localStorage.setItem('wb-cockpit-theme', th); } catch(e){}
   });
 
-  /* Gespeicherte Zuordnung aus einer älteren Fassung: neu hinzugekommene Spalten (Konto, Kontostand,
-     Umbuchung, Vertrag, Turnus, Split …) nachträglich erkennen, ohne die eigene Zuordnung zu überschreiben. */
-  if (S.roh && ROLLEN.some(function(r){ return S.map[r.k] === undefined; })) {
-    var alt = S.map; autoZuordnen(); var neu = S.map, belegt = {};
-    Object.keys(alt).forEach(function(k){ if (alt[k] >= 0) belegt[alt[k]] = 1; });
-    S.map = alt;
-    ROLLEN.forEach(function(r){ if (alt[r.k] === undefined) S.map[r.k] = neu[r.k] >= 0 && !belegt[neu[r.k]] ? neu[r.k] : -1; });
+  function starten(){
+    ROH_BEREIT = true;
+    /* Gespeicherte Zuordnung aus einer älteren Fassung: neu hinzugekommene Spalten (Konto, Kontostand,
+       Umbuchung, Vertrag, Turnus, Split …) nachträglich erkennen, ohne die eigene Zuordnung zu überschreiben. */
+    if (S.roh && ROLLEN.some(function(r){ return S.map[r.k] === undefined; })) {
+      var alt = S.map; autoZuordnen(); var neu = S.map, belegt = {};
+      Object.keys(alt).forEach(function(k){ if (alt[k] >= 0) belegt[alt[k]] = 1; });
+      S.map = alt;
+      ROLLEN.forEach(function(r){ if (alt[r.k] === undefined) S.map[r.k] = neu[r.k] >= 0 && !belegt[neu[r.k]] ? neu[r.k] : -1; });
+    }
+    allesNeu();
   }
-  allesNeu();
+  /* Tabelle aus IndexedDB holen. Ältere Fassungen hatten sie im localStorage – dann beim ersten Speichern umziehen. */
+  if (S.roh) { starten(); }
+  else idbGet('roh').then(function(roh){ if (roh && !S.roh) { S.roh = roh; ROH_REF = roh; } starten(); }, function(){ starten(); });
 })();
 </script>
 <script>/* ═══ WBUmschlag-Block */
