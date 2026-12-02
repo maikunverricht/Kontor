@@ -198,6 +198,13 @@ section.karte.weg{display:none!important}
 .grTab tr.grUnter td:first-child{padding-left:30px}
 .grHinweis{margin:8px 0 0;font-size:12px;color:var(--text-3)}
 .hit.gew rect.ziel{fill:var(--line);stroke:var(--geld);stroke-width:1.5}
+.monFilter{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-size:13px}
+.monFilter[hidden]{display:none}
+.monFilter .punkt{width:8px;height:8px;border-radius:50%;background:var(--teal-text,var(--ein));flex:none}
+.monFilter span:not(.punkt){color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monFilter b{white-space:nowrap}
+.monFilter .pill{padding:3px 12px;font-size:12px;flex:none}
+@media (max-width:640px){.monFilter span:not(.punkt){display:none}}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
 .mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
@@ -376,12 +383,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       <p class="sub" id="ksSub"></p>
       <div id="ksInhalt"></div>
     </section>
+    <div class="monFilter" id="monFilter" hidden><span class="punkt"></span><b id="monFilterT"></b><span>Kennzahlen, Kategorien und Buchungen</span><button type="button" class="pill" id="monFilterX">alle Monate ×</button></div>
     <div class="kpis" id="kpis"></div>
 
     <div class="raster">
       <section class="karte glass breit">
         <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben</span></span></h2>
-        <p class="sub">Je Monat zwei Balken. Ein Klick auf einen Monat zeigt darunter Einnahmen und Ausgaben nach Kategorien.</p>
+        <p class="sub">Je Monat zwei Balken. Ein Klick auf einen Monat zeigt darunter Einnahmen und Ausgaben nach Kategorien, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
         <div class="diagramm" id="dMonate" style="cursor:pointer"></div>
         <div id="dMonDetail"></div>
       </section>
@@ -910,8 +918,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   /* Daten für eine Karte: eigener Zeitraum oder der oben gewählte; je Zeitraum nur einmal gerechnet. */
   var CACHE = {};
+  /* Monat gewählt (02.12.2026): Karten ohne Zeitverlauf zeigen nur diesen Monat. */
+  var MON_KARTEN = { '':1, ein:1, kat:1, gruppen:1, konten:1, empf:1, buch:1 };
   function fuer(karte){
-    var z = S.kz[karte] || S.zeitraum;
+    var z = MON_AKTIV && MON_KARTEN[karte] ? 'm' + MON_AKTIV : (S.kz[karte] || S.zeitraum);
     if (!CACHE[z]) { var g = gefiltert(z); CACHE[z] = { L:g.L, monate:g.monate, M:proMonat(g.L, g.monate) }; }
     return CACHE[z];
   }
@@ -929,6 +939,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (bis >= mHeute) bis = monatZurueck(mHeute, 1);
       var n = +zr; von = monatZurueck(bis, n - 1);
     }
+    else if (zr[0] === 'm') { von = bis = zr.slice(1); }
     else if (zr[0] === 'j') { von = zr.slice(1) + '-01'; bis = zr.slice(1) + '-12'; if (bis > letzt) bis = letzt; if (von < ms[0]) von = ms[0]; }
     L = L.filter(function(x){ return x.m >= von && x.m <= bis; });
     return { L:L, monate:von <= bis ? monateZwischen(von, bis) : [] };
@@ -1057,7 +1068,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function monatDetail(){
     var G = fuer('monate'), el = $('#dMonDetail');
     if (MON_AKTIV && G.monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
-    if (!MON_AKTIV) { el.innerHTML = G.monate.length ? '<p class="mdHint">Monat im Diagramm anklicken, um Einnahmen und Ausgaben nach Kategorien zu sehen.</p>' : ''; return; }
+    if (!MON_AKTIV) { el.innerHTML = G.monate.length ? '<p class="mdHint">Monat im Diagramm anklicken: Dann zeigt die ganze Seite nur Einnahmen und Ausgaben dieses Monats, und hier stehen sie nach Kategorien.</p>' : ''; return; }
     var L = G.L.filter(function(x){ return x.m === MON_AKTIV; });
     var mitUnter = S.map.unterkategorie >= 0;
     var hauptVon = function(x){ return x.h || x.k || 'Ohne Kategorie'; };
@@ -1076,7 +1087,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         }).join('') : '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div>') + '</div>';
     };
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
-    el.innerHTML = '<div class="mdKopf"><b>' + monL(MON_AKTIV) + '</b><span>Saldo ' + eur(ein - aus) + '</span><span class="sp"></span><small>' + (mitUnter ? 'Kategorie anklicken für Unterkategorien' : 'Kategorie anklicken für Empfänger') + '</small><button type="button" class="pill" data-mzu style="padding:3px 10px;font-size:12px">schließen ×</button></div>'
+    el.innerHTML = '<div class="mdKopf"><b>' + monL(MON_AKTIV) + '</b><span>Saldo ' + eur(ein - aus) + '</span><span class="sp"></span><small>' + (mitUnter ? 'Kategorie anklicken für Unterkategorien' : 'Kategorie anklicken für Empfänger') + '</small><button type="button" class="pill" data-mzu style="padding:3px 10px;font-size:12px">alle Monate ×</button></div>'
       + '<div class="mdGrid">' + seite(true) + seite(false) + '</div>';
   }
   function zeichneMonate(el, M){
@@ -1755,10 +1766,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 
   function zeichnen(){
     TIPS = []; CACHE = {};
+    if (MON_AKTIV && fuer('monate').monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
+    $('#monFilter').hidden = !MON_AKTIV;
+    if (MON_AKTIV) $('#monFilterT').textContent = 'Nur ' + monL(MON_AKTIV);
     var G = fuer(''), L = G.L, M = G.M;
     blick();
     kontoSeite();
-    kpis(M, L, festeKosten(L).filter(function(f){ return !f.beendet; }));
+    kpis(M, L, festeKosten(MON_AKTIV ? fuer('fix').L : L).filter(function(f){ return !f.beendet; }));
     zeichneMonate($('#dMonate'), fuer('monate').M);
     monatDetail();
     G = fuer('ein'); einnahmen(G.L, G.monate);
@@ -1917,13 +1931,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   $('#dMonate').addEventListener('click', function(e){
     var g = e.target.closest('g[data-m]'); if (!g) return;
     MON_AKTIV = MON_AKTIV === g.dataset.m ? null : g.dataset.m; MON_AUF = {};
-    zeichneMonate($('#dMonate'), fuer('monate').M); monatDetail();
+    zeichnen();
   });
   $('#dMonDetail').addEventListener('click', function(e){
-    if (e.target.closest('[data-mzu]')) { MON_AKTIV = null; zeichneMonate($('#dMonate'), fuer('monate').M); monatDetail(); return; }
+    if (e.target.closest('[data-mzu]')) { MON_AKTIV = null; zeichnen(); return; }
     var z = e.target.closest('[data-mauf]'); if (!z) return;
     var k = z.dataset.mauf; if (MON_AUF[k]) delete MON_AUF[k]; else MON_AUF[k] = 1; monatDetail();
   });
+  $('#monFilterX').addEventListener('click', function(){ MON_AKTIV = null; zeichnen(); });
   $('#dMonDetail').addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mauf) { e.preventDefault(); e.target.click(); } });
   function grPlus(){
     var n = $('#grName').value.trim(), w = $('#grWort').value.trim(), t = $('#grTyp').value;
