@@ -723,7 +723,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (S.konto && (!kontenSet[S.konto] || S.kAus[S.konto])) S.konto = '';
     var hatGetrennt = m.einnahme >= 0 || m.ausgabe >= 0;
     var roh = [], NEG = false;
-    rows.forEach(function(r){
+    rows.forEach(function(r, j){
       if (!r || !r.some(function(c){ return c !== '' && c != null; })) return;
       var d = m.datum >= 0 ? datum(r[m.datum]) : null;
       var b = null;
@@ -737,12 +737,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (S.konto && feld(r, m.konto) !== S.konto) return;
       /* Kontostand laut Datei: auch Umbuchungen zählen hier mit. */
       var sp = feld(r, m.split).toLowerCase(), teil = /^(teil|rest)/.test(sp);
-      if (d && m.kontostand >= 0 && !teil) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length }); }
+      if (d && m.kontostand >= 0 && !teil) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length, j:j }); }
       if (!d || b == null || b === 0) { UEBERSPRUNGEN++; return; }
       if (/^orig/.test(sp)) { SPLIT++; return; }   /* aufgeteilte Gesamtbuchung: steckt schon in den Teilen */
       var istUmb = m.umbuchung >= 0 && wahr(r[m.umbuchung]);
-      if (istUmb) { UMB++; UMBL.push({ d:d, m:d.slice(0, 7), b:b, a:feld(r, m.konto), p:feld(r, m.partei), t:feld(r, m.text) }); if (S.ohneUmb) return; }
-      roh.push({ d:d, b:b, r:r, ub:istUmb });
+      var ue = null;
+      if (istUmb) { UMB++; ue = { d:d, m:d.slice(0, 7), b:b, a:feld(r, m.konto), p:feld(r, m.partei), t:feld(r, m.text) }; UMBL.push(ue); if (S.ohneUmb) return; }
+      roh.push({ d:d, b:b, r:r, ub:istUmb, j:j, ue:ue });
     });
     var negativ = NEG;
     /* Analyse-Vertrag kann ein Name sein oder nur ja/nein. Bei ja/nein ist der Vertrag der Empfänger. */
@@ -773,12 +774,26 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var bb = Math.round(b * 100) / 100, kon = feld(r, m.konto), id0 = [x.d, kon, bb, partei.slice(0, 80), text.slice(0, 120)].join('|');
       idZ[id0] = (idZ[id0] || 0) + 1;
       var id = id0 + '#' + idZ[id0];
-      if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon }); return; }
+      if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon, j:x.j }); if (x.ue) x.ue.weg = 1; return; }
       var hk = kategorisieren(haupt, partei + ' ' + text, b), gr = S.gruppen.length ? gruppeVon(hk, unter, partei, text) : '';
       ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:gr || kategorisieren(kat, partei + ' ' + text, b), g:gr, ok:hk,
         v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    /* Ausgeblendete Buchungen (02.12.2026) fallen auch aus den Kontoständen: ihr eigener Stand zählt nicht,
+       alle späteren Stände desselben Kontos werden um ihren Betrag bereinigt (bk = Summe der Bereinigung). */
+    if (BWEG.length) {
+      UMBL = UMBL.filter(function(x){ return !x.weg; });
+      var abw = KST.length > 1 && KST[0].d > KST[KST.length - 1].d;
+      BWEG.forEach(function(h){
+        KST.forEach(function(k){
+          if (k.a !== h.a) return;
+          if (k.j === h.j) { k.weg = 1; return; }
+          if (k.d > h.d || (k.d === h.d && (abw ? k.j < h.j : k.j > h.j))) { k.s -= h.b; k.bk = (k.bk || 0) + h.b; }
+        });
+      });
+      KST = KST.filter(function(k){ return !k.weg; });
+    }
   }
 
   /* ───────── Datei einlesen ───────── */
@@ -1379,7 +1394,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var einO = V.reduce(function(a, r){ return a + r.ein; }, 0) / n, ausO = V.reduce(function(a, r){ return a + r.aus; }, 0) / n;
     var T = [];
     var stand = letzteStaende(), konten = Object.keys(stand).sort(function(a, b){ return stand[b].s - stand[a].s; }), summe = 0;
-    konten.forEach(function(a){ var x = stand[a]; summe += x.s; T.push('<div class="konto"><span title="' + esc(a || 'Konto') + '">' + esc(a || 'Kontostand') + '</span><b>' + eur(x.s) + '</b><small>Stand ' + datDe(x.d) + '</small></div>'); });
+    konten.forEach(function(a){ var x = stand[a]; summe += x.s; T.push('<div class="konto"' + (x.bk ? tip('<b>' + esc(a || 'Kontostand') + '</b><div class="r"><span>Laut Datei</span>' + eur(x.s + x.bk) + '</div><div class="r"><span>Ausgeblendete Buchungen</span>' + eur(x.bk) + '</div><div class="r"><span>Ohne ausgeblendete</span>' + eur(x.s) + '</div>') : '') + '><span title="' + esc(a || 'Konto') + '">' + esc(a || 'Kontostand') + '</span><b>' + eur(x.s) + '</b><small>Stand ' + datDe(x.d) + (x.bk ? ' · ohne ausgeblendete' : '') + '</small></div>'); });
     if (konten.length > 1) T.push('<div class="konto"><span>Alle Konten zusammen</span><b>' + eur(summe) + '</b><small>' + konten.length + ' Konten</small></div>');
     T.push('<div><span>Ø Einnahmen je Monat</span><b>' + eur0(einO) + '</b><small>' + (V.length ? V.length + (V.length === 1 ? ' voller Monat, ' : ' volle Monate, ') + monK(V[0].m) + (V.length > 1 ? ' – ' + monK(V[V.length - 1].m) : '') : 'noch kein voller Monat') + '</small></div>');
     T.push('<div><span>Ø Ausgaben je Monat</span><b>' + eur0(ausO) + '</b><small>Ø übrig ' + eur0(einO - ausO) + ' (' + proz(einO ? (einO - ausO) / einO : NaN) + ')</small></div>');
