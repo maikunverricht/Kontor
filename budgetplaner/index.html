@@ -1367,14 +1367,21 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#blickKarte').hidden = false;
     var letzt = L[L.length - 1].m, laufend = letzt >= mH ? letzt : mH;
     var aktuell = letzt >= monatZurueck(mH, 1);          /* Prognose nur, wenn die Datei bis in den Vormonat reicht */
-    var voll = []; for (var i = 1; i <= 12; i++) { var mm = monatZurueck(laufend, i); if (mm >= L[0].m) voll.push(mm); }
+    /* Volle Monate (02.12.2026): vor dem laufenden Monat und nur, soweit die Datei sie ganz abdeckt.
+       Erster Monat zählt nicht, wenn die Datei erst nach dem 7. beginnt; letzter nicht, wenn sie vor dem 20. aufhört. */
+    var erstD = L[0].d, letztD = L[L.length - 1].d;
+    L.forEach(function(x){ if (x.d < erstD) erstD = x.d; if (x.d > letztD) letztD = x.d; });
+    var vonM = erstD.slice(0, 7), bisM = letztD.slice(0, 7);
+    if (+erstD.slice(8) > 7 && vonM < bisM) vonM = naechsterMonat(vonM);
+    var obere = bisM >= laufend ? monatZurueck(laufend, 1) : (+letztD.slice(8) < 20 && bisM > vonM ? monatZurueck(bisM, 1) : bisM);
+    var voll = []; for (var i = 0; i < 12; i++) { var mm = monatZurueck(obere, i); if (mm >= vonM) voll.push(mm); }
     var V = proMonat(L, voll.reverse()), n = Math.max(1, V.length);
     var einO = V.reduce(function(a, r){ return a + r.ein; }, 0) / n, ausO = V.reduce(function(a, r){ return a + r.aus; }, 0) / n;
     var T = [];
     var stand = letzteStaende(), konten = Object.keys(stand).sort(function(a, b){ return stand[b].s - stand[a].s; }), summe = 0;
     konten.forEach(function(a){ var x = stand[a]; summe += x.s; T.push('<div class="konto"><span title="' + esc(a || 'Konto') + '">' + esc(a || 'Kontostand') + '</span><b>' + eur(x.s) + '</b><small>Stand ' + datDe(x.d) + '</small></div>'); });
     if (konten.length > 1) T.push('<div class="konto"><span>Alle Konten zusammen</span><b>' + eur(summe) + '</b><small>' + konten.length + ' Konten</small></div>');
-    T.push('<div><span>Ø Einnahmen je Monat</span><b>' + eur0(einO) + '</b><small>' + V.length + ' volle Monate bis ' + (V.length ? monK(V[V.length - 1].m) : '–') + '</small></div>');
+    T.push('<div><span>Ø Einnahmen je Monat</span><b>' + eur0(einO) + '</b><small>' + (V.length ? V.length + (V.length === 1 ? ' voller Monat, ' : ' volle Monate, ') + monK(V[0].m) + (V.length > 1 ? ' – ' + monK(V[V.length - 1].m) : '') : 'noch kein voller Monat') + '</small></div>');
     T.push('<div><span>Ø Ausgaben je Monat</span><b>' + eur0(ausO) + '</b><small>Ø übrig ' + eur0(einO - ausO) + ' (' + proz(einO ? (einO - ausO) / einO : NaN) + ')</small></div>');
     if (aktuell) {
       var tage = new Date(+laufend.slice(0, 4), +laufend.slice(5), 0).getDate();
@@ -1391,14 +1398,28 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var offenS = offen.reduce(function(a, f){ return a + f.betrag; }, 0);
       var fixM = fix.reduce(function(a, f){ return a + f.monatlich; }, 0);
       var varRest = Math.max(0, ausO - fixM) * rest;
-      var einE = Math.max(jetzt.ein, einO), ausE = jetzt.aus + offenS + varRest;
+      /* Regelmäßige Eingänge (02.12.2026): Zahler, die in mindestens 3 der letzten 4 vollen Monate gezahlt haben.
+         Fehlt ihr Eingang im laufenden Monat noch, kommt der übliche Betrag (Median der letzten 3 Monate) dazu. */
+      var v4 = voll.slice(-4), zahler = {};
+      L.forEach(function(x){ if (x.b <= 0) return; var k = norm(x.p || x.t) || '–';
+        var z = zahler[k] || (zahler[k] = { n:(x.p || x.t || 'ohne Angabe'), mon:{}, jetzt:0 });
+        if (x.m === laufend) z.jetzt += x.b; else if (v4.indexOf(x.m) >= 0) z.mon[x.m] = (z.mon[x.m] || 0) + x.b; });
+      var regel = Object.keys(zahler).map(function(k){ return zahler[k]; }).filter(function(z){ return Object.keys(z.mon).length >= Math.min(3, v4.length) && v4.length >= 2; });
+      var offenEin = regel.filter(function(z){ return !z.jetzt; }).map(function(z){
+        var w = Object.keys(z.mon).sort().slice(-3).map(function(m){ return z.mon[m]; }).sort(function(a, b){ return a - b; });
+        return { n:z.n, b:w[Math.floor(w.length / 2)] };
+      }).sort(function(a, b){ return b.b - a.b; });
+      var offenEinS = offenEin.reduce(function(a, z){ return a + z.b; }, 0);
+      var einE = regel.length ? jetzt.ein + offenEinS : Math.max(jetzt.ein, einO), ausE = jetzt.aus + offenS + varRest;
       var mN = MON_L[+laufend.slice(5) - 1];
-      T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Einnahmen bisher</span>' + eur(jetzt.ein) + '</div><div class="r"><span>Ø Einnahmen</span>' + eur(einO) + '</div>') + '><span>Erwartete Einnahmen ' + mN + '</span><b>' + eur0(einE) + '</b><small>bisher ' + eur0(jetzt.ein) + '</small></div>');
+      T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Einnahmen bisher</span>' + eur(jetzt.ein) + '</div>'
+        + (regel.length ? '<div class="r"><span>Regelmäßige noch offen</span>' + eur(offenEinS) + '</div>' + offenEin.slice(0, 8).map(function(z){ return '<div class="r"><span>· ' + esc(z.n.slice(0, 24)) + '</span>' + eur(z.b) + '</div>'; }).join('')
+          : '<div class="r"><span>Ø Einnahmen (keine regelmäßigen erkannt)</span>' + eur(einO) + '</div>')) + '><span>Erwartete Einnahmen ' + mN + '</span><b>' + eur0(einE) + '</b><small>bisher ' + eur0(jetzt.ein) + (regel.length ? ' · ' + offenEin.length + ' regelmäßige offen (' + eur0(offenEinS) + ')' : ' · Ø als Schätzung') + '</small></div>');
       T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Bisher gebucht</span>' + eur(jetzt.aus) + '</div><div class="r"><span>Offene feste Kosten</span>' + eur(offenS) + '</div>' + offen.slice(0, 8).map(function(f){ return '<div class="r"><span>· ' + esc(f.n.slice(0, 24)) + '</span>' + eur(f.betrag) + '</div>'; }).join('') + '<div class="r"><span>Variable Ausgaben (Rest)</span>' + eur(varRest) + '</div>') + '><span>Erwartete Ausgaben ' + mN + '</span><b>' + eur0(ausE) + '</b><small>bisher ' + eur0(jetzt.aus) + ' · ' + offen.length + ' feste offen (' + eur0(offenS) + ')</small></div>');
       T.push('<div class="prog"><span>Erwarteter Saldo ' + mN + '</span><b>' + (einE - ausE >= 0 ? '+' : '') + eur0(einE - ausE) + '</b><small>' + (einE - ausE >= 0 ? 'bleibt voraussichtlich übrig' : 'voraussichtlich im Minus') + '</small></div>');
-      $('#blickSub').textContent = 'Kontostände laut Datei, Durchschnitt der letzten ' + V.length + ' vollen Monate und eine Prognose für ' + monL(laufend) + ' aus Gebuchtem, offenen festen Kosten und den übrigen Ausgaben im Schnitt.';
+      $('#blickSub').textContent = 'Kontostände laut Datei, Durchschnitt der letzten ' + V.length + ' vollen Monate und eine Prognose für ' + monL(laufend) + ': Einnahmen aus Gebuchtem und noch offenen regelmäßigen Eingängen, Ausgaben aus Gebuchtem, offenen festen Kosten und den übrigen Ausgaben im Schnitt für die restlichen Tage.';
     } else {
-      $('#blickSub').textContent = 'Kontostände laut Datei und Durchschnitt der letzten ' + V.length + ' Monate. Die Datei endet im ' + monL(letzt) + ' – für eine Prognose des laufenden Monats einen aktuellen Export laden.';
+      $('#blickSub').textContent = 'Kontostände laut Datei und Durchschnitt der letzten ' + V.length + ' vollen Monate. Die Datei endet im ' + monL(letzt) + ' – für eine Prognose des laufenden Monats einen aktuellen Export laden.';
     }
     $('#blick').innerHTML = T.join('');
   }
