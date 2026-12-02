@@ -184,6 +184,19 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .karte:hover .kweg,.kweg:focus-visible{opacity:1}
 .kweg:hover{color:var(--text);background:var(--line)}
 section.karte.weg{display:none!important}
+.grForm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grForm input{flex:1 1 160px}
+.grTab tr.grZeile td{vertical-align:top;cursor:pointer}
+.grTab tr.grZeile:hover td{background:var(--line)}
+.grTab .pfeil{display:inline-block;width:14px;color:var(--text-3);transition:transform .15s}
+.grTab tr.offen .pfeil{transform:rotate(90deg)}
+.grRegeln{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 2px 14px}
+.grRegel{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-strong);border-radius:999px;padding:1px 2px 1px 9px;font-size:11.5px;color:var(--text-2);cursor:default}
+.grRegel button{border:none;background:none;cursor:pointer;color:var(--text-3);padding:0 6px;font-size:13px}
+.grRegel button:hover{color:var(--text)}
+.grTab tr.grUnter td{font-size:12.5px;color:var(--text-2)}
+.grTab tr.grUnter td:first-child{padding-left:30px}
+.grHinweis{margin:8px 0 0;font-size:12px;color:var(--text-3)}
 .hit.gew rect.ziel{fill:var(--line);stroke:var(--geld);stroke-width:1.5}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
@@ -405,6 +418,18 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         <p class="sub">Wie viel für eine Kategorie rausgeht – je Monat, von welchem Konto und an wen. Auch per Klick auf eine Kategorie oben.</p>
         <div id="dDetail"></div>
       </section>
+      <section class="karte glass breit" id="gruppenKarte">
+        <h2>Eigene Gruppen</h2>
+        <p class="sub" id="grSub">Fasse Buchungen zu eigenen Gruppen zusammen, z. B. „Auto“ aus Sprit, Werkstatt und Kfz-Versicherung. Eine Gruppe ersetzt überall die Kategorie der passenden Buchungen: in allen Karten, im Budget und in der Monatsansicht.</p>
+        <div class="grForm">
+          <input type="text" id="grName" list="grNamen" placeholder="Gruppe, z. B. Auto" aria-label="Name der Gruppe">
+          <select id="grTyp" aria-label="Wonach gesucht wird"><option value="kat">Kategorie enthält</option><option value="unter">Unterkategorie enthält</option><option value="empf">Empfänger enthält</option><option value="text">Verwendungszweck enthält</option></select>
+          <input type="text" id="grWort" list="grWerte" placeholder="z. B. Tankstelle, ARAL, Kfz" aria-label="Suchwort">
+          <button type="button" class="pill" id="grPlus">Regel hinzufügen</button>
+          <datalist id="grNamen"></datalist><datalist id="grWerte"></datalist>
+        </div>
+        <div class="scroll" id="dGruppen" style="max-height:none"></div>
+      </section>
       <section class="karte glass breit" id="vertragKarte">
         <h2>Vertragskosten über die Zeit</h2>
         <p class="sub" id="vertragSub">Abbuchungen mit Vertrag je Monat, gestapelt nach Kategorie.</p>
@@ -491,7 +516,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   var S = null;
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
-  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.budget = S.budget || {}; S.regeln = S.regeln || [];
+  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.gruppen = S.gruppen || []; S.budget = S.budget || {}; S.regeln = S.regeln || [];
   S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
@@ -660,6 +685,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     ['Steuern & Gebühren', /finanzamt|steuer|gebühr|gebuehr|kontoführung|entgelt|zinsen/i]
   ];
   var STICH_EIN = [['Gehalt', /gehalt|lohn|bezüge|bezuege|besoldung|salary/i], ['Kindergeld', /kindergeld|familienkasse/i], ['Erstattung', /erstattung|rückzahlung|rueckzahlung|gutschrift|retoure/i], ['Zinsen & Erträge', /zins|dividende|ertrag|ausschüttung/i]];
+  /* Eigene Gruppen (02.12.2026): [{ n:'Auto', r:[{ t:'kat'|'unter'|'empf'|'text', w:'…' }] }].
+     Die erste passende Gruppe ersetzt die Kategorie der Buchung – überall. */
+  var GR_TYP = { kat:'Kategorie', unter:'Unterkategorie', empf:'Empfänger', text:'Verwendungszweck' };
+  function gruppeVon(h, u, p, t){
+    var f = { kat:String(h || '').toLowerCase(), unter:String(u || '').toLowerCase(), empf:String(p || '').toLowerCase(), text:String(t || '').toLowerCase() };
+    for (var i = 0; i < S.gruppen.length; i++) {
+      var g = S.gruppen[i];
+      for (var j = 0; j < g.r.length; j++) { var w = String(g.r[j].w || '').toLowerCase(); if (w && f[g.r[j].t] != null && f[g.r[j].t].indexOf(w) >= 0) return g.n; }
+    }
+    return '';
+  }
   function kategorisieren(kat, text, b){
     if (kat) return kat;
     var t = text.toLowerCase();
@@ -738,8 +774,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       idZ[id0] = (idZ[id0] || 0) + 1;
       var id = id0 + '#' + idZ[id0];
       if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon }); return; }
-      ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
-        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(S.ebene === 'unter' && unter ? kategorisieren(haupt, partei + ' ' + text, b) : null), ub:x.ub });
+      var hk = kategorisieren(haupt, partei + ' ' + text, b), gr = S.gruppen.length ? gruppeVon(hk, unter, partei, text) : '';
+      ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:gr || kategorisieren(kat, partei + ' ' + text, b), g:gr, ok:hk,
+        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
@@ -1245,6 +1282,28 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       + (weg.length ? '<tr class="gruppe"><td colspan="' + (mitKonto ? 5 : 4) + '">Beendet – keine Abbuchung mehr <span style="font-weight:500;color:var(--text-3)">· ' + weg.length + '</span></td></tr>' + weg.map(zeile).join('') : '')
       + '</tbody><tfoot><tr><td colspan="' + (mitKonto ? 4 : 3) + '"><b>Gesamt je Monat</b></td><td class="z"><b>' + eur(gesamt) + '</b></td></tr></tfoot></table>';
   }
+  var GR_AUF = {};
+  function gruppenZeigen(L, monate){
+    /* Vorschläge fürs Suchwort je nach Art: echte Werte aus der Datei */
+    var typ = $('#grTyp').value, werte = {};
+    if (typ !== 'text') ALLE.forEach(function(x){ var v = typ === 'kat' ? x.ok : typ === 'unter' ? x.u : x.p; if (v) werte[v] = (werte[v] || 0) + 1; });
+    $('#grWerte').innerHTML = Object.keys(werte).sort(function(a, b){ return werte[b] - werte[a]; }).slice(0, 250).map(function(v){ return '<option value="' + esc(v) + '">'; }).join('');
+    $('#grNamen').innerHTML = S.gruppen.map(function(g){ return '<option value="' + esc(g.n) + '">'; }).join('');
+    if (!S.gruppen.length) { $('#dGruppen').innerHTML = '<div class="leer">Noch keine Gruppen. Name eingeben, Art wählen, Suchwort eintragen und „Regel hinzufügen“. Mehrere Regeln mit demselben Namen landen in derselben Gruppe.</div>'; return; }
+    var n = Math.max(1, monate.length);
+    $('#dGruppen').innerHTML = '<table class="tab grTab"><thead><tr><th>Gruppe · Regeln</th><th class="z">Ausgaben</th><th class="z">Ø je Monat</th><th class="z">Einnahmen</th><th class="z">Buchungen</th><th></th></tr></thead><tbody>'
+      + S.gruppen.map(function(g, gi){
+        var A = L.filter(function(x){ return x.g === g.n; }), aus = 0, ein = 0, kat = {};
+        A.forEach(function(x){ if (x.b < 0) aus -= x.b; else ein += x.b; var k = (x.ok || 'ohne Kategorie') + (x.u ? ' · ' + x.u : ''); kat[k] = (kat[k] || 0) - x.b; });
+        var auf = GR_AUF[g.n];
+        return '<tr class="grZeile' + (auf ? ' offen' : '') + '" data-grauf="' + esc(g.n) + '"><td><span class="pfeil">▸</span><b>' + esc(g.n) + '</b><div class="grRegeln">'
+          + g.r.map(function(rg, ri){ return '<span class="grRegel">' + GR_TYP[rg.t] + ' enthält „' + esc(rg.w) + '“<button type="button" data-grw="' + gi + '|' + ri + '" title="Regel entfernen" aria-label="Regel entfernen">×</button></span>'; }).join('')
+          + '</div></td><td class="z">' + eur(aus) + '</td><td class="z">' + eur(aus / n) + '</td><td class="z">' + (ein ? eur(ein) : '–') + '</td><td class="z">' + A.length + '</td>'
+          + '<td class="z"><button type="button" class="pill" data-grdel="' + gi + '" style="padding:2px 10px;font-size:12px" title="Gruppe löschen – die Buchungen bekommen wieder ihre Kategorie">löschen</button></td></tr>'
+          + (auf ? Object.keys(kat).sort(function(a, b){ return Math.abs(kat[b]) - Math.abs(kat[a]); }).map(function(k){ return '<tr class="grUnter"><td>' + esc(k) + '</td><td class="z">' + eur(kat[k]) + '</td><td colspan="4"></td></tr>'; }).join('') + (A.length ? '' : '<tr class="grUnter"><td colspan="6" style="color:var(--text-3)">Keine passenden Buchungen im Zeitraum.</td></tr>') : '');
+      }).join('') + '</tbody></table>'
+      + (S.gruppen.length > 1 ? '<p class="grHinweis">Passt eine Buchung zu mehreren Gruppen, zählt die obere.</p>' : '');
+  }
   function balkenListe(E, leer){
     if (!E.length) return '<div class="leer">' + leer + '</div>';
     var max = E[0].s, sum = E.reduce(function(a, x){ return a + x.s; }, 0);
@@ -1683,6 +1742,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     }
     G = fuer('kat'); kategorien(G.L, G.M);
     G = fuer('detail'); detail(G.L, G.M);
+    G = fuer('gruppen'); gruppenZeigen(G.L, G.monate);
     G = fuer('konten'); konten(G.L);
     G = fuer('vertrag'); vertragskosten(G.L, G.monate);
     budget();
@@ -1724,7 +1784,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   var GRUPPEN = [
     ['ueberblick', 'Überblick', 'Kontostände, Prognose und Kennzahlen im Zeitraum', ['#kontoSeite', '#blickKarte', '#kpis']],
     ['geld', 'Einnahmen & Ausgaben', 'Was reinkommt, was rausgeht und was übrig bleibt', ['#dMonate', '#dSaldo', '#dQuote', '#einKarte', '#dKum', '#dTabelle']],
-    ['ausgaben', 'Wofür das Geld geht', 'Kategorien, Empfänger und Auffälligkeiten', ['#dKat', '#dEmpf', '#dDetail', '#dHeat', '#dTrend', '#dWoche']],
+    ['ausgaben', 'Wofür das Geld geht', 'Kategorien, Empfänger und Auffälligkeiten', ['#dKat', '#dEmpf', '#dDetail', '#dGruppen', '#dHeat', '#dTrend', '#dWoche']],
     ['fix', 'Feste Kosten & Verträge', 'Wiederkehrende Abbuchungen und Vertragskosten', ['#dFix', '#vertragKarte']],
     ['konten', 'Konten & Budget', 'Konten im Vergleich und Monatsbudgets', ['#dKonten', '#dBudget']],
     ['buchungen', 'Buchungen', 'Alle Buchungen zum Durchsuchen', ['#dBuch']]
@@ -1773,7 +1833,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     document.addEventListener('click', function(e){ var f = $('#filter'); if (f.open && !f.contains(e.target)) f.open = false; });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
-  [['monate','#dMonate'],['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
+  [['monate','#dMonate'],['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
    ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
     var h = $(x[1]).closest('section').querySelector('h2');
     if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
@@ -1829,6 +1889,27 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var k = z.dataset.mauf; if (MON_AUF[k]) delete MON_AUF[k]; else MON_AUF[k] = 1; monatDetail();
   });
   $('#dMonDetail').addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mauf) { e.preventDefault(); e.target.click(); } });
+  function grPlus(){
+    var n = $('#grName').value.trim(), w = $('#grWort').value.trim(), t = $('#grTyp').value;
+    if (!n || !w) { toast('Bitte Name der Gruppe und ein Suchwort eintragen.'); return; }
+    var g = S.gruppen.filter(function(x){ return x.n.toLowerCase() === n.toLowerCase(); })[0];
+    if (!g) { g = { n:n, r:[] }; S.gruppen.push(g); }
+    if (!g.r.some(function(x){ return x.t === t && x.w.toLowerCase() === w.toLowerCase(); })) g.r.push({ t:t, w:w });
+    $('#grWort').value = ''; KAT_AKTIV = null; allesNeu();
+    var z = ALLE.filter(function(x){ return x.g === g.n; }).length;
+    toast('Gruppe „' + g.n + '“: ' + z + (z === 1 ? ' Buchung' : ' Buchungen') + ' insgesamt.');
+  }
+  $('#grPlus').addEventListener('click', grPlus);
+  $('#grWort').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); grPlus(); } });
+  $('#grTyp').addEventListener('change', function(){ var G1 = fuer('gruppen'); gruppenZeigen(G1.L, G1.monate); });
+  $('#dGruppen').addEventListener('click', function(e){
+    var b = e.target.closest('[data-grw],[data-grdel]');
+    if (b && b.dataset.grw) { var q = b.dataset.grw.split('|'), g = S.gruppen[+q[0]]; g.r.splice(+q[1], 1); if (!g.r.length) S.gruppen.splice(+q[0], 1); allesNeu(); return; }
+    if (b && b.dataset.grdel) { S.gruppen.splice(+b.dataset.grdel, 1); allesNeu(); return; }
+    var tr = e.target.closest('tr[data-grauf]'); if (!tr) return;
+    var k = tr.dataset.grauf; if (GR_AUF[k]) delete GR_AUF[k]; else GR_AUF[k] = 1;
+    var G1 = fuer('gruppen'); gruppenZeigen(G1.L, G1.monate);
+  });
   $('#dEinZahler').addEventListener('click', function(e){ var tr = e.target.closest('tr[data-zahler]'); if (!tr) return; EIN_AKTIV = EIN_AKTIV === tr.dataset.zahler ? null : tr.dataset.zahler; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   $('#einListeT').addEventListener('click', function(e){ if (e.target.id !== 'einAlle') return; e.preventDefault(); EIN_AKTIV = null; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   var G0;
