@@ -468,8 +468,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 
     <div class="raster">
       <section class="karte glass breit">
-        <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben</span></span></h2>
-        <p class="sub">Je Monat zwei Balken. Darunter stehen Einnahmen und Ausgaben nach Kategorie, Unterkategorie und Sender bzw. Empfänger, die Ausgaben getrennt nach zyklisch (Verträge und regelmäßige Zahlungen) und sporadisch. Ein Klick auf einen Monat zeigt sie nur für diesen Monat bis zur einzelnen Buchung, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
+        <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben zyklisch</span><span><i style="background:var(--aus);opacity:.42"></i>sporadisch</span></span></h2>
+        <p class="sub">Je Monat zwei Balken; die Ausgaben unten kräftig zyklisch, oben heller sporadisch. Darunter stehen Einnahmen und Ausgaben nach Kategorie, Unterkategorie und Sender bzw. Empfänger, die Ausgaben getrennt nach zyklisch (Verträge und regelmäßige Zahlungen) und sporadisch. Ein Klick auf einen Monat zeigt sie nur für diesen Monat bis zur einzelnen Buchung, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
         <div class="diagramm" id="dMonate" style="cursor:pointer"></div>
         <div id="dMonDetail"></div>
       </section>
@@ -1079,8 +1079,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     return { L:L, monate:von <= bis ? monateZwischen(von, bis) : [] };
   }
   function proMonat(L, monate){
-    var o = {}; monate.forEach(function(m){ o[m] = { m:m, ein:0, aus:0 }; });
-    L.forEach(function(x){ var r = o[x.m]; if (!r) return; if (x.b > 0) r.ein += x.b; else r.aus -= x.b; });
+    var o = {}; monate.forEach(function(m){ o[m] = { m:m, ein:0, aus:0, zyk:0 }; });
+    L.forEach(function(x){ var r = o[x.m]; if (!r) return; if (x.b > 0) r.ein += x.b; else { r.aus -= x.b; if (zyklisch(x)) r.zyk -= x.b; } });
     return monate.map(function(m){ var r = o[m]; r.saldo = r.ein - r.aus; r.quote = r.ein > 0 ? r.saldo / r.ein : NaN; return r; });
   }
   function jeKategorie(L){
@@ -1202,7 +1202,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     return monate.map(function(m, i){ return i % jede ? '' : '<text class="achse" x="' + (x(i) + bw / 2) + '" y="' + (f.H - 6) + '" text-anchor="middle">' + monK(m) + '</text>'; }).join('');
   }
   function tipMonat(r){
-    return '<b>' + monL(r.m) + '</b><div class="r"><span><i style="background:var(--ein)"></i>Einnahmen</span>' + eur(r.ein) + '</div><div class="r"><span><i style="background:var(--aus)"></i>Ausgaben</span>' + eur(r.aus) + '</div><div class="r"><span>Saldo</span>' + eur(r.saldo) + '</div><div class="r"><span>Sparquote</span>' + proz(r.quote) + '</div>';
+    return '<b>' + monL(r.m) + '</b><div class="r"><span><i style="background:var(--ein)"></i>Einnahmen</span>' + eur(r.ein) + '</div><div class="r"><span><i style="background:var(--aus)"></i>Ausgaben</span>' + eur(r.aus) + '</div>'
+      + (r.zyk != null && r.aus ? '<div class="r" style="padding-left:16px"><span>zyklisch</span>' + eur(r.zyk) + '</div><div class="r" style="padding-left:16px"><span>sporadisch</span>' + eur(r.aus - r.zyk) + '</div>' : '')
+      + '<div class="r"><span>Saldo</span>' + eur(r.saldo) + '</div><div class="r"><span>Sparquote</span>' + proz(r.quote) + '</div>';
   }
   /* Monat im Detail (02.12.2026): Klick auf einen Monat → Einnahmen und Ausgaben je Hauptkategorie,
      aufklappbar zu Unterkategorien (ohne Unterkategorie-Spalte: zu Empfängern). */
@@ -1276,7 +1278,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var mx = x(i) + gw / 2;
       s += '<g class="hit' + (MON_AKTIV === r.m ? ' gew' : '') + '" data-m="' + r.m + '"' + tip(tipMonat(r) + '<div class="r" style="font-family:var(--display);color:var(--text-3)"><span>Klick zeigt die Kategorien</span></div>') + '><rect class="ziel" x="' + x(i) + '" y="' + f.t + '" width="' + gw + '" height="' + (f.H - f.t - f.b) + '" rx="6"/>'
         + (r.ein ? '<path d="' + balkenPfad(mx - bw - 1, y(0), y(r.ein), bw, 4) + '" fill="var(--ein)"/>' : '')
-        + (r.aus ? '<path d="' + balkenPfad(mx + 1, y(0), y(r.aus), bw, 4) + '" fill="var(--aus)"/>' : '') + '</g>';
+        + (r.aus ? (r.zyk != null && r.zyk < r.aus - 0.005
+            /* Ausgaben gestapelt (02.12.2026): unten zyklisch kräftig, oben sporadisch heller */
+            ? '<path d="' + balkenPfad(mx + 1, y(0), y(r.aus), bw, 4) + '" fill="var(--aus)" fill-opacity=".42"/>'
+              + (r.zyk > 0 ? '<path d="' + balkenPfad(mx + 1, y(0), y(r.zyk), bw, 0) + '" fill="var(--aus)"/>' : '')
+            : '<path d="' + balkenPfad(mx + 1, y(0), y(r.aus), bw, 4) + '" fill="var(--aus)"/>') : '') + '</g>';
     });
     s += xBeschriftung(f, M.map(function(r){ return r.m; }), x, gw);
     el.innerHTML = '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '" role="img" aria-label="Einnahmen und Ausgaben je Monat">' + s + '</svg>';
