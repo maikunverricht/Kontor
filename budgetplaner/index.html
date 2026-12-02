@@ -229,6 +229,29 @@ section.karte.weg{display:none!important}
 .buchSort .pill.an{background:var(--text);color:var(--surface);border-color:var(--text)}
 @media (min-width:1100px){body.buchOffen .wrap{margin-right:480px;margin-left:auto}}
 .buchPanel h2 .buchZu{order:9;margin-left:6px}
+.filterPanel{position:fixed;top:0;left:0;bottom:0;width:min(280px,88vw);z-index:70;overflow:auto;padding:16px 16px 24px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-right:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.filterPanel[hidden]{display:none}
+.fpKopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fpKopf h2{margin:0;font-size:16px}
+.fpKopf .pill{padding:2px 11px;font-size:16px;line-height:1.3}
+.filterPanel h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin:18px 0 8px}
+.filterPanel .reiter{flex-direction:column;overflow:visible;margin:0 0 8px;gap:5px}
+.filterPanel .reiter button{width:100%;align-items:flex-start;text-align:left;padding:7px 12px}
+.filterPanel label{display:grid;gap:4px;font-size:12px;color:var(--text-2);margin:0 0 10px}
+.filterPanel label.check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.35}
+.filterPanel select{width:100%}
+.filterPanel .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}
+.filterPanel .chips:empty{display:none}
+.filterPanel .bwegInfo{font-size:12.5px;margin:0 0 10px}
+.schleier{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.35)}
+.schleier[hidden]{display:none}
+.filterAuf{display:inline-flex;align-items:center;gap:6px;padding:5px 12px}
+.filterAuf svg{width:15px;height:15px}
+.filterAuf b{background:var(--geld);color:var(--void);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
+.filterAuf b[hidden]{display:none}
+body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
+.aktAuswahl{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (min-width:1100px){body.filterOffen .wrap{margin-left:280px;margin-right:auto}body.filterOffen.buchOffen .wrap{margin-left:280px;margin-right:480px}}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
 .mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
@@ -386,23 +409,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   </details>
 
   <div id="auswertung" hidden>
-    <nav class="reiter" id="reiter" aria-label="Seite wählen" hidden></nav>
     <div class="leiste glass" id="leiste">
       <div class="lzeile">
-        <label>Zeitraum <select id="zeitraum"></select></label>
-        <label id="kontoFeld" hidden>Konto <select id="konto"></select></label>
-        <details class="filter" id="filter">
-          <summary class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<b id="filterN" hidden></b></summary>
-          <div class="fpanel glass">
-            <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
-            <span class="chips" id="kAusChips"></span>
-            <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
-            <span class="chips" id="ausChips"></span>
-            <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
-            <p id="bwegInfo" class="bwegInfo" hidden></p>
-            <label id="umbFeld" class="check" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen zwischen eigenen Konten ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
-          </div>
-        </details>
+        <button type="button" class="pill filterAuf" id="filterAuf" aria-controls="filterPanel" aria-expanded="false" title="Konten, Zeitraum und Filter an der linken Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Konten &amp; Filter<b id="filterN" hidden></b></button>
+        <span class="aktAuswahl" id="aktAuswahl"></span>
         <span class="sp"></span>
         <span class="datei" id="dateiName"></span>
       </div>
@@ -526,6 +536,23 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <p class="quelle">Gespeichert wird nur auf diesem Gerät (Browser-Speicher): die eingelesene Tabelle, die Spaltenzuordnung, eigene Regeln und Budgets. Das Kontor liest daraus nur die Kennzahlen des letzten Monats.</p>
 </main>
 <button type="button" class="buchLasche" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen an der Seite zeigen"><span>Buchungen</span><b id="buchLascheN"></b></button>
+<aside class="filterPanel" id="filterPanel" aria-label="Konten und Filter" hidden>
+  <div class="fpKopf"><h2>Konten &amp; Filter</h2><button type="button" class="pill" id="filterZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></div>
+  <h3>Konto</h3>
+  <nav class="reiter" id="reiter" aria-label="Konto wählen" hidden></nav>
+  <label id="kontoFeld" hidden><span>Konto</span><select id="konto"></select></label>
+            <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
+            <span class="chips" id="kAusChips"></span>
+  <h3>Zeitraum</h3>
+  <label><span>Zeitraum für alle Karten</span><select id="zeitraum"></select></label>
+  <h3>Filter</h3>
+            <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
+            <span class="chips" id="ausChips"></span>
+            <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
+            <p id="bwegInfo" class="bwegInfo" hidden></p>
+            <label id="umbFeld" class="check" hidden title="Umbuchungen zwischen eigenen Konten sind weder Einnahme noch Ausgabe"><input type="checkbox" id="ohneUmb"> Umbuchungen zwischen eigenen Konten ausnehmen <small id="umbN" style="font-family:var(--mono);color:var(--text-3)"></small></label>
+</aside>
+<div class="schleier" id="schleier" hidden></div>
 <aside class="buchPanel" id="buchPanel" aria-label="Buchungen" hidden>
   <section class="karte">
     <h2 id="buchTitel">Buchungen<span class="sp"></span><button type="button" class="pill buchZu" id="buchZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></h2>
@@ -1670,7 +1697,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       el.querySelector('#ksInhalt').innerHTML = H; zeichneMonate($('#ksD1'), M);
     }
   }
-  $('#reiter').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); $('#reiter').scrollIntoView({ block:'start' }); });
+  $('#reiter').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); if (!breit()) filterPanel(false); $('#auswertung').scrollIntoView({ block:'start' }); });
   $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[KS_K] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
@@ -1794,6 +1821,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     });
   }
   function nf2(v){ return v.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  /* Seitenleiste links (02.12.2026): Konten, Zeitraum und Filter. Auf breiten Bildschirmen offen und neben der Seite,
+     auf schmalen als Überlagerung, die sich per ×, Esc oder Tipp daneben schließt. */
+  function breit(){ return window.matchMedia('(min-width:1100px)').matches; }
+  function filterPanel(auf){
+    if (breit()) { S.filterAuf = !!auf; speichern(); }
+    $('#filterPanel').hidden = !auf; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    document.body.classList.toggle('filterOffen', !!auf);
+    $('#schleier').hidden = !auf || breit();
+    if (breit() && ALLE.length) zeichnen();
+  }
+  var FILTER_START = false;
   /* Seitenleiste Buchungen (02.12.2026): rechts ausklappbar. Auf breiten Bildschirmen rückt die Seite zur Seite. */
   function buchPanel(auf){
     S.buchAuf = !!auf; speichern();
@@ -1876,6 +1914,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function zeichnen(){
     TIPS = []; CACHE = {};
     $('#buchLasche').hidden = !ALLE.length || !!S.buchAuf;
+    if (!FILTER_START && ALLE.length) { FILTER_START = true; if (breit() && S.filterAuf !== false) { $('#filterPanel').hidden = false; document.body.classList.add('filterOffen'); $('#filterAuf').setAttribute('aria-expanded', 'true'); } }
+    var zrT = $('#zeitraum').selectedOptions[0];
+    $('#aktAuswahl').textContent = (S.konto || (KONTEN.length > 1 ? 'Alle Konten' : '')) + (zrT ? (S.konto || KONTEN.length > 1 ? ' · ' : '') + zrT.textContent : '') + (MON_AKTIV ? ' · nur ' + monL(MON_AKTIV) : '');
     if (!ALLE.length) { $('#buchPanel').hidden = true; document.body.classList.remove('buchOffen'); }
     else if (S.buchAuf && $('#buchPanel').hidden) { $('#buchPanel').hidden = false; document.body.classList.add('buchOffen'); }
     if (MON_AKTIV && fuer('monate').monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
@@ -1921,6 +1962,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var da = !!S.roh;
     $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length; $('#bVorlage').hidden = !!ALLE.length; $('.unter').hidden = !!ALLE.length;
     if (da) zuordnungZeigen();
+    if ($('#auswertung').hidden) { $('#filterPanel').hidden = true; $('#schleier').hidden = true; document.body.classList.remove('filterOffen'); FILTER_START = false; }
     if (!$('#auswertung').hidden) {
       $('#dateiName').textContent = S.datei ? S.datei.name + (ALLE.length ? ' · ' + datDe(ALLE[0].d) + ' – ' + datDe(ALLE[ALLE.length - 1].d) : '') : '';
       zeitraeume(); ausAuswahl(); leisteFelder(); zeichnen();
@@ -1992,7 +2034,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       document.querySelectorAll('details.gruppe').forEach(function(d){ io.observe(d); });
     }
     /* Filter schließt bei Klick daneben */
-    document.addEventListener('click', function(e){ var f = $('#filter'); if (f.open && !f.contains(e.target)) f.open = false; });
+    $('#filterAuf').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
+    $('#filterZu').addEventListener('click', function(){ filterPanel(false); });
+    $('#schleier').addEventListener('click', function(){ filterPanel(false); });
+    /* Wechsel zwischen breit und schmal (Drehen, Fenstergröße): schmal startet zu, breit wie gespeichert */
+    var mq = window.matchMedia('(min-width:1100px)'), mqF = function(){
+      if (!ALLE.length) return;
+      var auf = mq.matches && S.filterAuf !== false;
+      $('#filterPanel').hidden = !auf; document.body.classList.toggle('filterOffen', auf); $('#schleier').hidden = true; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', mqF); else if (mq.addListener) mq.addListener(mqF);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#filterPanel').hidden && !breit()) filterPanel(false); });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
   [['monate','#dMonate'],['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
@@ -2035,7 +2087,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.id === 'bwegZu') { $('#filter').open = false; buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if (b.id === 'bwegZu') { if (!breit()) filterPanel(false); buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
     if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unten in der Buchungs-Leiste.'); }
     else if (b.dataset.bein === '*') { S.bWeg = {}; toast('Alle ausgeblendeten Buchungen sind wieder da.'); }
     else delete S.bWeg[b.dataset.bein];
