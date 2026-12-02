@@ -184,6 +184,30 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .karte:hover .kweg,.kweg:focus-visible{opacity:1}
 .kweg:hover{color:var(--text);background:var(--line)}
 section.karte.weg{display:none!important}
+.hit.gew rect.ziel{fill:var(--line);stroke:var(--geld);stroke-width:1.5}
+.mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
+#dMonDetail:not(:empty){margin-top:10px}
+.mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
+.mdKopf b{font-size:15px}
+.mdKopf span{font:500 12.5px var(--mono);color:var(--text-2)}
+.mdKopf small{font-size:12px;color:var(--text-3)}
+.mdGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}
+@media (max-width:700px){.mdGrid{grid-template-columns:minmax(0,1fr)}}
+.mdSeite h3{display:flex;justify-content:space-between;margin:0 0 6px;font-size:13px;font-weight:700}
+.mdSeite h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.mdSeite h3 b{font:600 13px var(--mono)}
+.mdZeile{display:grid;grid-template-columns:14px minmax(80px,150px) 1fr auto;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:8px;padding:3px 4px;margin:0 -4px}
+.mdZeile:hover,.mdZeile.offen{background:var(--line)}
+.mdZeile .pfeil{color:var(--text-3);transition:transform .15s;display:inline-block}
+.mdZeile.offen .pfeil{transform:rotate(90deg)}
+.mdZeile .nm,.mdUnter .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mdZeile .spur{height:10px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.mdZeile .spur em{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.mdZeile .wert,.mdUnter .wert{font:500 12.5px var(--mono);text-align:right;white-space:nowrap}
+.mdZeile .wert small,.mdUnter .wert small{color:var(--text-3);margin-left:6px}
+.mdUnter{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:10px;display:grid;gap:2px}
+.mdUnter>div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-2)}
+.mdUnter .nm{font-weight:500}
 .kweg.bw{opacity:0}
 tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 @media (hover:none){.kweg.bw{opacity:.45}}
@@ -344,8 +368,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     <div class="raster">
       <section class="karte glass breit">
         <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben</span></span></h2>
-        <p class="sub">Je Monat zwei Balken. Fahre über einen Monat für die Werte.</p>
-        <div class="diagramm" id="dMonate"></div>
+        <p class="sub">Je Monat zwei Balken. Ein Klick auf einen Monat zeigt darunter Einnahmen und Ausgaben nach Kategorien.</p>
+        <div class="diagramm" id="dMonate" style="cursor:pointer"></div>
+        <div id="dMonDetail"></div>
       </section>
       <section class="karte glass breit" id="einKarte">
         <h2>Einnahmen – von wem und wann<span class="sp"></span><span class="legende" id="einLeg"></span></h2>
@@ -706,7 +731,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       else if (vz === 'umgekehrt') b = -b;
       var text = m.text >= 0 ? String(r[m.text] == null ? '' : r[m.text]) : '';
       var partei = m.partei >= 0 ? String(r[m.partei] == null ? '' : r[m.partei]) : '';
-      var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie);
+      var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie), haupt = kat;
       if (S.ebene === 'unter' && unter) kat = unter;
       /* Kennung je Buchung: Datum, Konto, Betrag, Empfänger, Text – gleiche Buchungen werden durchgezählt. */
       var bb = Math.round(b * 100) / 100, kon = feld(r, m.konto), id0 = [x.d, kon, bb, partei.slice(0, 80), text.slice(0, 120)].join('|');
@@ -714,7 +739,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var id = id0 + '#' + idZ[id0];
       if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon }); return; }
       ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:kategorisieren(kat, partei + ' ' + text, b),
-        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), ub:x.ub });
+        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(S.ebene === 'unter' && unter ? kategorisieren(haupt, partei + ' ' + text, b) : null), ub:x.ub });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   }
@@ -974,6 +999,34 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function tipMonat(r){
     return '<b>' + monL(r.m) + '</b><div class="r"><span><i style="background:var(--ein)"></i>Einnahmen</span>' + eur(r.ein) + '</div><div class="r"><span><i style="background:var(--aus)"></i>Ausgaben</span>' + eur(r.aus) + '</div><div class="r"><span>Saldo</span>' + eur(r.saldo) + '</div><div class="r"><span>Sparquote</span>' + proz(r.quote) + '</div>';
   }
+  /* Monat im Detail (02.12.2026): Klick auf einen Monat → Einnahmen und Ausgaben je Hauptkategorie,
+     aufklappbar zu Unterkategorien (ohne Unterkategorie-Spalte: zu Empfängern). */
+  var MON_AKTIV = null, MON_AUF = {};
+  function monatDetail(){
+    var G = fuer('monate'), el = $('#dMonDetail');
+    if (MON_AKTIV && G.monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
+    if (!MON_AKTIV) { el.innerHTML = G.monate.length ? '<p class="mdHint">Monat im Diagramm anklicken, um Einnahmen und Ausgaben nach Kategorien zu sehen.</p>' : ''; return; }
+    var L = G.L.filter(function(x){ return x.m === MON_AKTIV; });
+    var mitUnter = S.map.unterkategorie >= 0;
+    var hauptVon = function(x){ return x.h || x.k || 'Ohne Kategorie'; };
+    var unterVon = function(x){ return mitUnter ? (x.u || '(ohne Unterkategorie)') : ((x.p || x.t || 'ohne Angabe').slice(0, 60)); };
+    var seite = function(ein){
+      var A = L.filter(function(x){ return ein ? x.b > 0 : x.b < 0; }), g = {}, ges = 0;
+      A.forEach(function(x){ var v = Math.abs(x.b), h = hauptVon(x), e = g[h] || (g[h] = { k:h, s:0, U:{} }); e.s += v; ges += v; var u = unterVon(x); e.U[u] = (e.U[u] || 0) + v; });
+      var H = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; });
+      var farbe = ein ? 'var(--ein)' : 'var(--aus)';
+      return '<div class="mdSeite"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + eur(ges) + '</b></h3>'
+        + (H.length ? H.map(function(e){
+          var key = (ein ? 'e|' : 'a|') + e.k, auf = MON_AUF[key];
+          var U = Object.keys(e.U).map(function(u){ return { n:u, s:e.U[u] }; }).sort(function(a, b){ return b.s - a.s; });
+          return '<div class="mdZeile' + (auf ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf ? 'true' : 'false') + '" data-mauf="' + esc(key) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(e.k) + '">' + esc(e.k) + '</span><span class="spur"><em style="width:' + (e.s / ges * 100).toFixed(1) + '%;background:' + farbe + '"></em></span><span class="wert">' + eur(e.s) + '<small>' + nf0.format(e.s / ges * 100) + ' %</small></span></div>'
+            + (auf ? '<div class="mdUnter">' + U.map(function(u){ return '<div><span class="nm" title="' + esc(u.n) + '">' + esc(u.n) + '</span><span class="wert">' + eur(u.s) + '<small>' + nf0.format(u.s / e.s * 100) + ' %</small></span></div>'; }).join('') + '</div>' : '');
+        }).join('') : '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div>') + '</div>';
+    };
+    var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
+    el.innerHTML = '<div class="mdKopf"><b>' + monL(MON_AKTIV) + '</b><span>Saldo ' + eur(ein - aus) + '</span><span class="sp"></span><small>' + (mitUnter ? 'Kategorie anklicken für Unterkategorien' : 'Kategorie anklicken für Empfänger') + '</small><button type="button" class="pill" data-mzu style="padding:3px 10px;font-size:12px">schließen ×</button></div>'
+      + '<div class="mdGrid">' + seite(true) + seite(false) + '</div>';
+  }
   function zeichneMonate(el, M){
     if (!M.length) { el.innerHTML = '<div class="leer">Keine Daten im Zeitraum.</div>'; return; }
     var f = rahmen(el, 260), max = Math.max.apply(null, M.map(function(r){ return Math.max(r.ein, r.aus); }).concat([1]));
@@ -983,7 +1036,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var s = yAchse(f, T, y, kurz);
     M.forEach(function(r, i){
       var mx = x(i) + gw / 2;
-      s += '<g class="hit"' + tip(tipMonat(r)) + '><rect class="ziel" x="' + x(i) + '" y="' + f.t + '" width="' + gw + '" height="' + (f.H - f.t - f.b) + '" rx="6"/>'
+      s += '<g class="hit' + (MON_AKTIV === r.m ? ' gew' : '') + '" data-m="' + r.m + '"' + tip(tipMonat(r) + '<div class="r" style="font-family:var(--display);color:var(--text-3)"><span>Klick zeigt die Kategorien</span></div>') + '><rect class="ziel" x="' + x(i) + '" y="' + f.t + '" width="' + gw + '" height="' + (f.H - f.t - f.b) + '" rx="6"/>'
         + (r.ein ? '<path d="' + balkenPfad(mx - bw - 1, y(0), y(r.ein), bw, 4) + '" fill="var(--ein)"/>' : '')
         + (r.aus ? '<path d="' + balkenPfad(mx + 1, y(0), y(r.aus), bw, 4) + '" fill="var(--aus)"/>' : '') + '</g>';
     });
@@ -1612,6 +1665,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     kontoSeite();
     kpis(M, L, festeKosten(L).filter(function(f){ return !f.beendet; }));
     zeichneMonate($('#dMonate'), fuer('monate').M);
+    monatDetail();
     G = fuer('ein'); einnahmen(G.L, G.monate);
     zeichneSaldo($('#dSaldo'), fuer('saldo').M);
     M = fuer('quote').M;
@@ -1764,6 +1818,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     else delete S.bWeg[b.dataset.bein];
     allesNeu();
   }, true);
+  $('#dMonate').addEventListener('click', function(e){
+    var g = e.target.closest('g[data-m]'); if (!g) return;
+    MON_AKTIV = MON_AKTIV === g.dataset.m ? null : g.dataset.m; MON_AUF = {};
+    zeichneMonate($('#dMonate'), fuer('monate').M); monatDetail();
+  });
+  $('#dMonDetail').addEventListener('click', function(e){
+    if (e.target.closest('[data-mzu]')) { MON_AKTIV = null; zeichneMonate($('#dMonate'), fuer('monate').M); monatDetail(); return; }
+    var z = e.target.closest('[data-mauf]'); if (!z) return;
+    var k = z.dataset.mauf; if (MON_AUF[k]) delete MON_AUF[k]; else MON_AUF[k] = 1; monatDetail();
+  });
+  $('#dMonDetail').addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mauf) { e.preventDefault(); e.target.click(); } });
   $('#dEinZahler').addEventListener('click', function(e){ var tr = e.target.closest('tr[data-zahler]'); if (!tr) return; EIN_AKTIV = EIN_AKTIV === tr.dataset.zahler ? null : tr.dataset.zahler; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   $('#einListeT').addEventListener('click', function(e){ if (e.target.id !== 'einAlle') return; e.preventDefault(); EIN_AKTIV = null; G0 = fuer('ein'); einnahmen(G0.L, G0.monate); });
   var G0;
