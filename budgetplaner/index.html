@@ -771,16 +771,45 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     KONTEN = ALLEKONTEN.filter(function(k){ return !S.kAus[k]; });
     if (S.konto && (!kontenSet[S.konto] || S.kAus[S.konto])) S.konto = '';
     var hatGetrennt = m.einnahme >= 0 || m.ausgabe >= 0;
-    var roh = [], NEG = false;
-    rows.forEach(function(r, j){
-      if (!r || !r.some(function(c){ return c !== '' && c != null; })) return;
-      var d = m.datum >= 0 ? datum(r[m.datum]) : null;
+    var betragVon = function(r){
       var b = null;
       if (hatGetrennt) {
         var e = m.einnahme >= 0 ? zahl(r[m.einnahme]) : null, a = m.ausgabe >= 0 ? zahl(r[m.ausgabe]) : null;
         if (e != null || a != null) b = Math.abs(e || 0) - Math.abs(a || 0);
         if (b == null && m.betrag >= 0) b = zahl(r[m.betrag]);
       } else if (m.betrag >= 0) b = zahl(r[m.betrag]);
+      return b;
+    };
+    /* Umbuchungen (02.12.2026): intern nur, wenn die Gegenbuchung auf einem anderen sichtbaren Konto steht.
+       Gegenbuchung = gleicher Betrag mit umgekehrtem Vorzeichen auf einem anderen Konto, höchstens 5 Tage auseinander.
+       Ist das Gegenkonto ausgeblendet oder fehlt die Gegenbuchung in der Datei, zählt die Buchung als Einnahme bzw. Ausgabe. */
+    var GEGEN = {};
+    if (m.umbuchung >= 0) {
+      var U = [];
+      rows.forEach(function(r, j){
+        if (!r || !wahr(r[m.umbuchung]) || /^orig/.test(feld(r, m.split).toLowerCase())) return;
+        var d = m.datum >= 0 ? datum(r[m.datum]) : null, b = betragVon(r);
+        if (d && b) U.push({ j:j, t:+new Date(d), b:b, a:feld(r, m.konto) });
+      });
+      var mitVz = U.some(function(x){ return x.b < 0; });
+      U.forEach(function(x){
+        if (x.g !== undefined) return;
+        var best = null;
+        U.forEach(function(y){
+          if (y === x || y.g !== undefined || y.a === x.a || Math.abs(Math.abs(y.b) - Math.abs(x.b)) > 0.005) return;
+          if (mitVz && (y.b > 0) === (x.b > 0)) return;
+          var dt = Math.abs(y.t - x.t) / 864e5;
+          if (dt <= 5 && (!best || dt < best.dt)) best = { y:y, dt:dt };
+        });
+        if (best) { x.g = best.y.a; best.y.g = x.a; } else x.g = null;
+      });
+      U.forEach(function(x){ GEGEN[x.j] = x.g; });
+    }
+    var roh = [], NEG = false;
+    rows.forEach(function(r, j){
+      if (!r || !r.some(function(c){ return c !== '' && c != null; })) return;
+      var d = m.datum >= 0 ? datum(r[m.datum]) : null;
+      var b = betragVon(r);
       if (b != null && b < 0) NEG = true;   /* Vorzeichen-Erkennung über alle Konten, nicht nur das gewählte */
       if (S.kAus[feld(r, m.konto)]) return;
       if (S.konto && feld(r, m.konto) !== S.konto) return;
@@ -789,10 +818,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (d && m.kontostand >= 0 && !teil) { var ks = zahl(r[m.kontostand]); if (ks != null) KST.push({ a:feld(r, m.konto), d:d, s:ks, i:KST.length, j:j }); }
       if (!d || b == null || b === 0) { UEBERSPRUNGEN++; return; }
       if (/^orig/.test(sp)) { SPLIT++; return; }   /* aufgeteilte Gesamtbuchung: steckt schon in den Teilen */
-      var istUmb = m.umbuchung >= 0 && wahr(r[m.umbuchung]);
+      var istUmb = m.umbuchung >= 0 && wahr(r[m.umbuchung]), ext = '';
+      if (istUmb) { var gk = GEGEN[j]; if (!gk || S.kAus[gk]) { istUmb = false; ext = gk ? 'Übertrag ' + (b < 0 ? 'an ' : 'von ') + gk : 'Umbuchung ohne Gegenbuchung'; } }
       var ue = null;
       if (istUmb) { UMB++; ue = { d:d, m:d.slice(0, 7), b:b, a:feld(r, m.konto), p:feld(r, m.partei), t:feld(r, m.text) }; UMBL.push(ue); if (S.ohneUmb) return; }
-      roh.push({ d:d, b:b, r:r, ub:istUmb, j:j, ue:ue });
+      roh.push({ d:d, b:b, r:r, ub:istUmb, j:j, ue:ue, ext:ext });
     });
     var negativ = NEG;
     /* Analyse-Vertrag kann ein Name sein oder nur ja/nein. Bei ja/nein ist der Vertrag der Empfänger. */
@@ -818,6 +848,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var text = m.text >= 0 ? String(r[m.text] == null ? '' : r[m.text]) : '';
       var partei = m.partei >= 0 ? String(r[m.partei] == null ? '' : r[m.partei]) : '';
       var kat = feld(r, m.kategorie), unter = feld(r, m.unterkategorie), haupt = kat;
+      if (x.ext && (!haupt || /umbuch|übertrag/i.test(haupt))) { haupt = kat = x.ext; unter = ''; }
       if (S.ebene === 'unter' && unter) kat = unter;
       /* Kennung je Buchung: Datum, Konto, Betrag, Empfänger, Text – gleiche Buchungen werden durchgezählt. */
       var bb = Math.round(b * 100) / 100, kon = feld(r, m.konto), id0 = [x.d, kon, bb, partei.slice(0, 80), text.slice(0, 120)].join('|');
