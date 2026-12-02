@@ -258,6 +258,18 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 .bwegliste{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .bwegliste>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--text-2)}
 .bwegliste[open]>summary{margin-bottom:6px}
+.buchPanel .bwegliste{flex:none;display:flex;flex-direction:column;max-height:45%;min-height:0;margin-top:8px;padding:8px 10px}
+.buchPanel .bwegliste>summary{flex:none}
+.bwegKopf{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.bwegKopf small{flex:1;color:var(--text-3);font-size:11.5px}
+.bwegKopf .pill{padding:2px 10px;font-size:12px;flex:none}
+.bwegScroll{overflow:auto;min-height:0}
+.bwegliste .tab{width:100%;table-layout:fixed}
+.bwegliste td{padding:5px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.bwegliste td:nth-child(1){width:84px}.bwegliste td:nth-child(3){width:104px}.bwegliste td:nth-child(4){width:28px;overflow:visible;padding:3px 2px}
+.bwegliste td.t small{display:block;color:var(--text-3);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.bwegliste .bein{opacity:.75}.bwegliste .bein:hover,.bwegliste .bein:focus-visible{opacity:1;color:var(--teal-text,var(--text))}
+.buchPanel #dBuch{min-height:140px}
 .bwegInfo{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--text-2)}
 .bwegInfo a{color:var(--teal-text)}
 .wegleiste{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--text-3)}
@@ -1780,9 +1792,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     /* Ausgeblendete Buchungen zum Zurückholen */
     var W = BWEG.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }), offen = $('#dBuchWeg').open;
     $('#dBuchWeg').hidden = !W.length;
-    $('#dBuchWeg').innerHTML = W.length ? '<summary>' + W.length + (W.length === 1 ? ' ausgeblendete Buchung' : ' ausgeblendete Buchungen') + ' · zusammen ' + eur(W.reduce(function(a, x){ return a + x.b; }, 0)) + '</summary><table class="tab"><tbody>'
-      + W.map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + (x.a && ALLEKONTEN.length > 1 ? '<small>' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(x.b) + '</td><td class="z"><button type="button" class="pill" data-bein="' + esc(x.id) + '" style="padding:2px 10px;font-size:12px">einblenden</button></td></tr>'; }).join('')
-      + '</tbody></table>' : '';
+    $('#dBuchWeg').innerHTML = W.length ? '<summary>' + W.length + (W.length === 1 ? ' ausgeblendete Buchung' : ' ausgeblendete Buchungen') + ' · zusammen ' + eur(W.reduce(function(a, x){ return a + x.b; }, 0)) + '</summary>'
+      + '<div class="bwegKopf"><small>Zählen nirgends mit. Auge anklicken holt eine Buchung zurück.</small>' + (W.length > 1 ? '<button type="button" class="pill" data-bein="*">alle einblenden</button>' : '') + '</div>'
+      + '<div class="bwegScroll"><table class="tab"><tbody>'
+      + W.map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td>' + datDe(x.d) + '</td><td class="t" title="' + esc(t + (x.a ? ' · ' + x.a : '')) + '">' + esc(t) + (x.a && ALLEKONTEN.length > 1 ? '<small>' + esc(x.a) + '</small>' : '') + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td><button type="button" class="kweg bein" data-bein="' + esc(x.id) + '" title="Wieder einblenden" aria-label="Buchung wieder einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td></tr>'; }).join('')
+      + '</tbody></table></div>' : '';
     $('#dBuchWeg').open = offen;
     var w = $('#katWeg'); if (w) w.addEventListener('click', function(e){ e.preventDefault(); KAT_AKTIV = null; zeichnen(); });
   }
@@ -1991,7 +2005,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     if (b.id === 'bwegZu') { $('#filter').open = false; buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
-    if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unter „Buchungen“.'); }
+    if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unten in der Buchungs-Leiste.'); }
+    else if (b.dataset.bein === '*') { S.bWeg = {}; toast('Alle ausgeblendeten Buchungen sind wieder da.'); }
     else delete S.bWeg[b.dataset.bein];
     allesNeu();
   }, true);
