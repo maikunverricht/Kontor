@@ -335,6 +335,7 @@ body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .bdDatei>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-2)}
 .bdFuss{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
 .bdFuss .pill{padding:5px 14px;font-size:12.5px}
+.bdFuss{flex-wrap:wrap}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
 .mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
@@ -706,7 +707,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
   S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.gruppen = S.gruppen || []; S.budget = S.budget || {}; S.regeln = S.regeln || [];
-  S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
+  S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {}; S.zyk = S.zyk || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
@@ -1187,14 +1188,42 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   /* Gruppierung: Vertrags-ID, wenn vorhanden – sonst Name + Turnus + Kategorie
      (ein Empfänger wie „Stadt“ kann mehrere Verträge haben: Hausgeld monatlich, Grundsteuer vierteljährlich). */
   function vertragKey(x){ var n = vertragVon(x); return n ? (x.vid || [norm(n), turnusMonate(x.vt), x.k, x.u || ''].join('|')) : ''; }
-  /* Zyklisch oder sporadisch (02.12.2026): zyklisch ist eine Ausgabe, die zu einem Vertrag oder einer regelmäßigen
-     Zahlung gehört (gleiche Erkennung wie „Feste Kosten“, über alle Buchungen der Datei). Alles andere ist sporadisch. */
-  var ZYK = null, ZYK_VON = null;
-  function zyklisch(x){
-    if (ZYK_VON !== ALLE) { ZYK = {}; ZYK_VON = ALLE;
-      festeKosten(ALLE.filter(function(y){ return !y.ub; })).forEach(function(f){ (f.ids || []).forEach(function(id){ ZYK[id] = 1; }); }); }
-    return !!ZYK[x.id];
+  /* Zyklisch oder sporadisch (02.12.2026, Regel von Maik): eine Ausgabe ist zyklisch, wenn
+     1. sie von Hand als zyklisch markiert ist (Detailfenster, gilt je Empfänger), oder
+     2. sie ausdrücklich als wiederkehrend ausgeschrieben ist: Vertrag/Turnus laut Datei oder Stichwort wie Dauerauftrag, Abo, monatlich, oder
+     3. an denselben Empfänger mit ähnlichem Betrag mindestens 3× innerhalb von 12 Monaten abgebucht wurde.
+     Alles andere ist sporadisch. Von Hand als sporadisch markiert schlägt 2. und 3. */
+  var ZYK = null, ZYK_VON = null, ZYK_SCHWANKT = {};
+  var ZYK_WORT = /dauerauftrag|wiederkehrend|abonnement|\babo\b|monatlich|vierteljährlich|quartalsweise|halbjährlich|standing order|recurring/i;
+  function zykKey(x){ return norm(x.p || x.t) || '–'; }
+  function zykBauen(){
+    ZYK = {}; ZYK_SCHWANKT = {}; ZYK_VON = ALLE;
+    var g = {};
+    ALLE.forEach(function(x){ if (x.b < 0 && !x.ub) (g[zykKey(x)] || (g[zykKey(x)] = [])).push(x); });
+    Object.keys(g).forEach(function(k){
+      var e = g[k]; if (e.length < 3) return;
+      var bs = e.map(function(x){ return -x.b; }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
+      var nah = e.filter(function(x){ return Math.abs(-x.b - med) <= Math.max(2, med * .2); });
+      if (nah.length / e.length < .7) { ZYK_SCHWANKT[k] = 1; return; }   /* stark schwankende Beträge (Einkäufe) sind keine regelmäßige Zahlung */
+      var t = nah.map(function(x){ return { x:x, t:+new Date(x.d) }; }).sort(function(a, b){ return a.t - b.t; });
+      for (var i = 0, j = 0; i < t.length; i++) {
+        while (t[i].t - t[j].t > 365 * 864e5) j++;
+        if (i - j + 1 >= 3) for (var q = j; q <= i; q++) ZYK[t[q].x.id] = 1;
+      }
+    });
   }
+  /* Liefert { z: zyklisch?, g: Grund, hand: von Hand gesetzt? } */
+  function zykArt(x){
+    if (ZYK_VON !== ALLE) zykBauen();
+    var h = S.zyk[zykKey(x)];
+    if (h === 'z') return { z:true, g:'von dir als zyklisch markiert', hand:1 };
+    if (h === 's') return { z:false, g:'von dir als sporadisch markiert', hand:1 };
+    if (vertragVon(x)) return { z:true, g:'Vertrag laut Datei' + (x.vt ? ' (' + x.vt + ')' : '') };
+    if (ZYK_WORT.test([x.p, x.t, x.vt].join(' '))) return { z:true, g:'als wiederkehrend ausgeschrieben' };
+    if (ZYK[x.id]) return { z:true, g:'mindestens 3× in 12 Monaten mit ähnlichem Betrag' };
+    return { z:false, g:ZYK_SCHWANKT[zykKey(x)] ? 'Beträge schwanken zu stark für eine regelmäßige Zahlung' : 'seltener als 3× in 12 Monaten' };
+  }
+  function zyklisch(x){ return zykArt(x).z; }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
     var VT = [], ende = L.reduce(function(a, x){ return x.m > a ? x.m : a; }, '');
@@ -1335,7 +1364,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         return '<h4 class="mdArt" title="' + esc(hilfe) + '"><span>' + name + '</span><b>' + eur(s) + '<small>' + nf0.format(ges ? s / ges * 100 : 0) + ' %</small></b></h4>'
           + (T.length ? block(T, vk) : '<div class="leer mdArtLeer">Keine.</div>');
       };
-      return kopf + teil(Z, 'Zyklisch', 'Verträge und regelmäßige Zahlungen, wie unter „Feste Kosten“', 'az|')
+      return kopf + teil(Z, 'Zyklisch', 'Mindestens 3× in 12 Monaten mit ähnlichem Betrag, als Vertrag oder Dauerauftrag ausgeschrieben oder von Hand markiert', 'az|')
         + teil(Sp, 'Sporadisch', 'Einmalige und unregelmäßige Ausgaben', 'as|') + '</div>';
     };
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
@@ -1979,7 +2008,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var ein = [
       ['Datum', datDe(x.d)], ['Konto', x.a], ['Empfänger / Auftraggeber', x.p], ['Verwendungszweck', x.t],
       ['Kategorie im Planer', x.k + (x.g ? ' (eigene Gruppe, ursprünglich ' + (x.ok || '–') + ')' : '')],
-      ['Unterkategorie', x.u], ['Art der Ausgabe', x.b < 0 && !x.ub ? (zyklisch(x) ? 'zyklisch (Vertrag oder regelmäßige Zahlung)' : 'sporadisch') : ''], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
+      ['Unterkategorie', x.u], ['Art der Ausgabe', x.b < 0 && !x.ub ? (function(z){ return (z.z ? 'zyklisch' : 'sporadisch') + ' – ' + z.g; })(zykArt(x)) : ''], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
       ['Umbuchung', x.ub ? 'ja, zwischen eigenen sichtbaren Konten' : x.x ? 'zählt als ' + (x.b < 0 ? 'Ausgabe' : 'Einnahme') + ' (' + x.x + ')' : ''],
       ['Gleicher ' + (x.b < 0 ? 'Empfänger' : 'Zahler'), (gleich.length + 1) + ' Buchungen, zusammen ' + eur(summe)]
     ].filter(function(f){ return f[1]; });
@@ -1988,7 +2017,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       + '<dl class="bdListe">' + ein.map(function(f){ return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>'
       + '<details class="bdDatei"' + (S.bdDatei ? ' open' : '') + '><summary>Alle Angaben aus der Datei (' + datei.length + ')</summary><dl class="bdListe klein">'
       + datei.map(function(f){ return '<dt>' + esc(f.h) + '</dt><dd>' + esc(f.v) + '</dd>'; }).join('') + '</dl></details>'
-      + '<div class="bdFuss"><button type="button" class="pill" data-bweg="' + esc(x.id) + '" data-bdzu="1">Buchung ausblenden</button><span class="sp"></span><button type="button" class="pill" data-bdzu="1" autofocus>Schließen</button></div>';
+      + '<div class="bdFuss">' + (x.b < 0 && !x.ub ? (function(z){
+          return '<button type="button" class="pill" data-zyk="' + esc(x.id) + '" data-wert="' + (z.z ? 's' : 'z') + '" title="Gilt für alle Buchungen an ' + esc(x.p || x.t || 'diesen Empfänger') + '">Als ' + (z.z ? 'sporadisch' : 'zyklisch') + ' markieren</button>'
+            + (z.hand ? '<button type="button" class="pill" data-zyk="' + esc(x.id) + '" data-wert="">automatisch</button>' : ''); })(zykArt(x)) : '')
+      + '<button type="button" class="pill" data-bweg="' + esc(x.id) + '" data-bdzu="1">Buchung ausblenden</button><span class="sp"></span><button type="button" class="pill" data-bdzu="1" autofocus>Schließen</button></div>';
     var dlg = $('#bdDialog');
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
@@ -2346,6 +2378,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     buchDetail(z.dataset.bid);
   });
   $('#bdDialog').addEventListener('click', function(e){
+    var z = e.target.closest('[data-zyk]');
+    if (z) {
+      var x = null; for (var i = 0; i < ALLE.length; i++) if (ALLE[i].id === z.dataset.zyk) { x = ALLE[i]; break; }
+      if (x) { if (z.dataset.wert) S.zyk[zykKey(x)] = z.dataset.wert; else delete S.zyk[zykKey(x)];
+        ZYK_VON = null; speichern(); zeichnen(); buchDetail(x.id); }
+      return;
+    }
     if (e.target === this || e.target.closest('[data-bdzu]')) this.close();
   });
   $('#bdDialog').addEventListener('toggle', function(e){ var d = e.target.closest && e.target.closest('details.bdDatei'); if (d) { S.bdDatei = d.open; speichern(); } }, true);
