@@ -158,6 +158,72 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .tab tr.gruppe td{font-weight:800;background:var(--line);border-bottom:none}
 .tab td small{display:block;color:var(--text-3);font-size:11.5px}
 .raster .breit{grid-column:1/-1}
+
+/* Monatsbuch (02.12.2026): Monatsleiste oben steuert alles, darunter Satz, Tabs und Einstellungen hinter ⚙. */
+.kopfDaten{display:contents}
+.kopfDaten[hidden]{display:none}
+.kopf select{background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.pill.rund{padding:7px 9px}
+#bBuch b{font:600 11px var(--mono);color:var(--text-3)}
+body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
+.monLeiste{margin:16px 0 0;padding:12px 12px 8px;display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin}
+.mo{flex:1 0 54px;border:1px solid transparent;background:none;border-radius:12px;padding:6px 2px;cursor:pointer;display:grid;grid-template-rows:56px 1px 44px auto auto;justify-items:center;color:var(--text-2)}
+.mo:hover{background:var(--line)}
+.mo[aria-pressed="true"]{background:var(--surface);border-color:var(--geld);color:var(--text)}
+.mo .ob{align-self:end;width:14px;border-radius:4px 4px 1px 1px;background:var(--ein)}
+.mo .ach{width:70%;height:1px;background:var(--line-strong)}
+.mo .ub{align-self:start;width:14px;display:flex;flex-direction:column;border-radius:1px 1px 4px 4px;overflow:hidden}
+.mo .ub i{display:block;background:var(--aus)}
+.mo .ub i+i{opacity:.42}
+.mo b{font-size:12.5px;font-weight:700;margin-top:4px;white-space:nowrap}
+.mo small{font:500 10.5px var(--mono);color:var(--text-3);white-space:nowrap}
+.mo small.neg{color:var(--neg)}
+.mo.prog{cursor:default;color:var(--text-3)}
+.mo.prog:hover{background:none}
+.mo.prog .ob,.mo.prog .ub{background:none;border:1.5px dashed var(--text-3)}
+.mo.prog .ub i{background:none}
+.mo.alle{flex:0 0 66px;grid-template-rows:101px auto auto;border-right-color:var(--line);margin-right:6px}
+.mo.alle span{align-self:center;font-size:22px;color:var(--text-3)}
+.satz{display:flex;align-items:flex-end;gap:12px 40px;flex-wrap:wrap;margin:28px 4px 18px}
+.satz .wann{font-size:15px;font-weight:600;color:var(--text-2);margin:0 0 4px}
+.satz h2{margin:0;font-size:clamp(34px,6vw,58px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.satz h2.neg{color:var(--neg)}
+.satz .zusatz{margin:8px 0 0;font-size:17px;font-weight:600;color:var(--text-2)}
+.satz dl{display:flex;gap:28px;margin:0 0 4px;flex-wrap:wrap}
+.satz dt{font-size:12.5px;color:var(--text-2);font-weight:600}
+.satz dd{margin:0;font:600 19px var(--mono)}
+.satz dt i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.leiste{position:sticky;top:0;z-index:30;padding:0;margin:0 0 18px;background:none;border:none;box-shadow:none}
+.leiste.klebt::before{content:"";position:absolute;inset:0 -22px;background:var(--void);opacity:.9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:-1}
+.leiste .sprung{display:flex;gap:2px;margin:0;padding:0;border-top:none;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.leiste .sprung button{flex:none;border:none;background:none;padding:11px 14px 10px;font-size:14.5px;font-weight:650;color:var(--text-2);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.leiste .sprung button:hover{color:var(--text)}
+.leiste .sprung button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--geld)}
+.tabSeite[hidden]{display:none}
+.umsch{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:2px;margin:0 0 12px;grid-column:1/-1;justify-self:start}
+.umsch button{border:none;background:none;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer}
+.umsch button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--geld)}
+.karte.vlAus{display:none}
+.einstPanel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);z-index:72;overflow:auto;padding:16px 18px 28px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.einstPanel[hidden]{display:none}
+.einstPanel .datei{font:500 12px var(--mono);color:var(--text-3);margin:4px 0 12px;overflow-wrap:anywhere}
+.einstPanel .knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.einstPanel details.zuord{margin:0 0 14px}
+.einstPanel .karte{margin:0 0 14px}
+.einstPanel .karte .kweg{display:none}
+@media (max-width:860px){
+  .satz{margin:22px 2px 14px}
+  .satz dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;width:100%}
+  .kopf h1{flex:1}
+  .kopf .sp{display:none}
+  .kopfDaten select{order:5;flex:1;min-width:0}
+  .kopfDaten .filterAuf{order:5}
+  #bBuch .lang{display:none}
+  .monLeiste{padding:8px 6px 6px}
+  .mo{flex:0 0 48px}
+  .mo.alle{flex-basis:56px}
+}
+@media (max-width:600px){.leiste::before{inset:0 -12px}}
 @media (max-width:860px){.raster{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
   .wrap{padding:14px 12px 60px}
@@ -414,12 +480,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 <main class="wrap">
   <header class="kopf">
     <h1>Budget<em>planer.</em></h1>
+    <span class="kopfDaten" id="kopfDaten" hidden>
+      <button type="button" class="pill filterAuf" id="filterAuf" aria-controls="filterPanel" aria-expanded="false" title="Konten wählen, ausblenden und Kategorien filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="kontoT">Konten &amp; Filter</span><b id="filterN" hidden></b></button>
+      <select id="zeitraum" aria-label="Zeitraum für alle Karten"></select>
+    </span>
     <span class="sp"></span>
-    <label class="pill haupt" for="datei" title="Excel- oder CSV-Datei einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Excel laden</label>
+    <button class="pill" type="button" id="bBuch" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen an der Seite zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="lang">Buchungen</span></button>
+    <button class="pill rund" type="button" id="bEinst" hidden aria-controls="einstPanel" aria-expanded="false" aria-label="Einstellungen" title="Datei, Spalten, Regeln, Gruppen und Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <label class="pill haupt" for="datei" id="ladenKopf" title="Excel- oder CSV-Datei einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Excel laden</label>
     <input type="file" id="datei" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" hidden>
-    <button class="pill" type="button" id="bExport" hidden title="Auswertung als Excel-Datei sichern">Exportieren</button>
     <button class="pill" type="button" id="bVorlage" title="Leere Excel-Vorlage mit passenden Spalten">Vorlage</button>
-    <button class="pill" type="button" id="bTheme" aria-label="Hell oder dunkel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+    <button class="pill rund" type="button" id="bTheme" aria-label="Hell oder dunkel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
   </header>
   <p class="unter">Kontoauszug oder Haushaltsbuch aus Excel einlesen und auswerten: Einnahmen und Ausgaben je Monat, Kategorien, Sparquote, Trends, feste Kosten und Budgets. Die Datei bleibt auf diesem Gerät – gelesen wird nur im Browser.</p>
 
@@ -443,14 +514,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   </details>
 
   <div id="auswertung" hidden>
-    <div class="leiste glass" id="leiste">
-      <div class="lzeile">
-        <button type="button" class="pill filterAuf" id="filterAuf" aria-controls="filterPanel" aria-expanded="false" title="Konten, Zeitraum und Filter an der linken Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Konten &amp; Filter<b id="filterN" hidden></b></button>
-        <span class="aktAuswahl" id="aktAuswahl"></span>
-        <span class="sp"></span>
-        <span class="datei" id="dateiName"></span>
-      </div>
-      <nav class="sprung" id="sprung" aria-label="Zu Abschnitt springen"></nav>
+    <nav class="monLeiste glass" id="monLeiste" aria-label="Monat wählen"></nav>
+    <section class="satz" aria-live="polite">
+      <div><p class="wann" id="satzWann"></p><h2 id="satzHaupt"></h2><p class="zusatz" id="satzZusatz"></p></div>
+      <span class="sp"></span>
+      <dl id="satzZahlen"></dl>
+    </section>
+    <div class="leiste" id="leiste">
+      <nav class="sprung" id="sprung" role="tablist" aria-label="Ansicht wählen"></nav>
     </div>
 
     <section class="karte glass" id="blickKarte" style="margin-bottom:14px">
@@ -468,9 +539,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 
     <div class="raster">
       <section class="karte glass breit">
-        <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben zyklisch</span><span><i style="background:var(--aus);opacity:.42"></i>sporadisch</span></span></h2>
-        <p class="sub">Je Monat zwei Balken; die Ausgaben unten kräftig zyklisch, oben heller sporadisch. Darunter stehen Einnahmen und Ausgaben nach Kategorie, Unterkategorie und Sender bzw. Empfänger, die Ausgaben getrennt nach zyklisch (Verträge und regelmäßige Zahlungen) und sporadisch. Ein Klick auf einen Monat zeigt sie nur für diesen Monat bis zur einzelnen Buchung, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
-        <div class="diagramm" id="dMonate" style="cursor:pointer"></div>
+        <h2>Woher und wohin</h2>
+        <p class="sub">Kategorie aufklappen für Unterkategorie und Sender bzw. Empfänger, mit gewähltem Monat bis zur einzelnen Buchung.</p>
+        <div class="diagramm" id="dMonate" hidden></div>
         <div id="dMonDetail"></div>
       </section>
       <section class="karte glass breit" id="einKarte">
@@ -569,6 +640,15 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   </div>
   <p class="quelle">Gespeichert wird nur auf diesem Gerät (Browser-Speicher): die eingelesene Tabelle, die Spaltenzuordnung, eigene Regeln und Budgets. Das Kontor liest daraus nur die Kennzahlen des letzten Monats.</p>
 </main>
+<aside class="einstPanel" id="einstPanel" aria-label="Einstellungen" hidden>
+  <div class="fpKopf"><h2>Einstellungen</h2><button type="button" class="pill" id="einstZu" title="Schließen" aria-label="Einstellungen schließen">×</button></div>
+  <p class="datei" id="dateiName"></p>
+  <div class="knoepfe">
+    <label class="pill haupt" for="datei">Andere Datei laden</label>
+    <button class="pill" type="button" id="bExport" hidden title="Auswertung als Excel-Datei sichern">Exportieren</button>
+  </div>
+  <div id="einstInhalt"></div>
+</aside>
 <button type="button" class="buchLasche" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen an der Seite zeigen"><span>Buchungen</span><b id="buchLascheN"></b></button>
 <aside class="filterPanel" id="filterPanel" aria-label="Konten und Filter" hidden>
   <div class="fpKopf"><h2>Konten &amp; Filter</h2><button type="button" class="pill" id="filterZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></div>
@@ -577,8 +657,6 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <label id="kontoFeld" hidden><span>Konto</span><select id="konto"></select></label>
             <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
             <span class="chips" id="kAusChips"></span>
-  <h3>Zeitraum</h3>
-  <label><span>Zeitraum für alle Karten</span><select id="zeitraum"></select></label>
   <h3>Filter</h3>
             <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
             <span class="chips" id="ausChips"></span>
@@ -1262,7 +1340,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     };
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
     var titel = MON_AKTIV ? monL(MON_AKTIV) : (G.monate.length === 1 ? monL(G.monate[0]) : monK(G.monate[0]) + ' – ' + monK(G.monate[G.monate.length - 1]));
-    var hilfe = (mitUnter ? 'Kategorie → Unterkategorie → ' : 'Kategorie → Empfänger → ') + (einzeln ? 'einzelne Buchungen' : 'je Sender/Empfänger') + (MON_AKTIV ? '' : ' · Monat im Diagramm anklicken für die Buchungen eines Monats');
+    var hilfe = (mitUnter ? 'Kategorie → Unterkategorie → ' : 'Kategorie → Empfänger → ') + (einzeln ? 'einzelne Buchungen' : 'je Sender/Empfänger') + (MON_AKTIV ? '' : ' · Monat oben anklicken für die Buchungen eines Monats');
     el.innerHTML = '<div class="mdKopf"><b>' + titel + '</b><span>Saldo ' + eur(ein - aus) + '</span><span class="sp"></span><small>' + hilfe + '</small>'
       + (MON_AKTIV ? '<button type="button" class="pill" data-mzu style="padding:3px 10px;font-size:12px">alle Monate ×</button>' : '') + '</div>'
       + '<div class="mdGrid">' + seite(true) + seite(false) + '</div>';
@@ -1567,9 +1645,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function monatZurueck(m, n){ var y = +m.slice(0, 4), mo = +m.slice(5) - n; while (mo < 1) { mo += 12; y--; } return y + '-' + pad(mo); }
   /* Auf einen Blick (01.12.2026): Kontostände, Ø je Monat über die letzten 12 vollen Monate,
      Prognose für den laufenden Monat = bisher gebucht + offene feste Kosten + restliche variable Ausgaben. */
+  var PROG = null;
   function blick(){
     var heute = new Date(), mH = heute.getFullYear() + '-' + pad(heute.getMonth() + 1);
     var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
+    PROG = null;
     if (!L.length) { $('#blickKarte').hidden = true; return; }
     $('#blickKarte').hidden = false;
     var letzt = L[L.length - 1].m, laufend = letzt >= mH ? letzt : mH;
@@ -1624,7 +1704,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
           : '<div class="r"><span>Ø Einnahmen (keine regelmäßigen erkannt)</span>' + eur(einO) + '</div>')) + '><span>Erwartete Einnahmen ' + mN + '</span><b>' + eur0(einE) + '</b><small>bisher ' + eur0(jetzt.ein) + (regel.length ? ' · ' + offenEin.length + ' regelmäßige offen (' + eur0(offenEinS) + ')' : ' · Ø als Schätzung') + '</small></div>');
       T.push('<div class="prog"' + tip('<b>Erwartet ' + monL(laufend) + '</b><div class="r"><span>Bisher gebucht</span>' + eur(jetzt.aus) + '</div><div class="r"><span>Offene feste Kosten</span>' + eur(offenS) + '</div>' + offen.slice(0, 8).map(function(f){ return '<div class="r"><span>· ' + esc(f.n.slice(0, 24)) + '</span>' + eur(f.betrag) + '</div>'; }).join('') + '<div class="r"><span>Variable Ausgaben (Rest)</span>' + eur(varRest) + '</div>') + '><span>Erwartete Ausgaben ' + mN + '</span><b>' + eur0(ausE) + '</b><small>bisher ' + eur0(jetzt.aus) + ' · ' + offen.length + ' feste offen (' + eur0(offenS) + ')</small></div>');
       T.push('<div class="prog"><span>Erwarteter Saldo ' + mN + '</span><b>' + (einE - ausE >= 0 ? '+' : '') + eur0(einE - ausE) + '</b><small>' + (einE - ausE >= 0 ? 'bleibt voraussichtlich übrig' : 'voraussichtlich im Minus') + '</small></div>');
-      $('#blickSub').textContent = 'Kontostände laut Datei, Durchschnitt der letzten ' + V.length + ' vollen Monate und eine Prognose für ' + monL(laufend) + ': Einnahmen aus Gebuchtem und noch offenen regelmäßigen Eingängen, Ausgaben aus Gebuchtem, offenen festen Kosten und den übrigen Ausgaben im Schnitt für die restlichen Tage.';
+      $('#blickSub').textContent = 'Kontostände laut Datei, Schnitt der letzten ' + V.length + ' vollen Monate und Prognose für ' + monL(laufend) + '. Die Kacheln zeigen beim Darüberfahren, woraus sie sich zusammensetzen.';
+      PROG = { m:laufend, ein:einE, aus:ausE };
     } else {
       $('#blickSub').textContent = 'Kontostände laut Datei und Durchschnitt der letzten ' + V.length + ' vollen Monate. Die Datei endet im ' + monL(letzt) + ' – für eine Prognose des laufenden Monats einen aktuellen Export laden.';
     }
@@ -2019,19 +2100,56 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     try { var bc = new BroadcastChannel('werkbank'); bc.postMessage({ thema:'budgetplaner', von:'budgetplaner', zeit:Date.now() }); bc.close(); } catch(e){}
   }
 
+
+  /* Monatsbuch (02.12.2026): Monatsleiste als Rückgrat – je Monat Einnahmen nach oben, Ausgaben nach unten
+     (kräftig zyklisch, hell sporadisch), darunter was übrig blieb; gestrichelt die Prognose des laufenden Monats. */
+  function monLeiste(){
+    var M = fuer('monate').M, el = $('#monLeiste');
+    var P = PROG && !M.some(function(r){ return r.m === PROG.m; }) && M.length && PROG.m > M[M.length - 1].m ? PROG : null;
+    var max = Math.max.apply(null, M.map(function(r){ return Math.max(r.ein, r.aus); }).concat(P ? [P.ein, P.aus] : []).concat([1]));
+    var h = function(v, cap){ return Math.min(cap, v / max * 56).toFixed(1); };
+    var k = function(v){ var a = Math.abs(v); return (v < 0 ? '−' : '+') + (a >= 1000 ? nf1.format(a / 1000).replace(',0', '') + 'k' : nf0.format(a)); };
+    var s = '<button type="button" class="mo alle" data-m="" aria-pressed="' + (!MON_AKTIV) + '" title="Ganzer Zeitraum"><span>∑</span><b>Alle</b><small>' + M.length + ' Mon.</small></button>';
+    M.forEach(function(r){
+      var zyk = r.zyk != null ? r.zyk : r.aus;
+      s += '<button type="button" class="mo" data-m="' + r.m + '" aria-pressed="' + (MON_AKTIV === r.m) + '"' + tip(tipMonat(r)) + ' aria-label="' + monL(r.m) + ': ' + eur0(r.saldo) + ' übrig">'
+        + '<i class="ob" style="height:' + h(r.ein, 56) + 'px"></i><i class="ach"></i>'
+        + '<span class="ub"><i style="height:' + h(zyk, 44) + 'px"></i><i style="height:' + h(Math.max(0, r.aus - zyk), 44 - Math.min(44, zyk / max * 56)) + 'px"></i></span>'
+        + '<b>' + MON[+r.m.slice(5) - 1] + (r.m.slice(5) === '01' || r === M[0] ? ' ’' + r.m.slice(2, 4) : '') + '</b><small class="' + (r.saldo < 0 ? 'neg' : '') + '">' + k(r.saldo) + '</small></button>';
+    });
+    if (P) s += '<button type="button" class="mo prog" disabled title="Prognose aus Gebuchtem, offenen festen Kosten und dem Schnitt (siehe „Auf einen Blick“)"><i class="ob" style="height:' + h(P.ein, 56) + 'px"></i><i class="ach"></i><span class="ub"><i style="height:' + h(P.aus, 44) + 'px"></i></span><b>' + MON[+P.m.slice(5) - 1] + '</b><small>Prognose</small></button>';
+    el.innerHTML = s;
+    var a = el.querySelector('[aria-pressed="true"]:not(.alle)'); if (a && a.scrollIntoView) a.scrollIntoView({ block:'nearest', inline:'nearest' });
+  }
+  function satz(){
+    var G = fuer(''), M = G.M, ein = 0, aus = 0, zyk = 0;
+    M.forEach(function(r){ ein += r.ein; aus += r.aus; zyk += r.zyk != null ? r.zyk : 0; });
+    var saldo = ein - aus, wo = S.konto ? S.konto + ', ' : (KONTEN.length > 1 ? 'Alle Konten, ' : '');
+    $('#satzWann').textContent = wo + (MON_AKTIV ? monL(MON_AKTIV) : M.length ? (M.length === 1 ? monL(M[0].m) : monL(M[0].m) + ' bis ' + monL(M[M.length - 1].m)) : 'kein Monat im Zeitraum');
+    $('#satzHaupt').textContent = saldo >= 0 ? '+' + eur0(saldo) + ' übrig' : eur0(saldo) + ' im Minus';
+    $('#satzHaupt').classList.toggle('neg', saldo < 0);
+    var plus = M.filter(function(r){ return r.saldo >= 0; }).length;
+    $('#satzZusatz').textContent = MON_AKTIV ? (saldo >= 0 ? 'Mehr eingenommen als ausgegeben.' : 'Mehr ausgegeben als eingenommen.')
+      : M.length > 1 ? 'Im Schnitt ' + eur0(saldo / M.length) + ' je Monat, ' + (plus === M.length ? 'alle ' + M.length + ' Monate im Plus.' : plus + ' von ' + M.length + ' Monaten im Plus.') : '';
+    $('#satzZahlen').innerHTML = '<div><dt><i style="background:var(--ein)"></i>Rein</dt><dd>' + eur0(ein) + '</dd></div>'
+      + '<div><dt><i style="background:var(--aus)"></i>Raus</dt><dd>' + eur0(aus) + '</dd></div>'
+      + '<div><dt>Davon fest</dt><dd>' + eur0(zyk) + '</dd></div>'
+      + '<div><dt>Sparquote</dt><dd>' + proz(ein > 0 ? saldo / ein : NaN) + '</dd></div>';
+  }
   function zeichnen(){
     TIPS = []; CACHE = {};
-    $('#buchLasche').hidden = !ALLE.length || !!S.buchAuf;
-    if (!FILTER_START && ALLE.length) { FILTER_START = true; if (breit() && S.filterAuf !== false) { $('#filterPanel').hidden = false; document.body.classList.add('filterOffen'); $('#filterAuf').setAttribute('aria-expanded', 'true'); } }
+    $('#buchLasche').hidden = true;
+    if (!FILTER_START && ALLE.length) { FILTER_START = true; if (breit() && S.filterAuf === true) { $('#filterPanel').hidden = false; document.body.classList.add('filterOffen'); $('#filterAuf').setAttribute('aria-expanded', 'true'); } }
     var zrT = $('#zeitraum').selectedOptions[0];
-    $('#aktAuswahl').textContent = (S.konto || (KONTEN.length > 1 ? 'Alle Konten' : '')) + (zrT ? (S.konto || KONTEN.length > 1 ? ' · ' : '') + zrT.textContent : '') + (MON_AKTIV ? ' · nur ' + monL(MON_AKTIV) : '');
+    $('#kontoT').textContent = S.konto || (KONTEN.length > 1 ? 'Alle Konten' : 'Filter');
     if (!ALLE.length) { $('#buchPanel').hidden = true; document.body.classList.remove('buchOffen'); }
     else if (S.buchAuf && $('#buchPanel').hidden) { $('#buchPanel').hidden = false; document.body.classList.add('buchOffen'); }
     if (MON_AKTIV && fuer('monate').monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
-    $('#monFilter').hidden = !MON_AKTIV;
+    $('#monFilter').hidden = true;
     if (MON_AKTIV) $('#monFilterT').textContent = 'Nur ' + monL(MON_AKTIV);
     var G = fuer(''), L = G.L, M = G.M;
     blick();
+    monLeiste(); satz();
     kontoSeite();
     kpis(M, L, festeKosten(MON_AKTIV ? fuer('fix').L : L).filter(function(f){ return !f.beendet; }));
     zeichneMonate($('#dMonate'), fuer('monate').M);
@@ -2060,7 +2178,6 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     G = fuer('heat'); heatmap(G.L, G.monate);
     G = fuer('trend'); auffaellig(G.L, G.monate);
     festeZeigen(festeKosten(fuer('fix').L));
-    G = fuer('woche'); zeichneWoche($('#dWoche'), G.L, G.monate);
     empfaenger(fuer('empf').L);
     tabelle(fuer('tabelle').M);
     buchungen(fuer('buch').L);
@@ -2069,6 +2186,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     bilden();
     var da = !!S.roh;
     $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length; $('#bVorlage').hidden = !!ALLE.length; $('.unter').hidden = !!ALLE.length;
+    $('#kopfDaten').hidden = $('#bBuch').hidden = $('#bEinst').hidden = $('#auswertung').hidden; $('#ladenKopf').hidden = !$('#auswertung').hidden;
+    /* Datei und Spalten: hinter ⚙, solange die Auswertung steht; sonst auf der Seite, damit die Zuordnung erreichbar bleibt */
+    if ($('#auswertung').hidden) { if ($('#zuord').parentNode !== $('main.wrap')) $('main.wrap').insertBefore($('#zuord'), $('#auswertung')); }
+    else if ($('#zuord').parentNode !== $('#einstInhalt')) $('#einstInhalt').insertBefore($('#zuord'), $('#einstInhalt').firstChild);
     if (da) zuordnungZeigen();
     if ($('#auswertung').hidden) { $('#filterPanel').hidden = true; $('#schleier').hidden = true; document.body.classList.remove('filterOffen'); FILTER_START = false; }
     if (!$('#auswertung').hidden) {
@@ -2091,56 +2212,84 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
-  /* Abschnitte (01.12.2026): Karten nach Thema gruppiert, einklappbar, mit Sprungleiste oben. */
-  S.zu = S.zu || {};
+  /* Monatsbuch (02.12.2026): Tabs statt einklappbarer Abschnitte. Je Tab eine Ansicht; Wechsel zeichnet neu,
+     weil Diagramme in verborgenen Tabs keine Breite haben. Gruppen und Spalten liegen hinter ⚙. */
   var GRUPPEN = [
-    ['ueberblick', 'Überblick', 'Kontostände, Prognose und Kennzahlen im Zeitraum', ['#kontoSeite', '#blickKarte', '#kpis']],
-    ['geld', 'Einnahmen & Ausgaben', 'Was reinkommt, was rausgeht und was übrig bleibt', ['#dMonate', '#dSaldo', '#dQuote', '#einKarte', '#dKum', '#dTabelle']],
-    ['ausgaben', 'Wofür das Geld geht', 'Kategorien, Empfänger und Auffälligkeiten', ['#dKat', '#dEmpf', '#dDetail', '#dGruppen', '#dHeat', '#dTrend', '#dWoche']],
-    ['fix', 'Feste Kosten & Verträge', 'Wiederkehrende Abbuchungen und Vertragskosten', ['#dFix', '#vertragKarte']],
-    ['konten', 'Konten & Budget', 'Konten im Vergleich und Monatsbudgets', ['#dKonten', '#dBudget']]
+    ['ueberblick', 'Überblick', ['#kontoSeite', '#blickKarte', '#dMonDetail', '#dKonten']],
+    ['ausgaben', 'Ausgaben', ['#dKat', '#dEmpf', '#dDetail', '#dHeat', '#dTrend']],
+    ['ein', 'Einnahmen', ['#einKarte']],
+    ['fix', 'Feste Kosten', ['#dFix', '#vertragKarte']],
+    ['budget', 'Budget', ['#dBudget']],
+    ['verlauf', 'Verlauf', ['#dKum', '#dSaldo', '#dQuote', '#dTabelle']]
   ];
+  if (!GRUPPEN.some(function(g){ return g[0] === S.tab; })) S.tab = 'ueberblick';
+  S.verlauf = S.verlauf || 'kum';
+  delete S.kz.monate;
+  function tabZeigen(){
+    GRUPPEN.forEach(function(g){ $('#g-' + g[0]).hidden = g[0] !== S.tab; });
+    document.querySelectorAll('#sprung [data-g]').forEach(function(b){ var an = b.dataset.g === S.tab; b.setAttribute('aria-selected', an ? 'true' : 'false'); b.tabIndex = an ? 0 : -1; });
+    var V = { kum:'#dKum', saldo:'#dSaldo', quote:'#dQuote' };
+    Object.keys(V).forEach(function(k){ $(V[k]).closest('section').classList.toggle('vlAus', k !== S.verlauf); });
+    document.querySelectorAll('.umsch [data-vl]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.vl === S.verlauf ? 'true' : 'false'); });
+  }
   (function(){
     var alt = $('#auswertung .raster'), ziel = $('#auswertung');
+    $('#kpis').hidden = true;
     GRUPPEN.forEach(function(g){
-      var d = document.createElement('details'); d.className = 'gruppe'; d.id = 'g-' + g[0]; d.dataset.g = g[0]; d.open = !S.zu[g[0]];
-      d.innerHTML = '<summary><span class="gt">' + g[1] + '</span><small>' + g[2] + '</small></summary><div class="raster"></div>';
+      var d = document.createElement('div'); d.className = 'tabSeite'; d.id = 'g-' + g[0]; d.dataset.g = g[0];
+      d.setAttribute('role', 'tabpanel'); d.setAttribute('aria-label', g[1]);
+      d.innerHTML = '<div class="raster"></div>';
       var ras = d.querySelector('.raster');
-      g[3].forEach(function(sel){
-        var el = $(sel), k = el.id === 'kpis' || el.tagName === 'SECTION' ? el : el.closest('section');
-        if (k.id === 'kpis' || k.id === 'blickKarte' || k.id === 'kontoSeite') { k.classList.add('breit'); k.style.marginBottom = ''; }
+      if (g[0] === 'verlauf') ras.insertAdjacentHTML('beforeend', '<div class="umsch" role="group" aria-label="Verlauf zeigen"><button type="button" data-vl="kum">Kontostand</button><button type="button" data-vl="saldo">Übrig je Monat</button><button type="button" data-vl="quote">Sparquote</button></div>');
+      g[2].forEach(function(sel){
+        var el = $(sel), k = el.tagName === 'SECTION' ? el : el.closest('section');
+        if (k.id === 'blickKarte' || k.id === 'kontoSeite') { k.classList.add('breit'); k.style.marginBottom = ''; }
         ras.appendChild(k);
       });
       ziel.appendChild(d);
     });
-    $('#dKum').closest('section').classList.add('breit');
+    ['#dKum', '#dSaldo', '#dQuote'].forEach(function(sel){ $(sel).closest('section').classList.add('breit'); });
+    $('#einstInhalt').appendChild($('#gruppenKarte'));
     alt.remove();
-    $('#sprung').innerHTML = GRUPPEN.map(function(g){ return '<a href="#g-' + g[0] + '" data-g="' + g[0] + '">' + g[1] + '</a>'; }).join('') + '<a href="#buchPanel" data-buch="1">Buchungen ›</a>';
+    $('#sprung').innerHTML = GRUPPEN.map(function(g){ return '<button type="button" role="tab" id="t-' + g[0] + '" aria-controls="g-' + g[0] + '" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('');
     $('#sprung').addEventListener('click', function(e){
-      if (e.target.closest('a[data-buch]')) { e.preventDefault(); buchPanel(true); return; }
-      var a = e.target.closest('a[data-g]'); if (!a) return; e.preventDefault();
-      var d = $('#g-' + a.dataset.g); if (!d.open) d.open = true;
-      d.scrollIntoView({ behavior:'smooth', block:'start' });
+      var b = e.target.closest('[data-g]'); if (!b || b.dataset.g === S.tab) return;
+      S.tab = b.dataset.g; speichern(); tabZeigen(); if (ALLE.length) zeichnen();
+      var l = $('#leiste'); if (l.getBoundingClientRect().top <= 1) l.scrollIntoView({ block:'start' });
     });
-    document.querySelectorAll('details.gruppe').forEach(function(d){
-      d.addEventListener('toggle', function(){
-        if (d.open) delete S.zu[d.dataset.g]; else S.zu[d.dataset.g] = 1;
-        speichern(); if (d.open && ALLE.length) zeichnen();
-      });
+    $('#sprung').addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var i = GRUPPEN.map(function(g){ return g[0]; }).indexOf(S.tab), n = GRUPPEN.length;
+      i = (i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; var b = $('#t-' + GRUPPEN[i][0]); b.click(); b.focus();
     });
-    /* Aktiven Abschnitt in der Sprungleiste markieren */
+    $('#g-verlauf').addEventListener('click', function(e){
+      var b = e.target.closest('[data-vl]'); if (!b) return;
+      S.verlauf = b.dataset.vl; speichern(); tabZeigen(); if (ALLE.length) zeichnen();
+    });
+    tabZeigen();
+    /* Tab-Leiste bekommt erst Grund, wenn sie oben klebt */
     if ('IntersectionObserver' in window) {
-      var sicht = {};
-      var io = new IntersectionObserver(function(E){
-        E.forEach(function(e){ sicht[e.target.dataset.g] = e.isIntersecting; });
-        var akt = GRUPPEN.map(function(g){ return g[0]; }).filter(function(g){ return sicht[g]; })[0];
-        document.querySelectorAll('#sprung a').forEach(function(a){
-          var an = a.dataset.g === akt; if (an && !a.classList.contains('aktiv')) a.scrollIntoView({ block:'nearest', inline:'nearest' });
-          a.classList.toggle('aktiv', an);
-        });
-      }, { rootMargin:'-140px 0px -55% 0px' });
-      document.querySelectorAll('details.gruppe').forEach(function(d){ io.observe(d); });
+      var mark = document.createElement('div'); mark.style.height = '1px'; $('#leiste').parentNode.insertBefore(mark, $('#leiste'));
+      new IntersectionObserver(function(E){ $('#leiste').classList.toggle('klebt', !E[0].isIntersecting && E[0].boundingClientRect.top < 0); }).observe(mark);
     }
+    /* Monatsleiste: Klick wählt den Monat, nochmal Klick oder „Alle“ hebt ihn auf */
+    $('#monLeiste').addEventListener('click', function(e){
+      var b = e.target.closest('[data-m]'); if (!b) return;
+      var m = b.dataset.m || null;
+      MON_AKTIV = m && MON_AKTIV !== m ? m : null; MON_AUF = {};
+      zeichnen();
+    });
+    /* Buchungen und Einstellungen im Kopf */
+    $('#bBuch').addEventListener('click', function(){ buchPanel($('#buchPanel').hidden); $('#bBuch').setAttribute('aria-expanded', $('#buchPanel').hidden ? 'false' : 'true'); });
+    var einst = function(auf){
+      $('#einstPanel').hidden = !auf; $('#bEinst').setAttribute('aria-expanded', auf ? 'true' : 'false');
+      $('#schleier').hidden = !auf && (breit() || $('#filterPanel').hidden);
+      if (auf) $('#einstZu').focus();
+    };
+    $('#bEinst').addEventListener('click', function(){ einst($('#einstPanel').hidden); });
+    $('#einstZu').addEventListener('click', function(){ einst(false); });
+    $('#schleier').addEventListener('click', function(){ einst(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#einstPanel').hidden) einst(false); });
     /* Filter schließt bei Klick daneben */
     $('#filterAuf').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
     $('#filterZu').addEventListener('click', function(){ filterPanel(false); });
@@ -2148,15 +2297,15 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     /* Wechsel zwischen breit und schmal (Drehen, Fenstergröße): schmal startet zu, breit wie gespeichert */
     var mq = window.matchMedia('(min-width:1100px)'), mqF = function(){
       if (!ALLE.length) return;
-      var auf = mq.matches && S.filterAuf !== false;
+      var auf = mq.matches && S.filterAuf === true;
       $('#filterPanel').hidden = !auf; document.body.classList.toggle('filterOffen', auf); $('#schleier').hidden = true; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false');
     };
     if (mq.addEventListener) mq.addEventListener('change', mqF); else if (mq.addListener) mq.addListener(mqF);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#filterPanel').hidden && !breit()) filterPanel(false); });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
-  [['monate','#dMonate'],['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
-   ['fix','#dFix'],['woche','#dWoche'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
+  [['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
+   ['fix','#dFix'],['empf','#dEmpf'],['tabelle','#dTabelle'],['buch','#dBuch']].forEach(function(x){
     var h = $(x[1]).closest('section').querySelector('h2');
     if (!h.querySelector('.sp')) { var sp = document.createElement('span'); sp.className = 'sp'; h.appendChild(sp); }
     var sel = document.createElement('select'); sel.className = 'kzr'; sel.dataset.karte = x[0];
@@ -2166,7 +2315,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   /* Karten einzeln ausblenden (01.12.2026): Knopf in jeder Überschrift, ausgeblendete stehen am Ende ihres Abschnitts zum Wiedereinblenden. */
   S.kWeg = S.kWeg || {};
   var KNAME = {};
-  document.querySelectorAll('details.gruppe section.karte').forEach(function(sec){
+  document.querySelectorAll('.tabSeite section.karte').forEach(function(sec){
     var h = sec.querySelector('h2'), sel = h.querySelector('.kzr');
     var key = sel ? sel.dataset.karte : (sec.id || 'budget');
     sec.dataset.kk = key; KNAME[key] = (h.firstChild.textContent || h.textContent).trim();
@@ -2176,10 +2325,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg>';
     h.appendChild(b);
   });
-  document.querySelectorAll('details.gruppe').forEach(function(d){ var l = document.createElement('div'); l.className = 'wegleiste'; d.appendChild(l); });
+  document.querySelectorAll('.tabSeite').forEach(function(d){ var l = document.createElement('div'); l.className = 'wegleiste'; d.appendChild(l); });
   function kartenWeg(){
-    document.querySelectorAll('details.gruppe section.karte').forEach(function(sec){ sec.classList.toggle('weg', !!S.kWeg[sec.dataset.kk]); });
-    document.querySelectorAll('details.gruppe').forEach(function(d){
+    document.querySelectorAll('.tabSeite section.karte').forEach(function(sec){ sec.classList.toggle('weg', !!S.kWeg[sec.dataset.kk]); });
+    document.querySelectorAll('.tabSeite').forEach(function(d){
       var W = [].filter.call(d.querySelectorAll('section.karte'), function(sec){ return S.kWeg[sec.dataset.kk]; });
       d.querySelector('.wegleiste').innerHTML = W.length ? '<span>Ausgeblendet:</span>' + W.map(function(sec){ return '<button type="button" class="pill" data-ein-karte="' + sec.dataset.kk + '" title="Wieder einblenden">' + esc(KNAME[sec.dataset.kk]) + ' +</button>'; }).join('') : '';
     });
