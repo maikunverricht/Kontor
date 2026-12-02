@@ -252,6 +252,23 @@ section.karte.weg{display:none!important}
 body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .aktAuswahl{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (min-width:1100px){body.filterOffen .wrap{margin-left:280px;margin-right:auto}body.filterOffen.buchOffen .wrap{margin-left:280px;margin-right:480px}}
+[data-bid]{cursor:pointer}
+.bdDialog{border:1px solid var(--glass-edge);border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:linear-gradient(var(--surface),var(--surface)),var(--void);color:var(--text);box-shadow:var(--shadow)}
+.bdDialog::backdrop{background:rgba(0,0,0,.4)}
+#bdInhalt{padding:18px 20px 14px}
+.bdKopf{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.bdKopf small{font:500 12px var(--mono);color:var(--text-3)}
+.bdKopf h2{margin:4px 0 0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.bdKopf b{font:700 20px var(--mono);white-space:nowrap}
+.bdKopf b.plus{color:var(--ein)}
+.bdListe{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:6px 14px;margin:0 0 12px;font-size:13px}
+.bdListe dt{color:var(--text-3)}
+.bdListe dd{margin:0;overflow-wrap:anywhere}
+.bdListe.klein{font-size:12px;margin-top:8px}
+.bdDatei{border-top:1px solid var(--line);padding-top:10px}
+.bdDatei>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.bdFuss{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.bdFuss .pill{padding:5px 14px;font-size:12.5px}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
 .mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
@@ -575,6 +592,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     <details class="bwegliste" id="dBuchWeg" hidden></details>
   </section>
 </aside>
+<dialog class="bdDialog" id="bdDialog" aria-labelledby="bdTitel"><div id="bdInhalt"></div></dialog>
 <div id="tip" hidden></div>
 <script src="../vendor/xlsx.full.min.js"></script>
 <script>
@@ -896,7 +914,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon, j:x.j }); if (x.ue) x.ue.weg = 1; return; }
       var hk = kategorisieren(haupt, partei + ' ' + text, b), gr = S.gruppen.length ? gruppeVon(hk, unter, partei, text) : '';
       ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:gr || kategorisieren(kat, partei + ' ' + text, b), g:gr, ok:hk,
-        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub });
+        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub, j:x.j, x:x.ext || '' });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
     /* Ausgeblendete Buchungen (02.12.2026) fallen auch aus den Kontoständen: ihr eigener Stand zählt nicht,
@@ -1197,7 +1215,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var dritte = function(o){
         if (einzeln) return o.L.slice().sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).map(function(x){
           var t = [x.p, x.t].filter(Boolean).join(' · ');
-          return '<div><span class="dt">' + datDe(x.d) + '</span><span class="nm" title="' + esc(t + (x.a ? ' · ' + x.a : '')) + '">' + esc(t || '–') + '</span><span class="wert">' + eur(Math.abs(x.b)) + '</span></div>'; }).join('');
+          return '<div data-bid="' + esc(x.id) + '"><span class="dt">' + datDe(x.d) + '</span><span class="nm" title="' + esc(t + (x.a ? ' · ' + x.a : '')) + '">' + esc(t || '–') + '</span><span class="wert">' + eur(Math.abs(x.b)) + '</span></div>'; }).join('');
         var w = {}; o.L.forEach(function(x){ var k = norm(x.p || x.t) || '–', q = w[k] || (w[k] = { n:wer(x), s:0, c:0 }); q.s += Math.abs(x.b); q.c++; });
         return Object.keys(w).map(function(k){ return w[k]; }).sort(function(a, b){ return b.s - a.s; }).map(function(q){
           return '<div><span class="nm" title="' + esc(q.n) + '">' + esc(q.n) + '</span><span class="anz">' + q.c + '×</span><span class="wert">' + eur(q.s) + '<small>' + nf0.format(q.s / o.s * 100) + ' %</small></span></div>'; }).join('');
@@ -1362,7 +1380,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       return '<tr class="firma auf' + (auf ? ' offen' : '') + '" data-auf="' + esc(id) + '"><td><span class="pfeil">▸</span>' + esc(f.n) + '</td><td class="z" style="color:var(--text-3)">' + f.L.length + '×</td><td class="z">' + eur(f.s) + '</td>'
         + '<td><div class="spur"><em style="width:' + (f.s / summe * 100).toFixed(1) + '%;background:var(--c0)"></em></div></td><td class="z" style="color:var(--text-3)">' + nf0.format(f.s / summe * 100) + ' %</td><td></td><td></td></tr>'
         + (auf ? f.L.slice().reverse().map(function(x){
-          return '<tr class="einzel"><td colspan="2">' + datDe(x.d) + ' · ' + esc(x.t || x.p || '') + (x.a && KONTEN.length > 1 ? ' <small style="display:inline;color:var(--text-3)">· ' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(-x.b) + '</td><td colspan="3"></td><td class="z">' + wegKnopf(x) + '</td></tr>';
+          return '<tr class="einzel" data-bid="' + esc(x.id) + '"><td colspan="2">' + datDe(x.d) + ' · ' + esc(x.t || x.p || '') + (x.a && KONTEN.length > 1 ? ' <small style="display:inline;color:var(--text-3)">· ' + esc(x.a) + '</small>' : '') + '</td><td class="z">' + eur(-x.b) + '</td><td colspan="3"></td><td class="z">' + wegKnopf(x) + '</td></tr>';
         }).join('') : '');
     }).join('');
   }
@@ -1818,7 +1836,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var B = E.filter(function(x){ return !EIN_AKTIV || (norm(x.p || x.t) || '–') === EIN_AKTIV; }).slice().reverse();
     $('#einListeT').innerHTML = 'Einzelne Eingänge' + (EIN_AKTIV ? ' von ' + esc(g[EIN_AKTIV].n) + ' <a href="#" id="einAlle">alle zeigen</a>' : ' <small style="font-weight:500;color:var(--text-3)">· Zeile oben anklicken, um nach Zahler zu filtern</small>');
     $('#dEinListe').innerHTML = '<table class="tab"><thead><tr><th>Datum</th><th>Von wem</th><th>Verwendungszweck</th>' + (mitKonto ? '<th>Konto</th>' : '') + '<th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ return '<tr><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(x.p) + '">' + esc(x.p || '–') + '</td><td class="t" title="' + esc(x.t) + '">' + esc(x.t) + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '') + '<td>' + esc(x.k) + '</td><td class="z plus">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('')
+      + B.slice(0, 400).map(function(x){ return '<tr data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(x.p) + '">' + esc(x.p || '–') + '</td><td class="t" title="' + esc(x.t) + '">' + esc(x.t) + '</td>' + (mitKonto ? '<td>' + esc(x.a || '') + '</td>' : '') + '<td>' + esc(x.k) + '</td><td class="z plus">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('')
       + '</tbody></table>' + (B.length > 400 ? '<div class="leer">Gezeigt werden die neuesten 400 von ' + B.length + '.</div>' : '');
   }
   function empfaenger(L){
@@ -1834,6 +1852,32 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#dTabelle').innerHTML = '<table class="tab"><thead><tr><th>Monat</th><th class="z">Einnahmen</th><th class="z">Ausgaben</th><th class="z">Saldo</th><th class="z">Sparquote</th><th class="z">Kontostand (kumuliert)</th></tr></thead><tbody>'
       + M.map(function(r){ se += r.ein; sa += r.aus; return '<tr><td>' + monL(r.m) + '</td><td class="z">' + eur(r.ein) + '</td><td class="z">' + eur(r.aus) + '</td><td class="z">' + eur(r.saldo) + '</td><td class="z">' + proz(r.quote) + '</td><td class="z">' + eur(se - sa) + '</td></tr>'; }).join('')
       + '</tbody></table>';
+  }
+  /* Buchung im Detail (02.12.2026): Klick auf eine Buchung zeigt alle Angaben der Zeile aus der Datei
+     und wie der Budgetplaner sie einordnet. */
+  function buchDetail(id){
+    var x = null; for (var i = 0; i < ALLE.length; i++) if (ALLE[i].id === id) { x = ALLE[i]; break; }
+    if (!x) return;
+    var kopf = S.roh[S.kopfZeile] || [], zeile = S.roh[S.kopfZeile + 1 + x.j] || [];
+    var wert = function(v){ if (v == null || v === '') return ''; if (v instanceof Date) return pad(v.getDate()) + '.' + pad(v.getMonth() + 1) + '.' + v.getFullYear(); return String(v); };
+    var datei = kopf.map(function(h, i){ return { h:String(h == null || h === '' ? 'Spalte ' + (i + 1) : h), v:wert(zeile[i]) }; }).filter(function(f){ return f.v; });
+    var gleich = ALLE.filter(function(y){ return y !== x && (norm(y.p || y.t) || '–') === (norm(x.p || x.t) || '–') && (y.b > 0) === (x.b > 0); });
+    var summe = gleich.reduce(function(a, y){ return a + y.b; }, x.b);
+    var ein = [
+      ['Datum', datDe(x.d)], ['Konto', x.a], ['Empfänger / Auftraggeber', x.p], ['Verwendungszweck', x.t],
+      ['Kategorie im Planer', x.k + (x.g ? ' (eigene Gruppe, ursprünglich ' + (x.ok || '–') + ')' : '')],
+      ['Unterkategorie', x.u], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
+      ['Umbuchung', x.ub ? 'ja, zwischen eigenen sichtbaren Konten' : x.x ? 'zählt als ' + (x.b < 0 ? 'Ausgabe' : 'Einnahme') + ' (' + x.x + ')' : ''],
+      ['Gleicher ' + (x.b < 0 ? 'Empfänger' : 'Zahler'), (gleich.length + 1) + ' Buchungen, zusammen ' + eur(summe)]
+    ].filter(function(f){ return f[1]; });
+    $('#bdInhalt').innerHTML = '<div class="bdKopf"><div><small>' + datDe(x.d) + (x.a ? ' · ' + esc(x.a) : '') + '</small><h2 id="bdTitel">' + esc(x.p || x.t || 'Buchung') + '</h2></div>'
+      + '<b class="' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</b></div>'
+      + '<dl class="bdListe">' + ein.map(function(f){ return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>'
+      + '<details class="bdDatei"' + (S.bdDatei ? ' open' : '') + '><summary>Alle Angaben aus der Datei (' + datei.length + ')</summary><dl class="bdListe klein">'
+      + datei.map(function(f){ return '<dt>' + esc(f.h) + '</dt><dd>' + esc(f.v) + '</dd>'; }).join('') + '</dl></details>'
+      + '<div class="bdFuss"><button type="button" class="pill" data-bweg="' + esc(x.id) + '" data-bdzu="1">Buchung ausblenden</button><span class="sp"></span><button type="button" class="pill" data-bdzu="1" autofocus>Schließen</button></div>';
+    var dlg = $('#bdDialog');
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   }
   function wegKnopf(x){ return '<button type="button" class="kweg bw" data-bweg="' + esc(x.id) + '" title="Buchung ausblenden – zählt dann nirgends mehr mit" aria-label="Buchung ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg></button>'; }
   /* Suche in den Buchungen (02.12.2026): jedes Wort muss passen.
@@ -1888,7 +1932,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var summe = B.reduce(function(s, x){ return s + x.b; }, 0);
     $('#buchSub').innerHTML = (KAT_AKTIV ? 'Kategorie „' + esc(KAT_AKTIV) + '“ · <a href="#" id="katWeg" style="color:var(--teal-text)">alle zeigen</a> · ' : '') + B.length + ' Buchungen · Summe ' + eur(summe) + (B.length > 400 ? ' · gezeigt werden die ersten 400' : '');
     $('#dBuch').innerHTML = B.length ? '<table class="tab"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz" data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
       : '<div class="leer">Keine Buchungen gefunden.</div>';
     /* Ausgeblendete Buchungen zum Zurückholen */
     var W = BWEG.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }), offen = $('#dBuchWeg').open;
@@ -2115,11 +2159,21 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (b.dataset.weg) S.kWeg[b.dataset.weg] = 1; else { delete S.kWeg[b.dataset.einKarte]; }
     speichern(); kartenWeg(); if (!b.dataset.weg && ALLE.length) zeichnen();
   });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest) return;
+    var z = e.target.closest('[data-bid]'); if (!z || e.target.closest('button,a,input,select')) return;
+    buchDetail(z.dataset.bid);
+  });
+  $('#bdDialog').addEventListener('click', function(e){
+    if (e.target === this || e.target.closest('[data-bdzu]')) this.close();
+  });
+  $('#bdDialog').addEventListener('toggle', function(e){ var d = e.target.closest && e.target.closest('details.bdDatei'); if (d) { S.bdDatei = d.open; speichern(); } }, true);
   /* Einzelne Buchungen aus- und wieder einblenden (01.12.2026) */
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     if (b.id === 'bwegZu') { if (!breit()) filterPanel(false); buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if ($('#bdDialog').open) $('#bdDialog').close();
     if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unten in der Buchungs-Leiste.'); }
     else if (b.dataset.bein === '*') { S.bWeg = {}; toast('Alle ausgeblendeten Buchungen sind wieder da.'); }
     else delete S.bWeg[b.dataset.bein];
