@@ -280,6 +280,11 @@ body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .mdSeite h3{display:flex;justify-content:space-between;margin:0 0 6px;font-size:13px;font-weight:700}
 .mdSeite h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .mdSeite h3 b{font:600 13px var(--mono)}
+.mdArt{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2)}
+.mdArt:first-of-type{margin-top:4px}
+.mdArt b{font:600 12.5px var(--mono);text-transform:none;letter-spacing:0;color:var(--text)}
+.mdArt b small{color:var(--text-3);margin-left:6px;font-weight:500}
+.mdArtLeer{padding:4px 0 6px;font-size:12.5px}
 .mdZeile{display:grid;grid-template-columns:14px minmax(80px,150px) 1fr auto;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:8px;padding:3px 4px;margin:0 -4px}
 .mdZeile:hover,.mdZeile.offen{background:var(--line)}
 .mdZeile .pfeil{color:var(--text-3);transition:transform .15s;display:inline-block}
@@ -464,7 +469,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     <div class="raster">
       <section class="karte glass breit">
         <h2>Einnahmen und Ausgaben je Monat<span class="sp"></span><span class="legende"><span><i style="background:var(--ein)"></i>Einnahmen</span><span><i style="background:var(--aus)"></i>Ausgaben</span></span></h2>
-        <p class="sub">Je Monat zwei Balken. Darunter stehen Einnahmen und Ausgaben nach Kategorie, Unterkategorie und Sender bzw. Empfänger. Ein Klick auf einen Monat zeigt sie nur für diesen Monat bis zur einzelnen Buchung, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
+        <p class="sub">Je Monat zwei Balken. Darunter stehen Einnahmen und Ausgaben nach Kategorie, Unterkategorie und Sender bzw. Empfänger, die Ausgaben getrennt nach zyklisch (Verträge und regelmäßige Zahlungen) und sporadisch. Ein Klick auf einen Monat zeigt sie nur für diesen Monat bis zur einzelnen Buchung, und Kennzahlen, Einnahmen, Kategorien, Gruppen, Konten, Empfänger und Buchungen zeigen nur noch diesen Monat. Verläufe über die Zeit bleiben, wie sie sind.</p>
         <div class="diagramm" id="dMonate" style="cursor:pointer"></div>
         <div id="dMonDetail"></div>
       </section>
@@ -1104,6 +1109,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   /* Gruppierung: Vertrags-ID, wenn vorhanden – sonst Name + Turnus + Kategorie
      (ein Empfänger wie „Stadt“ kann mehrere Verträge haben: Hausgeld monatlich, Grundsteuer vierteljährlich). */
   function vertragKey(x){ var n = vertragVon(x); return n ? (x.vid || [norm(n), turnusMonate(x.vt), x.k, x.u || ''].join('|')) : ''; }
+  /* Zyklisch oder sporadisch (02.12.2026): zyklisch ist eine Ausgabe, die zu einem Vertrag oder einer regelmäßigen
+     Zahlung gehört (gleiche Erkennung wie „Feste Kosten“, über alle Buchungen der Datei). Alles andere ist sporadisch. */
+  var ZYK = null, ZYK_VON = null;
+  function zyklisch(x){
+    if (ZYK_VON !== ALLE) { ZYK = {}; ZYK_VON = ALLE;
+      festeKosten(ALLE.filter(function(y){ return !y.ub; })).forEach(function(f){ (f.ids || []).forEach(function(id){ ZYK[id] = 1; }); }); }
+    return !!ZYK[x.id];
+  }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
     var VT = [], ende = L.reduce(function(a, x){ return x.m > a ? x.m : a; }, '');
@@ -1117,7 +1130,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         var rh = turnusMonate(e[e.length - 1].vt) || (nm < 2 ? 1 : span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : span / nm <= 7 ? 6 : 12);
         /* Aktueller Betrag = letzte Abbuchung (Preisänderungen), Name aus der letzten Buchung, Schlüssel ggf. Vertrags-ID. */
         var z = e[e.length - 1], akt = -z.b;
-        return { q:'vertrag', key:n, turnus:z.vt, n:vertragVon(z), p:z.p, u:z.u, t:z.t, a:z.a, k:z.k, betrag:akt, rhythmus:rh, monatlich:akt / rh, letzte:z.d, anzahl:e.length };
+        return { q:'vertrag', ids:e.map(function(x){ return x.id; }), key:n, turnus:z.vt, n:vertragVon(z), p:z.p, u:z.u, t:z.t, a:z.a, k:z.k, betrag:akt, rhythmus:rh, monatlich:akt / rh, letzte:z.d, anzahl:e.length };
       });
       L = L.filter(function(x){ return !vertragVon(x); });   /* übrige Buchungen zusätzlich nach Wiederholungen durchsuchen */
     }
@@ -1136,7 +1149,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (nah / bs.length < .7) return;
       var ms = Object.keys(mon).sort(), span = monateZwischen(ms[0], ms[ms.length - 1]).length;
       var rhythmus = span / nm <= 1.4 ? 1 : span / nm <= 3.6 ? 3 : 12;
-      aus.push({ n:g[k].n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rhythmus, monatlich:med / rhythmus, letzte:e[e.length - 1].d, anzahl:e.length });
+      aus.push({ ids:e.filter(function(x){ return Math.abs(-x.b - med) <= Math.max(2, med * .2); }).map(function(x){ return x.id; }), n:g[k].n, p:e[e.length - 1].p, a:e[e.length - 1].a, k:e[e.length - 1].k, betrag:med, rhythmus:rhythmus, monatlich:med / rhythmus, letzte:e[e.length - 1].d, anzahl:e.length });
     });
     /* Beendet: seit mehr als einem Rhythmus plus einem Monat keine Abbuchung mehr (gemessen am letzten Monat der Daten). */
     return VT.concat(aus).map(function(f){
@@ -1207,11 +1220,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var unterVon = function(x){ return mitUnter ? (x.u || '(ohne Unterkategorie)') : wer(x); };
     var einzeln = !!MON_AKTIV || !mitUnter;   /* dritte Ebene: Einzelbuchungen oder je Sender */
     var seite = function(ein){
-      var A = L.filter(function(x){ return ein ? x.b > 0 : x.b < 0; }), g = {}, ges = 0;
+      var A0 = L.filter(function(x){ return ein ? x.b > 0 : x.b < 0; }), ges = A0.reduce(function(a, x){ return a + Math.abs(x.b); }, 0);
+      var farbe = ein ? 'var(--ein)' : 'var(--aus)';
+      var block = function(A, vk){
+      var g = {}, ges = 0;
       A.forEach(function(x){ var v = Math.abs(x.b), h = hauptVon(x), e = g[h] || (g[h] = { k:h, s:0, U:{} }); e.s += v; ges += v;
         var u = unterVon(x), o = e.U[u] || (e.U[u] = { n:u, s:0, L:[] }); o.s += v; o.L.push(x); });
       var H = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; });
-      var farbe = ein ? 'var(--ein)' : 'var(--aus)';
       var dritte = function(o){
         if (einzeln) return o.L.slice().sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).map(function(x){
           var t = [x.p, x.t].filter(Boolean).join(' · ');
@@ -1220,9 +1235,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         return Object.keys(w).map(function(k){ return w[k]; }).sort(function(a, b){ return b.s - a.s; }).map(function(q){
           return '<div><span class="nm" title="' + esc(q.n) + '">' + esc(q.n) + '</span><span class="anz">' + q.c + '×</span><span class="wert">' + eur(q.s) + '<small>' + nf0.format(q.s / o.s * 100) + ' %</small></span></div>'; }).join('');
       };
-      return '<div class="mdSeite"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + eur(ges) + '</b></h3>'
-        + (H.length ? H.map(function(e){
-          var key = (ein ? 'e|' : 'a|') + e.k, auf = MON_AUF[key];
+      return H.map(function(e){
+          var key = vk + e.k, auf = MON_AUF[key];
           var U = Object.keys(e.U).map(function(u){ return e.U[u]; }).sort(function(a, b){ return b.s - a.s; });
           return '<div class="mdZeile' + (auf ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf ? 'true' : 'false') + '" data-mauf="' + esc(key) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(e.k) + '">' + esc(e.k) + '</span><span class="spur"><em style="width:' + (e.s / ges * 100).toFixed(1) + '%;background:' + farbe + '"></em></span><span class="wert">' + eur(e.s) + '<small>' + nf0.format(e.s / ges * 100) + ' %</small></span></div>'
             + (auf ? '<div class="mdUnter">' + U.map(function(u){
@@ -1230,7 +1244,19 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
               return '<div class="mdU2' + (auf3 ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf3 ? 'true' : 'false') + '" data-mauf="' + esc(k3) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(u.n) + '">' + esc(u.n) + '</span><span class="anz">' + u.L.length + '×</span><span class="wert">' + eur(u.s) + '<small>' + nf0.format(u.s / e.s * 100) + ' %</small></span></div>'
                 + (auf3 ? '<div class="mdU3' + (einzeln ? ' einzeln' : '') + '">' + dritte(u) + '</div>' : '');
             }).join('') + '</div>' : '');
-        }).join('') : '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div>') + '</div>';
+        }).join('');
+      };
+      var kopf = '<div class="mdSeite"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + eur(ges) + '</b></h3>';
+      if (!A0.length) return kopf + '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div></div>';
+      if (ein) return kopf + block(A0, 'e|') + '</div>';
+      var Z = A0.filter(zyklisch), Sp = A0.filter(function(x){ return !zyklisch(x); });
+      var teil = function(T, name, hilfe, vk){
+        var s = T.reduce(function(a, x){ return a + Math.abs(x.b); }, 0);
+        return '<h4 class="mdArt" title="' + esc(hilfe) + '"><span>' + name + '</span><b>' + eur(s) + '<small>' + nf0.format(ges ? s / ges * 100 : 0) + ' %</small></b></h4>'
+          + (T.length ? block(T, vk) : '<div class="leer mdArtLeer">Keine.</div>');
+      };
+      return kopf + teil(Z, 'Zyklisch', 'Verträge und regelmäßige Zahlungen, wie unter „Feste Kosten“', 'az|')
+        + teil(Sp, 'Sporadisch', 'Einmalige und unregelmäßige Ausgaben', 'as|') + '</div>';
     };
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
     var titel = MON_AKTIV ? monL(MON_AKTIV) : (G.monate.length === 1 ? monL(G.monate[0]) : monK(G.monate[0]) + ' – ' + monK(G.monate[G.monate.length - 1]));
@@ -1866,7 +1892,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var ein = [
       ['Datum', datDe(x.d)], ['Konto', x.a], ['Empfänger / Auftraggeber', x.p], ['Verwendungszweck', x.t],
       ['Kategorie im Planer', x.k + (x.g ? ' (eigene Gruppe, ursprünglich ' + (x.ok || '–') + ')' : '')],
-      ['Unterkategorie', x.u], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
+      ['Unterkategorie', x.u], ['Art der Ausgabe', x.b < 0 && !x.ub ? (zyklisch(x) ? 'zyklisch (Vertrag oder regelmäßige Zahlung)' : 'sporadisch') : ''], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
       ['Umbuchung', x.ub ? 'ja, zwischen eigenen sichtbaren Konten' : x.x ? 'zählt als ' + (x.b < 0 ? 'Ausgabe' : 'Einnahme') + ' (' + x.x + ')' : ''],
       ['Gleicher ' + (x.b < 0 ? 'Empfänger' : 'Zahler'), (gleich.length + 1) + ' Buchungen, zusammen ' + eur(summe)]
     ].filter(function(f){ return f[1]; });
