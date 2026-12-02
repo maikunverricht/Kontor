@@ -217,8 +217,13 @@ section.karte.weg{display:none!important}
 .buchPanel .buchZu{padding:2px 11px;font-size:16px;line-height:1.3}
 .buchPanel #suche{width:100%;box-sizing:border-box;margin-bottom:8px}
 .buchPanel #dBuch{flex:1;min-height:0;max-height:none;overflow:auto}
-.buchPanel .tab td.t{max-width:170px}
-@media (max-width:520px){.buchPanel #dBuch th:nth-child(3),.buchPanel #dBuch td:nth-child(3){display:none}.buchPanel .tab td.t{max-width:150px}}
+.buchPanel #dBuch .tab{width:100%;table-layout:fixed}
+.buchPanel #dBuch th:nth-child(1){width:84px}.buchPanel #dBuch th:nth-child(3){width:88px}.buchPanel #dBuch th:nth-child(4){width:108px}.buchPanel #dBuch th:nth-child(5){width:28px}
+.buchPanel #dBuch th,.buchPanel #dBuch td{padding-left:4px;padding-right:4px}
+.buchPanel #dBuch td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buchPanel #dBuch td:last-child{overflow:visible;padding-left:2px;padding-right:2px}
+.buchPanel #dBuch .bw{opacity:.45}.buchPanel #dBuch tr:hover .bw,.buchPanel #dBuch .bw:focus-visible{opacity:1}
+@media (max-width:520px){.buchPanel #dBuch th:nth-child(3),.buchPanel #dBuch td:nth-child(3){display:none}}
 .buchSort{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--text-2)}
 .buchSort .pill{padding:3px 11px;font-size:12px}
 .buchSort .pill.an{background:var(--text);color:var(--surface);border-color:var(--text)}
@@ -1758,13 +1763,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var B = L.filter(function(x){ return (!KAT_AKTIV || x.k === KAT_AKTIV) && passt(x); });
     var so = S.buchSort || 'd-', auf = so[1] === '+';
     B.sort(function(a, b){
-      var v = so[0] === 'b' ? Math.abs(a.b) - Math.abs(b.b) || (a.d < b.d ? -1 : 1) : (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+      var v = so[0] === 'b' ? a.b - b.b || (a.d < b.d ? -1 : 1) : (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
       return auf ? v : -v;
     });
     document.querySelectorAll('.buchSort [data-sort]').forEach(function(k){
       var an = k.dataset.sort === so[0];
       k.classList.toggle('an', an);
-      k.textContent = (k.dataset.sort === 'd' ? 'Datum' : 'Betrag') + (an ? (k.dataset.sort === 'd' ? (auf ? ' ↑ alt zuerst' : ' ↓ neu zuerst') : (auf ? ' ↑ klein zuerst' : ' ↓ groß zuerst')) : '');
+      k.textContent = (k.dataset.sort === 'd' ? 'Datum' : 'Betrag') + (an ? (k.dataset.sort === 'd' ? (auf ? ' ↑ alt zuerst' : ' ↓ neu zuerst') : (auf ? ' ↑ niedrigster zuerst' : ' ↓ höchster zuerst')) : '');
     });
     $('#buchLascheN').textContent = B.length;
     var summe = B.reduce(function(s, x){ return s + x.b; }, 0);
