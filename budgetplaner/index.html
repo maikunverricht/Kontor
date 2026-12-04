@@ -161,6 +161,30 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .blick small{display:block;font-size:11.5px;color:var(--text-3)}
 .blick .konto{border-left:3px solid var(--ein)}
 .blick .prog{border-left:3px solid var(--geld)}
+/* Kachel-Tiefe (04.12.2026): Karten liegen spürbar über dem Hintergrund – geschichtete weiche Schatten
+   (Kontakt, Nähe, Ferne), eine feine Lichtkante oben, ein dezenter Lichtverlauf von oben nach unten.
+   Die kleinen Kacheln darin sind eine Stufe höher und heben sich beim Darüberfahren leicht an. */
+:root{
+  --tiefeLicht:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.018) 40%,rgba(0,0,0,.12) 100%);--tiefeKante:rgba(255,255,255,.17);
+  --tiefe:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.40),0 1px 1px rgba(0,0,0,.40),0 6px 14px -4px rgba(0,0,0,.42),0 22px 44px -16px rgba(0,0,0,.62),0 48px 90px -44px rgba(0,0,0,.70);
+  --tiefeHover:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.40),0 1px 1px rgba(0,0,0,.40),0 10px 22px -6px rgba(0,0,0,.48),0 30px 60px -18px rgba(0,0,0,.70),0 60px 110px -48px rgba(0,0,0,.75);
+  --kachelGrund:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.025) 55%,rgba(255,255,255,.01) 100%),rgba(20,28,39,.92);
+  --kachel:inset 0 1px 0 rgba(255,255,255,.11),0 1px 1px rgba(0,0,0,.45),0 4px 10px -3px rgba(0,0,0,.45),0 14px 26px -14px rgba(0,0,0,.6);
+  --kachelHover:inset 0 1px 0 rgba(255,255,255,.15),0 2px 2px rgba(0,0,0,.40),0 10px 20px -6px rgba(0,0,0,.50),0 26px 44px -18px rgba(0,0,0,.7);
+}
+html[data-theme="light"]{
+  --tiefeKante:rgba(255,255,255,.9);--tiefeLicht:linear-gradient(180deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.30) 42%,rgba(255,255,255,0) 100%);
+  --tiefe:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,28,44,.05),0 1px 2px rgba(30,40,60,.07),0 6px 14px -4px rgba(30,40,60,.10),0 22px 44px -18px rgba(30,40,60,.20),0 48px 90px -44px rgba(30,40,60,.24);
+  --tiefeHover:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(17,28,44,.05),0 2px 3px rgba(30,40,60,.08),0 10px 22px -6px rgba(30,40,60,.13),0 30px 60px -20px rgba(30,40,60,.26),0 60px 110px -48px rgba(30,40,60,.30);
+  --kachelGrund:linear-gradient(180deg,#FFFFFF 0%,#FBFCFE 60%,#F5F7FA 100%);
+  --kachel:inset 0 1px 0 #fff,0 1px 2px rgba(30,40,60,.09),0 4px 10px -3px rgba(30,40,60,.10),0 14px 26px -14px rgba(30,40,60,.18);
+  --kachelHover:inset 0 1px 0 #fff,0 2px 3px rgba(30,40,60,.10),0 10px 20px -6px rgba(30,40,60,.14),0 26px 44px -18px rgba(30,40,60,.24);
+}
+.glass{background:var(--tiefeLicht),var(--glass);box-shadow:var(--tiefe);border-top-color:var(--tiefeKante)}
+.karte.glass,.monLeiste.glass{transition:box-shadow .25s ease}
+.karte.glass:hover,.monLeiste.glass:hover{box-shadow:var(--tiefeHover)}
+.blick>div{background:var(--kachelGrund);border-color:var(--glass-edge);box-shadow:var(--kachel);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s ease}
+.blick>div:hover{transform:translateY(-2px);box-shadow:var(--kachelHover)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin-top:6px}
 .dgrid h3{margin:0 0 8px;font-size:12.5px;color:var(--text-2);font-weight:700}
 .dkpis{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 12px}
