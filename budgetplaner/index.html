@@ -204,6 +204,8 @@ body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
 .satz .wann{font-size:15px;font-weight:600;color:var(--text-2);margin:0 0 4px}
 .satz h2{margin:0;font-size:clamp(34px,6vw,58px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .satz h2.neg{color:var(--neg)}
+.satz .artX{margin-left:10px;padding:2px 10px;font-size:12px;vertical-align:1px;border-color:var(--geld);color:var(--geld-text)}
+.satz .artX[hidden]{display:none}
 .satz .zusatz{margin:8px 0 0;font-size:17px;font-weight:600;color:var(--text-2)}
 .satz dl{display:flex;gap:28px;margin:0 0 4px;flex-wrap:wrap}
 .satz dt{font-size:12.5px;color:var(--text-2);font-weight:600}
@@ -561,7 +563,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <div id="auswertung" hidden>
     <nav class="monLeiste glass" id="monLeiste" aria-label="Monat wählen"></nav>
     <section class="satz" aria-live="polite">
-      <div><p class="wann" id="satzWann"></p><h2 id="satzHaupt"></h2><p class="zusatz" id="satzZusatz"></p></div>
+      <div><p class="wann"><span id="satzWann"></span><button type="button" class="pill artX" id="artX" hidden title="Wieder alle Buchungen zeigen"></button></p><h2 id="satzHaupt"></h2><p class="zusatz" id="satzZusatz"></p></div>
       <span class="sp"></span>
       <dl id="satzZahlen"></dl>
     </section>
@@ -708,6 +710,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
             <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
             <span class="chips" id="kAusChips"></span>
   <h3>Filter</h3>
+            <label><span>Zeigen</span><select id="art" title="Sporadische oder zyklische Buchungen überall ausblenden"><option value="">Alle Buchungen</option><option value="z">Nur zyklische (Einnahmen und Ausgaben)</option><option value="s">Nur sporadische (Einnahmen und Ausgaben)</option></select></label>
             <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
             <span class="chips" id="ausChips"></span>
             <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
@@ -759,6 +762,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {}; S.zyk = S.zyk || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
+  S.art = S.art === 'z' || S.art === 's' ? S.art : '';   /* Alle / nur zyklische / nur sporadische Buchungen (04.12.2026) */
   S.vorab = !!S.vorab; S.vorabAus = S.vorabAus || {};   /* noch erwartete zyklische Ausgaben im laufenden Monat vorab abziehen (04.12.2026) */
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
   /* Speichern (seit 01.12.2026): Einstellungen im localStorage, die eingelesene Tabelle in IndexedDB –
@@ -1494,7 +1498,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   function gefiltert(zr){
     zr = zr || S.zeitraum;
-    var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
+    var L = ALLE.filter(function(x){ return !S.aus[x.k] && artPasst(x); });
     /* Auf einer Kontoseite zählen auch Monate mit nur Umbuchungen (z. B. Sparkonto). */
     var ms = ALLE.map(function(x){ return x.m; }).concat(S.konto ? UMBL.map(function(x){ return x.m; }) : []).sort();
     if (!ms.length) return { L:[], monate:[] };
@@ -1549,15 +1553,16 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
      Alles andere ist sporadisch. Von Hand als sporadisch markiert schlägt 2. und 3. */
   var ZYK = null, ZYK_VON = null, ZYK_SCHWANKT = {};
   var ZYK_WORT = /dauerauftrag|wiederkehrend|abonnement|\babo\b|monatlich|vierteljährlich|quartalsweise|halbjährlich|standing order|recurring/i;
-  function zykKey(x){ return norm(x.p || x.t) || '–'; }
+  /* Einnahmen (04.12.2026) eigener Schlüssel mit „+“, damit Zahler und Empfänger gleichen Namens getrennt bleiben. */
+  function zykKey(x){ return (x.b > 0 ? '+' : '') + (norm(x.p || x.t) || '–'); }
   function zykBauen(){
     ZYK = {}; ZYK_SCHWANKT = {}; ZYK_VON = ALLE;
     var g = {};
-    ALLE.forEach(function(x){ if (x.b < 0 && !x.ub) (g[zykKey(x)] || (g[zykKey(x)] = [])).push(x); });
+    ALLE.forEach(function(x){ if (x.b && !x.ub) (g[zykKey(x)] || (g[zykKey(x)] = [])).push(x); });   /* seit 04.12.2026 auch Einnahmen */
     Object.keys(g).forEach(function(k){
       var e = g[k]; if (e.length < 3) return;
-      var bs = e.map(function(x){ return -x.b; }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
-      var nah = e.filter(function(x){ return Math.abs(-x.b - med) <= Math.max(2, med * .2); });
+      var bs = e.map(function(x){ return Math.abs(x.b); }).sort(function(a, b){ return a - b; }), med = bs[Math.floor(bs.length / 2)];
+      var nah = e.filter(function(x){ return Math.abs(Math.abs(x.b) - med) <= Math.max(2, med * .2); });
       if (nah.length / e.length < .7) { ZYK_SCHWANKT[k] = 1; return; }   /* stark schwankende Beträge (Einkäufe) sind keine regelmäßige Zahlung */
       var t = nah.map(function(x){ return { x:x, t:+new Date(x.d) }; }).sort(function(a, b){ return a.t - b.t; });
       for (var i = 0, j = 0; i < t.length; i++) {
@@ -1578,6 +1583,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     return { z:false, g:ZYK_SCHWANKT[zykKey(x)] ? 'Beträge schwanken zu stark für eine regelmäßige Zahlung' : 'seltener als 3× in 12 Monaten' };
   }
   function zyklisch(x){ return zykArt(x).z; }
+  /* Filter „Zeigen“ (04.12.2026): nur zyklische oder nur sporadische Buchungen, Einnahmen wie Ausgaben. */
+  function artPasst(x){ return !S.art || (S.art === 'z') === zyklisch(x); }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
     var VT = [], ende = L.reduce(function(a, x){ return x.m > a ? x.m : a; }, '');
@@ -1868,7 +1875,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   /* Budget aufklappen (01.12.2026): Kategorie → je Firma/Empfänger → einzelne Buchungen des gewählten Monats. */
   var BUD_AUF = {};
   function budgetFirmen(kat){
-    var A = ALLE.filter(function(x){ return x.b < 0 && x.m === S.monat && x.k === kat; });
+    var A = ALLE.filter(function(x){ return x.b < 0 && x.m === S.monat && x.k === kat && artPasst(x); });
     if (!A.length) return '<tr class="firma"><td colspan="7" style="color:var(--text-3)">Keine Buchungen in diesem Monat.</td></tr>';
     var g = {};
     A.forEach(function(x){ var key = norm(x.p || x.t) || '–'; var e = g[key] || (g[key] = { key:key, n:(x.p || x.t || 'ohne Angabe').slice(0, 60), s:0, L:[] }); e.s -= x.b; e.L.push(x); });
@@ -1887,7 +1894,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     for (var i = 0; i < 3; i++) { var y = +m.slice(0, 4), mo = +m.slice(5) - 1; if (mo < 1) { mo = 12; y--; } m = y + '-' + pad(mo); vorher.push(m); }
     var ist = {}, vor = {}, kats = {};
     ALLE.forEach(function(x){
-      if (x.b >= 0 || S.aus[x.k]) return;
+      if (x.b >= 0 || S.aus[x.k] || !artPasst(x)) return;
       kats[x.k] = (kats[x.k] || 0) - x.b;
       if (x.m === monat) ist[x.k] = (ist[x.k] || 0) - x.b;
       if (vorher.indexOf(x.m) >= 0) vor[x.k] = (vor[x.k] || 0) - x.b;
@@ -2081,11 +2088,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     OFFEN.ein = S.vorab ? OFFEN.es : 0;
     return OFFEN;
   }
-  function vorabIn(m){ return OFFEN.ab && m === OFFEN.m ? OFFEN.ab : 0; }
+  function vorabIn(m){ return OFFEN.ab && m === OFFEN.m && S.art !== 's' ? OFFEN.ab : 0; }
   /* Erwartete Buchungen als Platzhalter (04.12.2026) – für „Woher und wohin“, nur bei eingeschaltetem Schalter.
      Kategorie, Unterkategorie und Konto stammen von der letzten echten Buchung; Datum = üblicher Tag im laufenden Monat. */
   function erwartete(){
-    if (!S.vorab || !OFFEN.m) return [];
+    if (!S.vorab || !OFFEN.m || S.art === 's') return [];
     var tage = new Date(+OFFEN.m.slice(0, 4), +OFFEN.m.slice(5), 0).getDate();
     return OFFEN.E.concat(OFFEN.L).filter(function(f){ return !f.aus && f.x0; }).map(function(f){
       var x = f.x0;
@@ -2093,13 +2100,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         p:x.p, t:x.t, k:x.k, h:x.h, u:x.u, a:x.a, v:x.v, vt:x.vt };
     });
   }
-  function vorabEin(m){ return OFFEN.ein && m === OFFEN.m ? OFFEN.ein : 0; }
+  function vorabEin(m){ return OFFEN.ein && m === OFFEN.m && S.art !== 's' ? OFFEN.ein : 0; }
   function rhText(rh){ return rh === 1 ? 'monatlich' : rh === 3 ? 'vierteljährlich' : rh === 6 ? 'halbjährlich' : rh === 12 ? 'jährlich' : 'alle ' + rh + ' Monate'; }
   /* Schalter unter dem Satz: nur, wenn der laufende Monat gerade zu sehen ist und etwas erwartet wird. */
   function vorabZeigen(M){
     var el = $('#vorab'), sicht = MON_AKTIV ? MON_AKTIV === OFFEN.m : M.some(function(r){ return r.m === OFFEN.m; });
     var A = OFFEN.E.concat(OFFEN.L);
-    el.hidden = !sicht || !A.length;
+    el.hidden = !sicht || !A.length || S.art === 's';
     if (el.hidden) return;
     var mN = MON_L[+OFFEN.m.slice(5) - 1], an = A.filter(function(f){ return !f.aus; }).length;
     var teile = (OFFEN.E.length ? ['Einnahmen'] : []).concat(OFFEN.L.length ? ['feste Kosten'] : []).join(' und ');
@@ -2442,7 +2449,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var ein = [
       ['Datum', datDe(x.d)], ['Konto', x.a], ['Empfänger / Auftraggeber', x.p], ['Verwendungszweck', x.t],
       ['Kategorie im Planer', x.k + (x.g ? ' (eigene Gruppe, ursprünglich ' + (x.ok || '–') + ')' : '')],
-      ['Unterkategorie', x.u], ['Art der Ausgabe', x.b < 0 && !x.ub ? (function(z){ return (z.z ? 'zyklisch' : 'sporadisch') + ' – ' + z.g; })(zykArt(x)) : ''], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
+      ['Unterkategorie', x.u], [x.b < 0 ? 'Art der Ausgabe' : 'Art der Einnahme', !x.ub ? (function(z){ return (z.z ? 'zyklisch' : 'sporadisch') + ' – ' + z.g; })(zykArt(x)) : ''], ['Vertrag', x.v ? x.v + (x.vt ? ' · ' + x.vt : '') : ''],
       ['Umbuchung', x.ub ? 'ja, zwischen eigenen sichtbaren Konten' : x.x ? 'zählt als ' + (x.b < 0 ? 'Ausgabe' : 'Einnahme') + ' (' + x.x + ')' : ''],
       ['Gleicher ' + (x.b < 0 ? 'Empfänger' : 'Zahler'), (gleich.length + 1) + ' Buchungen, zusammen ' + eur(summe)]
     ].filter(function(f){ return f[1]; });
@@ -2451,8 +2458,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       + '<dl class="bdListe">' + ein.map(function(f){ return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>'
       + '<details class="bdDatei"' + (S.bdDatei ? ' open' : '') + '><summary>Alle Angaben aus der Datei (' + datei.length + ')</summary><dl class="bdListe klein">'
       + datei.map(function(f){ return '<dt>' + esc(f.h) + '</dt><dd>' + esc(f.v) + '</dd>'; }).join('') + '</dl></details>'
-      + '<div class="bdFuss">' + (x.b < 0 && !x.ub ? (function(z){
-          return '<button type="button" class="pill" data-zyk="' + esc(x.id) + '" data-wert="' + (z.z ? 's' : 'z') + '" title="Gilt für alle Buchungen an ' + esc(x.p || x.t || 'diesen Empfänger') + '">Als ' + (z.z ? 'sporadisch' : 'zyklisch') + ' markieren</button>'
+      + '<div class="bdFuss">' + (!x.ub ? (function(z){
+          return '<button type="button" class="pill" data-zyk="' + esc(x.id) + '" data-wert="' + (z.z ? 's' : 'z') + '" title="Gilt für alle ' + (x.b > 0 ? 'Eingänge von ' : 'Buchungen an ') + esc(x.p || x.t || (x.b > 0 ? 'diesem Zahler' : 'diesen Empfänger')) + '">Als ' + (z.z ? 'sporadisch' : 'zyklisch') + ' markieren</button>'
             + (z.hand ? '<button type="button" class="pill" data-zyk="' + esc(x.id) + '" data-wert="">automatisch</button>' : ''); })(zykArt(x)) : '')
       + '<button type="button" class="pill" data-bweg="' + esc(x.id) + '" data-bdzu="1">Buchung ausblenden</button><span class="sp"></span><button type="button" class="pill" data-bdzu="1" autofocus>Schließen</button></div>';
     var dlg = $('#bdDialog');
@@ -2540,6 +2547,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#ebene').value = S.ebene;
     $('#umbFeld').hidden = !(m.umbuchung >= 0);
     $('#ohneUmb').checked = !!S.ohneUmb;
+    $('#art').value = S.art;
     $('#umbN').textContent = UMB ? '(' + UMB + ')' : '';
   }
   function ausAuswahl(){
@@ -2594,6 +2602,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var vb = 0, ve = 0; M.forEach(function(r){ vb += vorabIn(r.m); ve += vorabEin(r.m); });
     aus += vb; zyk += vb; ein += ve;
     var saldo = ein - aus, wo = S.konto ? S.konto + ', ' : (KONTEN.length > 1 ? 'Alle Konten, ' : '');
+    $('#artX').hidden = !S.art; $('#artX').textContent = S.art === 'z' ? 'nur zyklische ×' : 'nur sporadische ×';
     $('#satzWann').textContent = wo + (MON_AKTIV ? monL(MON_AKTIV) : M.length ? (M.length === 1 ? monL(M[0].m) : monL(M[0].m) + ' bis ' + monL(M[M.length - 1].m)) : 'kein Monat im Zeitraum');
     $('#satzHaupt').textContent = saldo >= 0 ? '+' + eur0(saldo) + ' übrig' : eur0(saldo) + ' im Minus';
     $('#satzHaupt').classList.toggle('neg', saldo < 0);
@@ -2684,6 +2693,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   $('#kAus').addEventListener('change', function(e){ var k = e.target.value; if (!k) return; S.kAus[k] = 1; if (S.konto === k) S.konto = ''; KAT_AKTIV = null; allesNeu(); });
   $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
+  $('#art').addEventListener('change', function(e){ S.art = e.target.value; KAT_AKTIV = null; speichern(); zeichnen(); });
+  $('#artX').addEventListener('click', function(){ S.art = ''; $('#art').value = ''; speichern(); zeichnen(); });
   $('#vorabAn').addEventListener('change', function(e){ S.vorab = e.target.checked; speichern(); zeichnen(); });
   $('#vorabListe').addEventListener('change', function(e){ var c = e.target.closest('[data-vorab]'); if (!c) return; if (c.checked) delete S.vorabAus[c.dataset.vorab]; else S.vorabAus[c.dataset.vorab] = 1; speichern(); var auf = $('#vorabD').open; zeichnen(); $('#vorabD').open = auf; });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
