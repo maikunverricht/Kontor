@@ -313,12 +313,21 @@ section.karte.weg{display:none!important}
 .monFilter b{white-space:nowrap}
 .monFilter .pill{padding:3px 12px;font-size:12px;flex:none}
 @media (max-width:640px){.monFilter span:not(.punkt){display:none}}
-.buchLasche{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--glass-edge);border-right:none;border-radius:14px 0 0 14px;background:var(--glass);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);cursor:pointer;color:var(--text);font:600 13px var(--body,inherit)}
-.buchLasche[hidden]{display:none}
-.buchLasche span{writing-mode:vertical-rl;transform:rotate(180deg)}
-.buchLasche b{font:600 11px var(--mono);color:var(--text-3)}
-.buchLasche:hover{background:var(--surface)}
-.buchPanel{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+/* Schubladen (04.12.2026): Laschen fest am linken und rechten Rand, gut sichtbar in der Akzentfarbe.
+   Ein Klick lässt die Seitenleiste vom jeweiligen Rand hereinfahren. */
+.lasche{position:fixed;top:50%;transform:translateY(-50%);z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;border:none;background:var(--geld);color:var(--void);box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;font:700 14px var(--display,inherit);letter-spacing:.02em;transition:padding .18s ease,box-shadow .18s ease}
+.lasche[hidden]{display:none}
+.lasche svg{width:18px;height:18px;flex:none}
+.lasche span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.lasche b{font:700 11px var(--mono);background:var(--void);color:var(--text);border-radius:999px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center}
+.lasche b:empty,.lasche b[hidden]{display:none}
+.lasche:hover,.lasche:focus-visible{box-shadow:0 10px 34px rgba(0,0,0,.4)}
+.lasche.links{left:0;border-radius:0 14px 14px 0}
+.lasche.links:hover,.lasche.links:focus-visible{padding-left:14px}
+.lasche.rechts{right:0;border-radius:14px 0 0 14px}
+.lasche.rechts:hover,.lasche.rechts:focus-visible{padding-right:14px}
+@media (max-width:640px){.lasche{padding:12px 6px;font-size:13px;gap:6px}.lasche svg{width:16px;height:16px}}
+.buchPanel{position:fixed;top:0;right:0;bottom:0;width:min(480px,92vw);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .buchPanel[hidden]{display:none}
 .buchPanel>.karte{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;border:none;border-radius:0;box-shadow:none;background:none;padding:16px 16px 10px}
 .buchPanel h2{margin-bottom:10px}
@@ -335,9 +344,8 @@ section.karte.weg{display:none!important}
 .buchSort{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--text-2)}
 .buchSort .pill{padding:3px 11px;font-size:12px}
 .buchSort .pill.an{background:var(--text);color:var(--surface);border-color:var(--text)}
-@media (min-width:1100px){body.buchOffen .wrap{margin-right:480px;margin-left:auto}}
 .buchPanel h2 .buchZu{order:9;margin-left:6px}
-.filterPanel{position:fixed;top:0;left:0;bottom:0;width:min(280px,88vw);z-index:70;overflow:auto;padding:16px 16px 24px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-right:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.filterPanel{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);z-index:70;overflow:auto;padding:16px 16px 24px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-right:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .filterPanel[hidden]{display:none}
 .fpKopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fpKopf h2{margin:0;font-size:16px}
@@ -363,7 +371,7 @@ section.karte.weg{display:none!important}
 .filterPanel .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}
 .filterPanel .chips:empty{display:none}
 .filterPanel .bwegInfo{font-size:12.5px;margin:0 0 10px}
-.schleier{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.35)}
+.schleier{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.32)}
 .schleier[hidden]{display:none}
 .filterAuf{display:inline-flex;align-items:center;gap:6px;padding:5px 12px}
 .filterAuf svg{width:15px;height:15px}
@@ -371,7 +379,6 @@ section.karte.weg{display:none!important}
 .filterAuf b[hidden]{display:none}
 body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .aktAuswahl{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-@media (min-width:1100px){body.filterOffen .wrap{margin-left:280px;margin-right:auto}body.filterOffen.buchOffen .wrap{margin-left:280px;margin-right:480px}}
 [data-bid]{cursor:pointer}
 .bdDialog{border:1px solid var(--glass-edge);border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:linear-gradient(var(--surface),var(--surface)),var(--void);color:var(--text);box-shadow:var(--shadow)}
 .bdDialog::backdrop{background:rgba(0,0,0,.4)}
@@ -572,7 +579,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       <select id="zeitraum" aria-label="Zeitraum für alle Karten"></select>
     </span>
     <span class="sp"></span>
-    <button class="pill" type="button" id="bBuch" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen an der Seite zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="lang">Buchungen</span></button>
+    <button class="pill" type="button" id="bBuch" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen von rechts hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="lang">Buchungen</span></button>
     <button class="pill rund" type="button" id="bEinst" hidden aria-controls="einstPanel" aria-expanded="false" aria-label="Einstellungen" title="Datei, Spalten, Regeln, Gruppen und Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <label class="pill haupt" for="datei" id="ladenKopf" title="Excel- oder CSV-Datei einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Excel laden</label>
     <input type="file" id="datei" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" hidden>
@@ -743,7 +750,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   </div>
   <div id="einstInhalt"></div>
 </aside>
-<button type="button" class="buchLasche" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen an der Seite zeigen"><span>Buchungen</span><b id="buchLascheN"></b></button>
+<button type="button" class="lasche links" id="filterLasche" hidden aria-controls="filterPanel" aria-expanded="false" title="Konten und Filter von links hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><b id="filterLascheN" hidden></b></button>
+<button type="button" class="lasche rechts" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen von rechts hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Buchungen</span><b id="buchLascheN"></b></button>
 <aside class="filterPanel" id="filterPanel" aria-label="Konten und Filter" hidden>
   <div class="fpKopf"><h2>Konten &amp; Filter</h2><button type="button" class="pill" id="filterZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></div>
   <h3>Konto</h3>
@@ -2418,7 +2426,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var a = e.target.closest('[data-kaus]'), ein = e.target.closest('[data-kein]');
     if (a) { if (!a.disabled) kontoAus(a.dataset.kaus, true); return; }
     if (ein) { kontoAus(ein.dataset.kein, false); return; }
-    var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); if (!breit()) filterPanel(false); $('#auswertung').scrollIntoView({ block:'start' }); });
+    var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); filterPanel(false); $('#auswertung').scrollIntoView({ block:'start' }); });
   $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[KS_K] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
@@ -2617,23 +2625,31 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     });
   }
   function nf2(v){ return v.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
-  /* Seitenleiste links (02.12.2026): Konten, Zeitraum und Filter. Auf breiten Bildschirmen offen und neben der Seite,
-     auf schmalen als Überlagerung, die sich per ×, Esc oder Tipp daneben schließt. */
-  function breit(){ return window.matchMedia('(min-width:1100px)').matches; }
-  function filterPanel(auf){
-    if (breit()) { S.filterAuf = !!auf; speichern(); }
-    $('#filterPanel').hidden = !auf; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false');
-    document.body.classList.toggle('filterOffen', !!auf);
-    $('#schleier').hidden = !auf || breit();
-    if (breit() && ALLE.length) zeichnen();
+  /* Schubladen (04.12.2026): Filter fährt von links, Buchungen von rechts herein, auf jedem Bildschirm als Überlagerung.
+     Öffnen per Lasche am Rand oder Knopf im Kopf; schließen per ×, Esc oder Klick daneben. Immer nur eine Schublade offen. */
+  function schleierSetzen(){ $('#schleier').hidden = $('#filterPanel').hidden && $('#buchPanel').hidden && $('#einstPanel').hidden; }
+  function laschen(){
+    var da = !$('#auswertung').hidden;
+    $('#filterLasche').hidden = !da || !$('#filterPanel').hidden;
+    $('#buchLasche').hidden = !da || !ALLE.length || !$('#buchPanel').hidden;
   }
-  var FILTER_START = false;
-  /* Seitenleiste Buchungen (02.12.2026): rechts ausklappbar. Auf breiten Bildschirmen rückt die Seite zur Seite. */
+  function andereZu(ausser){
+    if (ausser !== 'filter' && !$('#filterPanel').hidden) filterPanel(false);
+    if (ausser !== 'buch' && !$('#buchPanel').hidden) buchPanel(false);
+    if (!$('#einstPanel').hidden) $('#einstZu').click();
+  }
+  function filterPanel(auf){
+    if (auf) andereZu('filter');
+    $('#filterPanel').hidden = !auf; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('#filterLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    document.body.classList.toggle('filterOffen', !!auf);
+    schleierSetzen(); laschen();
+    if (auf) setTimeout(function(){ $('#filterZu').focus({ preventScroll:true }); }, 0);
+  }
   function buchPanel(auf){
-    S.buchAuf = !!auf; speichern();
-    $('#buchPanel').hidden = !auf; $('#buchLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    if (auf) andereZu('buch');
+    $('#buchPanel').hidden = !auf; $('#buchLasche').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('#bBuch').setAttribute('aria-expanded', auf ? 'true' : 'false');
     document.body.classList.toggle('buchOffen', !!auf);
-    if (ALLE.length) zeichnen();
+    schleierSetzen(); laschen();
     if (auf) setTimeout(function(){ $('#suche').focus({ preventScroll:true }); }, 0);
   }
   function buchungen(L){
@@ -2703,7 +2719,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var n = Object.keys(S.aus).length + Object.keys(S.kAus).filter(function(k){ return ALLEKONTEN.indexOf(k) >= 0; }).length + (S.ebene === 'unter' ? 1 : 0) + BWEG.length;
     $('#bwegInfo').hidden = !BWEG.length;
     $('#bwegInfo').innerHTML = BWEG.length + (BWEG.length === 1 ? ' Buchung' : ' Buchungen') + ' ausgeblendet · <a href="#" id="bwegZu">ansehen und zurückholen</a>';
-    $('#filterN').hidden = !n; $('#filterN').textContent = n;
+    $('#filterN').hidden = $('#filterLascheN').hidden = !n; $('#filterN').textContent = $('#filterLascheN').textContent = n;
   }
 
   /* Lesekopie fürs Kontor: Kennzahlen des letzten Monats. */
@@ -2764,12 +2780,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   function zeichnen(){
     TIPS = []; CACHE = {};
-    $('#buchLasche').hidden = true;
-    if (!FILTER_START && ALLE.length) { FILTER_START = true; if (breit() && S.filterAuf === true) { $('#filterPanel').hidden = false; document.body.classList.add('filterOffen'); $('#filterAuf').setAttribute('aria-expanded', 'true'); } }
+    laschen();
     var zrT = $('#zeitraum').selectedOptions[0];
     $('#kontoT').textContent = S.konto || (KONTEN.length > 1 ? 'Alle Konten' : 'Filter');
-    if (!ALLE.length) { $('#buchPanel').hidden = true; document.body.classList.remove('buchOffen'); }
-    else if (S.buchAuf && $('#buchPanel').hidden) { $('#buchPanel').hidden = false; document.body.classList.add('buchOffen'); }
+    if (!ALLE.length && !$('#buchPanel').hidden) buchPanel(false);
     if (MON_AKTIV && fuer('monate').monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
     $('#monFilter').hidden = true;
     if (MON_AKTIV) $('#monFilterT').textContent = 'Nur ' + monL(MON_AKTIV);
@@ -2818,7 +2832,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if ($('#auswertung').hidden) { if ($('#zuord').parentNode !== $('main.wrap')) $('main.wrap').insertBefore($('#zuord'), $('#auswertung')); }
     else if ($('#zuord').parentNode !== $('#einstInhalt')) $('#einstInhalt').insertBefore($('#zuord'), $('#einstInhalt').firstChild);
     if (da) zuordnungZeigen();
-    if ($('#auswertung').hidden) { $('#filterPanel').hidden = true; $('#schleier').hidden = true; document.body.classList.remove('filterOffen'); FILTER_START = false; }
+    if ($('#auswertung').hidden) { if (!$('#filterPanel').hidden) filterPanel(false); if (!$('#buchPanel').hidden) buchPanel(false); }
+    laschen();
     if (!$('#auswertung').hidden) {
       $('#dateiName').textContent = S.datei ? S.datei.name + (ALLE.length ? ' · ' + datDe(ALLE[0].d) + ' – ' + datDe(ALLE[ALLE.length - 1].d) : '') : '';
       zeitraeume(); ausAuswahl(); leisteFelder(); zeichnen();
@@ -2909,28 +2924,26 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       zeichnen();
     });
     /* Buchungen und Einstellungen im Kopf */
-    $('#bBuch').addEventListener('click', function(){ buchPanel($('#buchPanel').hidden); $('#bBuch').setAttribute('aria-expanded', $('#buchPanel').hidden ? 'false' : 'true'); });
+    $('#bBuch').addEventListener('click', function(){ buchPanel($('#buchPanel').hidden); });
     var einst = function(auf){
+      if (auf) { if (!$('#filterPanel').hidden) filterPanel(false); if (!$('#buchPanel').hidden) buchPanel(false); }
       $('#einstPanel').hidden = !auf; $('#bEinst').setAttribute('aria-expanded', auf ? 'true' : 'false');
-      $('#schleier').hidden = !auf && (breit() || $('#filterPanel').hidden);
+      schleierSetzen();
       if (auf) $('#einstZu').focus();
     };
     $('#bEinst').addEventListener('click', function(){ einst($('#einstPanel').hidden); });
     $('#einstZu').addEventListener('click', function(){ einst(false); });
-    $('#schleier').addEventListener('click', function(){ einst(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#einstPanel').hidden) einst(false); });
-    /* Filter schließt bei Klick daneben */
+    /* Klick daneben oder Esc schließt jede offene Schublade (nicht, solange ein Dialog darüber liegt) */
+    $('#schleier').addEventListener('click', function(){ einst(false); filterPanel(false); buchPanel(false); });
+    document.addEventListener('keydown', function(e){
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (!$('#einstPanel').hidden) einst(false);
+      else if (!$('#filterPanel').hidden) filterPanel(false);
+      else if (!$('#buchPanel').hidden) buchPanel(false);
+    });
     $('#filterAuf').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
+    $('#filterLasche').addEventListener('click', function(){ filterPanel(true); });
     $('#filterZu').addEventListener('click', function(){ filterPanel(false); });
-    $('#schleier').addEventListener('click', function(){ filterPanel(false); });
-    /* Wechsel zwischen breit und schmal (Drehen, Fenstergröße): schmal startet zu, breit wie gespeichert */
-    var mq = window.matchMedia('(min-width:1100px)'), mqF = function(){
-      if (!ALLE.length) return;
-      var auf = mq.matches && S.filterAuf === true;
-      $('#filterPanel').hidden = !auf; document.body.classList.toggle('filterOffen', auf); $('#schleier').hidden = true; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false');
-    };
-    if (mq.addEventListener) mq.addEventListener('change', mqF); else if (mq.addListener) mq.addListener(mqF);
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#filterPanel').hidden && !breit()) filterPanel(false); });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
   [['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
@@ -3014,7 +3027,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.id === 'bwegZu') { if (!breit()) filterPanel(false); buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:BEW.an() ? 'smooth' : 'auto', block:'center' }); return; }
+    if (b.id === 'bwegZu') { buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:BEW.an() ? 'smooth' : 'auto', block:'center' }); return; }
     if ($('#bdDialog').open) $('#bdDialog').close();
     if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unten in der Buchungs-Leiste.'); }
     else if (b.dataset.bein === '*') { S.bWeg = {}; toast('Alle ausgeblendeten Buchungen sind wieder da.'); }
@@ -3097,7 +3110,6 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   $('#dKat').addEventListener('click', katKlick); $('#dKat').addEventListener('keydown', katKlick);
   $('#buchLasche').addEventListener('click', function(){ buchPanel(true); });
   $('#buchZu').addEventListener('click', function(){ buchPanel(false); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && S.buchAuf && !$('#buchPanel').hidden && document.activeElement && $('#buchPanel').contains(document.activeElement)) buchPanel(false); });
   document.querySelector('.buchSort').addEventListener('click', function(e){
     var k = e.target.closest('[data-sort]'); if (!k) return;
     var so = S.buchSort || 'd-';
@@ -3358,10 +3370,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       g.setAttribute('aria-hidden', 'true'); g.inert = true; g.style.pointerEvents = 'none';
       el.parentNode.insertBefore(g, el.nextSibling);
       [g].concat([].slice.call(g.querySelectorAll('[data-bew-scroll]'))).forEach(function(x){ var v = x.getAttribute('data-bew-scroll'); if (v != null) { x.scrollTop = +v; x.removeAttribute('data-bew-scroll'); } });
-      g.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:dx ? 'translateX(' + dx + 'px)' : 'none' }], { duration:180, easing:'ease-in', fill:'forwards' }).onfinish = function(){ g.remove(); };
+      g.animate(dx ? [{ transform:'none' }, { transform:'translateX(' + dx + '%)' }] : [{ opacity:1 }, { opacity:0 }], { duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = function(){ g.remove(); };
     }
     if (window.MutationObserver) {
-      var RICHT = { buchPanel:28, einstPanel:28, filterPanel:-28, schleier:0 };
+      /* Schubladen fahren ganz vom Rand herein (dx in Prozent der eigenen Breite) */
+      var RICHT = { buchPanel:100, einstPanel:100, filterPanel:-100, schleier:0 };
       var mo = new MutationObserver(function(L){
         var erst = new Map();
         L.forEach(function(m){ if (!erst.has(m.target)) erst.set(m.target, m.oldValue !== null); });
@@ -3369,7 +3382,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
           var zu = el.hasAttribute('hidden');
           if (zu === war || !bereit || !an()) return;
           var dx = RICHT[el.id];
-          if (!zu) el.animate([{ opacity:0, transform:dx ? 'translateX(' + dx + 'px)' : 'none' }, { opacity:1, transform:'none' }], { duration:220, easing:EASE });
+          if (!zu) el.animate(dx ? [{ transform:'translateX(' + dx + '%)' }, { transform:'none' }] : [{ opacity:0 }, { opacity:1 }], { duration:dx ? 300 : 220, easing:EASE });
           else geist(el, dx);
         });
       });
