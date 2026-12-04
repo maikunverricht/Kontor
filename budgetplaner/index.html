@@ -226,6 +226,8 @@ body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
 .vorab li small{color:var(--text-3);font-size:11.5px;white-space:nowrap}
 .vorab li b{font:600 13px var(--mono);white-space:nowrap}
 .vorab li.weg span,.vorab li.weg b{color:var(--text-3);text-decoration:line-through}
+.vorab li.kopf{grid-column:1/-1;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);padding:8px 0 2px}
+.vorab li.plus b{color:var(--ein)}
 .mo .ub i.vm{opacity:1;background:repeating-linear-gradient(135deg,var(--aus) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--aus)}
 .leiste{position:sticky;top:0;z-index:30;padding:0;margin:0 0 18px;background:none;border:none;box-shadow:none}
 .leiste.klebt::before{content:"";position:absolute;inset:0 -22px;background:var(--void);opacity:.9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:-1}
@@ -2022,11 +2024,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   /* Vorab abziehen (04.12.2026): zyklische Ausgaben (Regel aus zyklisch()), die im laufenden Monat noch erwartet werden,
      aber noch nicht gebucht sind. Rhythmus aus dem Turnus der Datei, sonst aus dem üblichen Abstand der Monate;
      fällig, wenn seit der letzten Abbuchung ein Rhythmus vergangen ist (höchstens ein Monat Verzug). Betrag = letzte Abbuchung. */
-  var OFFEN = { m:'', L:[], s:0, ab:0 };
+  var OFFEN = { m:'', L:[], E:[], s:0, es:0, ab:0, ein:0, nRegel:0 };
   function offeneZyk(){
     var hd = new Date(), lauf = hd.getFullYear() + '-' + pad(hd.getMonth() + 1);
     var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
-    OFFEN = { m:lauf, L:[], s:0, ab:0 };
+    OFFEN = { m:lauf, L:[], E:[], s:0, es:0, ab:0, ein:0, nRegel:0 };
     var letzt = L.reduce(function(a, x){ return x.m > a ? x.m : a; }, '');
     if (!L.length || letzt < monatZurueck(lauf, 1)) return OFFEN;   /* Datei zu alt: keine Aussage über den laufenden Monat */
     var von = monatZurueck(lauf, 13), g = {};
@@ -2049,24 +2051,49 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     OFFEN.L.sort(function(a, b){ return a.tag - b.tag || b.betrag - a.betrag; });
     OFFEN.s = OFFEN.L.reduce(function(a, f){ return a + (f.aus ? 0 : f.betrag); }, 0);
     OFFEN.ab = S.vorab ? OFFEN.s : 0;
+    /* Geplante Einnahmen (04.12.2026): Zahler, die in mindestens 3 der letzten 4 Monate gezahlt haben (wie die Prognose).
+       Fehlt ihr Eingang im laufenden Monat noch, wird der übliche Betrag (Median der letzten 3 Monate) erwartet. */
+    var erst = L.reduce(function(a, x){ return x.m < a ? x.m : a; }, lauf), v4 = [];
+    for (var i = 4; i >= 1; i--) { var vm = monatZurueck(lauf, i); if (vm >= erst) v4.push(vm); }
+    var zahler = {};
+    if (v4.length >= 2) L.forEach(function(x){
+      if (x.b <= 0 || x.ub) return; var k = norm(x.p || x.t) || '–';
+      var z = zahler[k] || (zahler[k] = { key:'e|' + k, n:(x.p || x.t || 'ohne Angabe'), mon:{}, jetzt:0, letzte:'' });
+      if (x.m === lauf) z.jetzt += x.b; else if (v4.indexOf(x.m) >= 0) { z.mon[x.m] = (z.mon[x.m] || 0) + x.b; if (x.d > z.letzte) z.letzte = x.d; }
+    });
+    var regel = Object.keys(zahler).map(function(k){ return zahler[k]; }).filter(function(z){ return Object.keys(z.mon).length >= Math.min(3, v4.length); });
+    OFFEN.nRegel = regel.length;
+    OFFEN.E = regel.filter(function(z){ return !z.jetzt; }).map(function(z){
+      var w = Object.keys(z.mon).sort().slice(-3).map(function(m){ return z.mon[m]; }).sort(function(a, b){ return a - b; });
+      return { key:z.key, n:z.n, betrag:w[Math.floor(w.length / 2)], tag:+z.letzte.slice(8), rh:1, letzte:z.letzte, ein:1, aus:!!S.vorabAus[z.key] };
+    }).sort(function(a, b){ return a.tag - b.tag || b.betrag - a.betrag; });
+    OFFEN.es = OFFEN.E.reduce(function(a, f){ return a + (f.aus ? 0 : f.betrag); }, 0);
+    OFFEN.ein = S.vorab ? OFFEN.es : 0;
     return OFFEN;
   }
   function vorabIn(m){ return OFFEN.ab && m === OFFEN.m ? OFFEN.ab : 0; }
+  function vorabEin(m){ return OFFEN.ein && m === OFFEN.m ? OFFEN.ein : 0; }
   function rhText(rh){ return rh === 1 ? 'monatlich' : rh === 3 ? 'vierteljährlich' : rh === 6 ? 'halbjährlich' : rh === 12 ? 'jährlich' : 'alle ' + rh + ' Monate'; }
   /* Schalter unter dem Satz: nur, wenn der laufende Monat gerade zu sehen ist und etwas erwartet wird. */
   function vorabZeigen(M){
     var el = $('#vorab'), sicht = MON_AKTIV ? MON_AKTIV === OFFEN.m : M.some(function(r){ return r.m === OFFEN.m; });
-    el.hidden = !sicht || !OFFEN.L.length;
+    var A = OFFEN.E.concat(OFFEN.L);
+    el.hidden = !sicht || !A.length;
     if (el.hidden) return;
-    var mN = MON_L[+OFFEN.m.slice(5) - 1], an = OFFEN.L.filter(function(f){ return !f.aus; }).length;
+    var mN = MON_L[+OFFEN.m.slice(5) - 1], an = A.filter(function(f){ return !f.aus; }).length;
+    var teile = (OFFEN.E.length ? ['Einnahmen'] : []).concat(OFFEN.L.length ? ['feste Kosten'] : []).join(' und ');
     $('#vorabAn').checked = S.vorab;
-    $('#vorabT').textContent = 'Noch erwartete feste Kosten im ' + mN + ' schon abziehen';
-    $('#vorabN').textContent = S.vorab ? eur0(OFFEN.s) + ' bereits abgezogen' : eur0(OFFEN.s) + ' stehen noch aus';
-    $('#vorabS').textContent = an + ' von ' + OFFEN.L.length + ' erwarteten Buchungen ' + (S.vorab ? 'abgezogen' : 'gewählt') + ' · einzeln wählen';
-    $('#vorabListe').innerHTML = OFFEN.L.map(function(f){
-      return '<li class="' + (f.aus ? 'weg' : '') + '"><label title="' + esc(f.n + ' · ' + rhText(f.rh) + ' · zuletzt am ' + datDe(f.letzte)) + '"><input type="checkbox" data-vorab="' + esc(f.key) + '"' + (f.aus ? '' : ' checked') + '>'
-        + '<span>' + esc(f.n.slice(0, 60)) + '</span><small>ca. am ' + f.tag + '. · ' + rhText(f.rh) + '</small><b>' + eur(f.betrag) + '</b></label></li>';
-    }).join('');
+    $('#vorabT').textContent = 'Noch erwartete ' + teile + ' im ' + mN + ' schon einrechnen';
+    var bits = (OFFEN.E.length ? ['+' + eur0(OFFEN.es) + ' Einnahmen'] : []).concat(OFFEN.L.length ? ['−' + eur0(OFFEN.s) + ' feste Kosten'] : []).join(', ');
+    $('#vorabN').textContent = bits + (S.vorab ? ' eingerechnet' : ' stehen noch aus');
+    $('#vorabS').textContent = an + ' von ' + A.length + ' erwarteten Buchungen ' + (S.vorab ? 'eingerechnet' : 'gewählt') + ' · einzeln wählen';
+    var zeile = function(f){
+      return '<li class="' + (f.aus ? 'weg' : '') + (f.ein ? ' plus' : '') + '"><label title="' + esc(f.n + ' · ' + rhText(f.rh) + ' · zuletzt am ' + datDe(f.letzte)) + '"><input type="checkbox" data-vorab="' + esc(f.key) + '"' + (f.aus ? '' : ' checked') + '>'
+        + '<span>' + esc(f.n.slice(0, 60)) + '</span><small>ca. am ' + f.tag + '. · ' + rhText(f.rh) + '</small><b>' + (f.ein ? '+' : '−') + eur(f.betrag) + '</b></label></li>';
+    };
+    var zwei = OFFEN.E.length && OFFEN.L.length;
+    $('#vorabListe').innerHTML = (zwei ? '<li class="kopf">Einnahmen</li>' : '') + OFFEN.E.map(zeile).join('')
+      + (zwei ? '<li class="kopf">Feste Kosten</li>' : '') + OFFEN.L.map(zeile).join('');
   }
   /* Auf einen Blick (01.12.2026): Kontostände, Ø je Monat über die letzten 12 vollen Monate,
      Prognose für den laufenden Monat = bisher gebucht + offene feste Kosten + restliche variable Ausgaben. */
@@ -2108,15 +2135,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var varRest = Math.max(0, ausO - fixM) * rest;
       /* Regelmäßige Eingänge (02.12.2026): Zahler, die in mindestens 3 der letzten 4 vollen Monate gezahlt haben.
          Fehlt ihr Eingang im laufenden Monat noch, kommt der übliche Betrag (Median der letzten 3 Monate) dazu. */
-      var v4 = voll.slice(-4), zahler = {};
-      L.forEach(function(x){ if (x.b <= 0) return; var k = norm(x.p || x.t) || '–';
-        var z = zahler[k] || (zahler[k] = { n:(x.p || x.t || 'ohne Angabe'), mon:{}, jetzt:0 });
-        if (x.m === laufend) z.jetzt += x.b; else if (v4.indexOf(x.m) >= 0) z.mon[x.m] = (z.mon[x.m] || 0) + x.b; });
-      var regel = Object.keys(zahler).map(function(k){ return zahler[k]; }).filter(function(z){ return Object.keys(z.mon).length >= Math.min(3, v4.length) && v4.length >= 2; });
-      var offenEin = regel.filter(function(z){ return !z.jetzt; }).map(function(z){
-        var w = Object.keys(z.mon).sort().slice(-3).map(function(m){ return z.mon[m]; }).sort(function(a, b){ return a - b; });
-        return { n:z.n, b:w[Math.floor(w.length / 2)] };
-      }).sort(function(a, b){ return b.b - a.b; });
+      /* Seit 04.12.2026 dieselbe Liste wie beim Schalter „schon einrechnen“ (offeneZyk), ohne die abgewählten. */
+      var regel = { length:laufend === OFFEN.m ? OFFEN.nRegel : 0 };
+      var offenEin = laufend === OFFEN.m ? OFFEN.E.filter(function(f){ return !f.aus; }).map(function(f){ return { n:f.n, b:f.betrag }; }).sort(function(a, b){ return b.b - a.b; }) : [];
       var offenEinS = offenEin.reduce(function(a, z){ return a + z.b; }, 0);
       var einE = regel.length ? jetzt.ein + offenEinS : Math.max(jetzt.ein, einO), ausE = jetzt.aus + offenS + varRest;
       var mN = MON_L[+laufend.slice(5) - 1];
@@ -2530,17 +2551,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function monLeiste(){
     var M = fuer('monate').M, el = $('#monLeiste');
     var P = PROG && !M.some(function(r){ return r.m === PROG.m; }) && M.length && PROG.m > M[M.length - 1].m ? PROG : null;
-    var max = Math.max.apply(null, M.map(function(r){ return Math.max(r.ein, r.aus); }).concat(P ? [P.ein, P.aus] : []).concat([1]));
+    var max = Math.max.apply(null, M.map(function(r){ return Math.max(r.ein + vorabEin(r.m), r.aus + vorabIn(r.m)); }).concat(P ? [P.ein, P.aus] : []).concat([1]));
     var h = function(v, cap){ return Math.min(cap, v / max * 56).toFixed(1); };
     var k = function(v){ var a = Math.abs(v); return (v < 0 ? '−' : '+') + (a >= 1000 ? nf1.format(a / 1000).replace(',0', '') + 'k' : nf0.format(a)); };
     var s = '<button type="button" class="mo alle" data-m="" aria-pressed="' + (!MON_AKTIV) + '" title="Ganzer Zeitraum"><span>∑</span><b>Alle</b><small>' + M.length + ' Mon.</small></button>';
     M.forEach(function(r){
-      var zyk = r.zyk != null ? r.zyk : r.aus, vb = vorabIn(r.m), sd = r.saldo - vb;
+      var zyk = r.zyk != null ? r.zyk : r.aus, vb = vorabIn(r.m), ve = vorabEin(r.m), sd = r.saldo - vb + ve, ei = r.ein + ve, an = (ei ? r.ein / ei * 100 : 100).toFixed(1);
       var rest = 44 - Math.min(44, zyk / max * 56), sp = Math.max(0, r.aus - zyk);
-      s += '<button type="button" class="mo" data-m="' + r.m + '" aria-pressed="' + (MON_AKTIV === r.m) + '"' + tip(tipMonat(r) + (vb ? '<div class="r"><span>Noch erwartet (fest)</span>−' + eur(vb) + '</div><div class="r"><span>Saldo mit Erwartetem</span>' + eur(sd) + '</div>' : '')) + ' aria-label="' + monL(r.m) + ': ' + eur0(sd) + ' übrig' + (vb ? ', mit noch erwarteten festen Kosten' : '') + '">'
-        + '<i class="ob" style="height:' + h(r.ein, 56) + 'px"></i><i class="ach"></i>'
+      s += '<button type="button" class="mo" data-m="' + r.m + '" aria-pressed="' + (MON_AKTIV === r.m) + '"' + tip(tipMonat(r) + (ve ? '<div class="r"><span>Noch erwartet (Einnahmen)</span>+' + eur(ve) + '</div>' : '') + (vb ? '<div class="r"><span>Noch erwartet (fest)</span>−' + eur(vb) + '</div>' : '') + (vb || ve ? '<div class="r"><span>Saldo mit Erwartetem</span>' + eur(sd) + '</div>' : '')) + ' aria-label="' + monL(r.m) + ': ' + eur0(sd) + ' übrig' + (vb || ve ? ', mit noch erwarteten Buchungen' : '') + '">'
+        + '<i class="ob" style="height:' + h(ei, 56) + 'px' + (ve ? ';background:linear-gradient(to top,var(--ein) ' + an + '%,transparent ' + an + '%),repeating-linear-gradient(135deg,var(--ein) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--ein)' : '') + '"></i><i class="ach"></i>'
         + '<span class="ub"><i style="height:' + h(zyk, 44) + 'px"></i>' + (vb ? '<i class="vm" style="height:' + h(vb, rest) + 'px"></i>' : '') + '<i style="height:' + h(sp, Math.max(0, rest - (vb ? Math.min(rest, vb / max * 56) : 0))) + 'px"></i></span>'
-        + '<b>' + MON[+r.m.slice(5) - 1] + (r.m.slice(5) === '01' || r === M[0] ? ' ’' + r.m.slice(2, 4) : '') + '</b><small class="' + (sd < 0 ? 'neg' : '') + '"' + (vb ? ' title="inklusive noch erwarteter fester Kosten"' : '') + '>' + k(sd) + (vb ? '*' : '') + '</small></button>';
+        + '<b>' + MON[+r.m.slice(5) - 1] + (r.m.slice(5) === '01' || r === M[0] ? ' ’' + r.m.slice(2, 4) : '') + '</b><small class="' + (sd < 0 ? 'neg' : '') + '"' + (vb || ve ? ' title="inklusive noch erwarteter Buchungen"' : '') + '>' + k(sd) + (vb || ve ? '*' : '') + '</small></button>';
     });
     if (P) s += '<button type="button" class="mo prog" disabled title="Prognose aus Gebuchtem, offenen festen Kosten und dem Schnitt (siehe „Auf einen Blick“)"><i class="ob" style="height:' + h(P.ein, 56) + 'px"></i><i class="ach"></i><span class="ub"><i style="height:' + h(P.aus, 44) + 'px"></i></span><b>' + MON[+P.m.slice(5) - 1] + '</b><small>Prognose</small></button>';
     el.innerHTML = s;
@@ -2549,8 +2570,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function satz(){
     var G = fuer(''), M = G.M, ein = 0, aus = 0, zyk = 0;
     M.forEach(function(r){ ein += r.ein; aus += r.aus; zyk += r.zyk != null ? r.zyk : 0; });
-    var vb = 0; M.forEach(function(r){ vb += vorabIn(r.m); });
-    aus += vb; zyk += vb;
+    var vb = 0, ve = 0; M.forEach(function(r){ vb += vorabIn(r.m); ve += vorabEin(r.m); });
+    aus += vb; zyk += vb; ein += ve;
     var saldo = ein - aus, wo = S.konto ? S.konto + ', ' : (KONTEN.length > 1 ? 'Alle Konten, ' : '');
     $('#satzWann').textContent = wo + (MON_AKTIV ? monL(MON_AKTIV) : M.length ? (M.length === 1 ? monL(M[0].m) : monL(M[0].m) + ' bis ' + monL(M[M.length - 1].m)) : 'kein Monat im Zeitraum');
     $('#satzHaupt').textContent = saldo >= 0 ? '+' + eur0(saldo) + ' übrig' : eur0(saldo) + ' im Minus';
@@ -2558,9 +2579,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var plus = M.filter(function(r){ return r.saldo >= 0; }).length;
     $('#satzZusatz').textContent = MON_AKTIV ? (saldo >= 0 ? 'Mehr eingenommen als ausgegeben.' : 'Mehr ausgegeben als eingenommen.')
       : M.length > 1 ? 'Im Schnitt ' + eur0(saldo / M.length) + ' je Monat, ' + (plus === M.length ? 'alle ' + M.length + ' Monate im Plus.' : plus + ' von ' + M.length + ' Monaten im Plus.') : '';
-    if (vb) $('#satzZusatz').textContent = (MON_AKTIV ? (saldo >= 0 ? 'Bleibt voraussichtlich übrig' : 'Voraussichtlich im Minus') + ', nachdem noch ' + eur0(vb) + ' feste Kosten abgebucht sind.' : ($('#satzZusatz').textContent + ' Im ' + MON_L[+OFFEN.m.slice(5) - 1] + ' sind ' + eur0(vb) + ' noch erwartete feste Kosten schon abgezogen.').trim());
+    var was = (ve ? [eur0(ve) + ' Einnahmen'] : []).concat(vb ? [eur0(vb) + ' feste Kosten'] : []).join(' und ');
+    if (vb || ve) $('#satzZusatz').textContent = (MON_AKTIV ? (saldo >= 0 ? 'Bleibt voraussichtlich übrig' : 'Voraussichtlich im Minus') + ', wenn noch ' + was + ' gebucht sind.' : ($('#satzZusatz').textContent + ' Im ' + MON_L[+OFFEN.m.slice(5) - 1] + ' sind noch erwartete ' + was + ' schon eingerechnet.').trim());
     vorabZeigen(M);
-    $('#satzZahlen').innerHTML = '<div><dt><i style="background:var(--ein)"></i>Rein</dt><dd>' + eur0(ein) + '</dd></div>'
+    $('#satzZahlen').innerHTML = '<div><dt><i style="background:var(--ein)"></i>Rein' + (ve ? ' inkl. erwartet' : '') + '</dt><dd>' + eur0(ein) + '</dd></div>'
       + '<div><dt><i style="background:var(--aus)"></i>Raus' + (vb ? ' inkl. erwartet' : '') + '</dt><dd>' + eur0(aus) + '</dd></div>'
       + '<div><dt>Davon fest</dt><dd>' + eur0(zyk) + '</dd></div>'
       + '<div><dt>Sparquote</dt><dd>' + proz(ein > 0 ? saldo / ein : NaN) + '</dd></div>';
