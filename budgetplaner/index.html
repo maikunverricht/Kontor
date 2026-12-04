@@ -117,13 +117,29 @@ details.zuord>summary small{font-weight:500;color:var(--text-2);font-size:12.5px
 .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;padding:0 16px 14px}
 .zgrid label{display:grid;gap:3px;font-size:12px;color:var(--text-2)}
 .zgrid label b{color:var(--text);font-weight:600}
-.vorschau{overflow:auto;max-height:230px;margin:0 16px 14px;border:1px solid var(--line);border-radius:12px}
+.vorschau{overflow:auto;max-height:320px;margin:0 16px 14px;border:1px solid var(--line);border-radius:12px}
 .vorschau table{border-collapse:collapse;font-size:12px;width:100%}
 .vorschau th,.vorschau td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
 .vorschau th{position:sticky;top:0;background:var(--surface);font-weight:700}
 .vorschau th small{display:block;font:500 10.5px var(--mono);color:var(--geld-text)}
 .hinweis{margin:0 16px 14px;font-size:12.5px;color:var(--text-2)}
 .hinweis.warn{color:var(--amber-text)}
+/* Prüfung der Tabelle (04.12.2026) */
+.pruef{margin:0 16px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:12.5px}
+.pruef.warn{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.pruef>b{display:block;font-size:13px;margin-bottom:6px}
+.pruef ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pruef li{display:grid;grid-template-columns:18px 1fr;gap:6px;color:var(--text-2);line-height:1.45}
+.pruef li span{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:700 10.5px var(--mono);margin-top:1px;background:var(--line);color:var(--text-2)}
+.pruef li.ok span{background:color-mix(in srgb,var(--gut) 22%,transparent);color:var(--gut)}
+.pruef li.warn{color:var(--text)}
+.pruef li.warn span{background:color-mix(in srgb,var(--amber) 28%,transparent);color:var(--amber-text)}
+.vorschau td small{display:block;font:500 10.5px var(--mono);color:var(--text-3)}
+.vorschau td.falsch{color:var(--neg)}
+.vorschau td.falsch small{color:var(--neg)}
+.vorschau .nr{color:var(--text-3);font:500 11px var(--mono);text-align:right}
+.vorschau tr.fehl td{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.vorschau tr.trenn td{font-weight:700;color:var(--text-2);background:var(--surface)}
 .regeln{padding:0 16px 14px;display:grid;gap:8px}
 .regeln .zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .regeln .regel{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line-strong);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
@@ -517,13 +533,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 
   <section id="start" class="glass ablage" tabindex="0" role="button" aria-label="Excel-Datei wählen oder hier ablegen">
     <h2>Excel-Datei hier ablegen</h2>
-    <p>oder klicken, um eine Datei zu wählen (.xlsx, .xls, .ods oder .csv). Die Spalten werden automatisch erkannt und lassen sich danach von Hand zuordnen. Typische Spalten:</p>
+    <p>oder klicken, um eine Datei zu wählen (.xlsx, .xls, .ods oder .csv). Die Spalten werden automatisch erkannt und lassen sich danach von Hand zuordnen; bei CSV auch Trennzeichen und Zeichensatz, bei Beträgen deutsches oder englisches Zahlenformat. Was nicht plausibel aussieht, meldet die Prüfung nach dem Einlesen. Typische Spalten:</p>
     <div class="spalten"><span>Datum</span><span>Betrag</span><span>oder Einnahme / Ausgabe</span><span>Kategorie</span><span>Beschreibung</span><span>Empfänger</span></div>
     <p>Ausgaben dürfen negativ sein (wie im Kontoauszug) oder in einer eigenen Spalte stehen. Ohne Kategorie-Spalte ordnet der Budgetplaner nach Stichworten zu.</p>
   </section>
 
   <details class="zuord glass" id="zuord" hidden>
     <summary>Datei und Spalten <small id="zInfo"></small></summary>
+    <div class="pruef" id="zPruef" aria-live="polite"></div>
     <div class="zgrid" id="zGrid"></div>
     <p class="hinweis" id="zHinweis"></p>
     <div class="vorschau" id="zVorschau"></div>
@@ -781,6 +798,45 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (typeof v === 'boolean') return v ? 'ja' : 'nein';
     return v == null ? '' : String(v).trim();
   }
+  /* Zahlen- und Datumsformat (04.12.2026): einmal je Datei erkennen statt je Wert raten.
+     Mehrdeutig ist nur „1.234“ bzw. „1,234“ – das entscheidet das Format der übrigen Werte derselben Datei.
+     ZF: 'de' = 1.234,56 · 'en' = 1,234.56 · '' = wie früher (deutsch). DF: 'dmy' = 31.12.2026 · 'mdy' = 12/31/2026. */
+  var ZF = '', DF = '', FMT = null;
+  function zahlArt(v){
+    if (typeof v !== 'string') return '';
+    var s = v.replace(/[\s  '€]|EUR/gi, '').replace(/^[(+-]|[-)]$|[sShH]$/g, '');
+    if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return '';
+    var k = s.split(',').length - 1, p = s.split('.').length - 1;
+    if (k && p) return s.lastIndexOf(',') > s.lastIndexOf('.') ? 'de' : 'en';
+    if (k > 1) return 'en';
+    if (p > 1) return 'de';
+    if (k) return /^\d{1,3},\d{3}$/.test(s) ? '?' : 'de';
+    if (p) return /^\d{1,3}\.\d{3}$/.test(s) ? '?' : 'en';
+    return '';
+  }
+  function datumArt(v){
+    var m = typeof v === 'string' && v.trim().match(/^(\d{1,2})([\/-])(\d{1,2})\2\d{2,4}(?!\d)/);
+    if (!m) return '';
+    return +m[1] > 12 && +m[3] <= 12 ? 'dmy' : +m[3] > 12 && +m[1] <= 12 ? 'mdy' : '?';
+  }
+  function formateErkennen(){
+    var m = S.map, rows = S.roh ? S.roh.slice(S.kopfZeile + 1) : [];
+    var z = { de:0, en:0, '?':0, bsp:{ de:[], en:[] }, zahlen:0 }, d = { dmy:0, mdy:0, '?':0 };
+    var sp = ['betrag', 'einnahme', 'ausgabe', 'kontostand'].map(function(k){ return m[k]; }).filter(function(i){ return i >= 0; });
+    rows.forEach(function(r){
+      if (!r) return;
+      sp.forEach(function(i){
+        var v = r[i];
+        if (typeof v === 'number') { z.zahlen++; return; }
+        var a = zahlArt(v); if (!a) return;
+        z[a]++; if (z.bsp[a] && z.bsp[a].length < 3 && z.bsp[a].indexOf(v) < 0) z.bsp[a].push(v);
+      });
+      if (m.datum >= 0) { var a = datumArt(r[m.datum]); if (a) d[a]++; }
+    });
+    ZF = S.zf === 'de' || S.zf === 'en' ? S.zf : z.en > z.de ? 'en' : z.de ? 'de' : '';
+    DF = S.df === 'dmy' || S.df === 'mdy' ? S.df : d.mdy > d.dmy ? 'mdy' : d.dmy ? 'dmy' : '';
+    FMT = { z:z, d:d };
+  }
   function zahl(v){
     if (typeof v === 'number') return isFinite(v) ? v : null;
     var s = String(v || '').replace(/[\s  ']/g, '').replace(/€|EUR/gi, '');
@@ -793,8 +849,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
     var k = s.lastIndexOf(','), p = s.lastIndexOf('.');
     if (k >= 0 && p >= 0) s = k > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-    else if (k >= 0) s = (s.split(',').length > 2 ? s.replace(/,/g, '') : s.replace(',', '.'));
-    else if (p >= 0 && (s.split('.').length > 2 || /^\d{1,3}\.\d{3}$/.test(s))) s = s.replace(/\./g, '');
+    else if (k >= 0) s = (s.split(',').length > 2 || (ZF === 'en' && /^\d{1,3},\d{3}$/.test(s)) ? s.replace(/,/g, '') : s.replace(',', '.'));
+    else if (p >= 0 && (s.split('.').length > 2 || (ZF !== 'en' && /^\d{1,3}\.\d{3}$/.test(s)))) s = s.replace(/\./g, '');
+    if (s.split('.').length > 2) return null;
     var n = parseFloat(s);
     return isFinite(n) ? (neg ? -n : n) : null;
   }
@@ -805,7 +862,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     }
     var s = String(v || '').trim(), m;
     if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return gueltig(+m[1], +m[2], +m[3]);
-    if ((m = s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/))) { var y = +m[3]; if (y < 100) y += y > 70 ? 1900 : 2000; return gueltig(y, +m[2], +m[1]); }
+    if ((m = s.match(/^(\d{1,2})([.\/-])(\d{1,2})\2(\d{2,4})(?!\d)/))) { var y = +m[4]; if (y < 100) y += y > 70 ? 1900 : 2000; return DF === 'mdy' && m[2] !== '.' ? gueltig(y, +m[1], +m[3]) : gueltig(y, +m[3], +m[1]); }
     if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return gueltig(+m[1], +m[2], +m[3]);
     return null;
   }
@@ -930,6 +987,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function bilden(){
     ALLE = []; BWEG = []; UEBERSPRUNGEN = 0; VZ_HINWEIS = ''; KONTEN = []; UMB = 0; KST = []; SPLIT = 0; UMBL = [];
     if (!S.roh) return;
+    formateErkennen();
     var m = S.map, rows = S.roh.slice(S.kopfZeile + 1);
     var kontenSet = {};
     rows.forEach(function(r){ var k = r && feld(r, m.konto); if (k) kontenSet[k] = 1; });
@@ -1047,15 +1105,19 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function dateiLesen(f){
     if (!f) return;
     if (!window.XLSX) { toast('Die Excel-Bibliothek fehlt – bitte die Seite neu laden.'); return; }
-    var csv = /\.(csv|txt)$/i.test(f.name);
+    var csv = /\.(csv|txt|tsv)$/i.test(f.name), info = null;
     var rd = new FileReader();
     rd.onerror = function(){ toast('Die Datei ließ sich nicht lesen.'); };
     rd.onload = function(){
       try {
+        var bytes = new Uint8Array(rd.result);
+        /* Auch eine „.xls“, die in Wahrheit Text ist (manche Banken), als CSV lesen. */
+        if (!csv && !/^(PK|\xD0\xCF|<)/.test(String.fromCharCode(bytes[0], bytes[1])) && istText(bytes)) csv = true;
         if (csv) {
-          var bytes = new Uint8Array(rd.result), text = new TextDecoder('utf-8').decode(bytes);
-          if (text.indexOf('�') >= 0) text = new TextDecoder('windows-1252').decode(bytes);
-          MAPPE = XLSX.read(text, { type:'string', raw:true });
+          var c = csvLesen(bytes);
+          if (!c.rows.length) throw new Error('leer');
+          info = { trenn:c.trenn, kodierung:c.kodierung, abw:c.abw, spalten:c.spalten };
+          MAPPE = { SheetNames:['CSV'], Sheets:{ CSV:XLSX.utils.aoa_to_sheet(c.rows) } };
         } else MAPPE = XLSX.read(rd.result, { type:'array', cellDates:true });
       } catch(e){ toast('Das ist keine lesbare Excel- oder CSV-Datei.'); return; }
       var blatt = MAPPE.SheetNames.reduce(function(best, n){
@@ -1063,12 +1125,86 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         var z = ref ? ref.e.r - ref.s.r : -1;
         return z > best.z ? { n:n, z:z } : best;
       }, { n:MAPPE.SheetNames[0], z:-1 }).n;
-      S.datei = { name:f.name, zeit:Date.now(), blaetter:MAPPE.SheetNames.slice(0, 40) };
+      S.datei = { name:f.name, zeit:Date.now(), blaetter:MAPPE.SheetNames.slice(0, 40), csv:info };
       blattLaden(blatt, true);
-      $('#zuord').open = !ALLE.length;   /* nur aufklappen, wenn die Zuordnung nicht von selbst klappt */
+      /* Nur aufklappen, wenn die Zuordnung nicht von selbst klappt oder die Prüfung etwas findet –
+         dann auch die Einstellungen öffnen, damit die Hinweise nicht übersehen werden. */
+      var warn = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
+      $('#zuord').open = !ALLE.length || warn > 0;
+      if (warn && ALLE.length && $('#einstPanel').hidden && !$('#bEinst').hidden) $('#bEinst').click();
     };
     rd.readAsArrayBuffer(f);
   }
+
+  /* ───────── CSV lesen (04.12.2026) ─────────
+     Zeichensatz: BOM (UTF-8/UTF-16), sonst UTF-8, wenn gültig, sonst Windows-1252 (ANSI, typisch für deutsche Banken).
+     Trennzeichen: das von ; , Tab |, mit dem die ersten Zeilen am gleichmäßigsten in Spalten zerfallen. Anführungszeichen werden beachtet. */
+  function istText(b){
+    var n = Math.min(b.length, 2000), bin = 0;
+    for (var i = 0; i < n; i++) if (b[i] < 9 || (b[i] > 13 && b[i] < 32)) bin++;
+    return n > 0 && (bin / n < .01 || utf16(b));
+  }
+  function utf16(b){
+    var n = Math.min(b.length, 400) & ~1, ger = 0, ung = 0;
+    for (var i = 0; i < n; i += 2) { if (b[i] === 0) ger++; if (b[i + 1] === 0) ung++; }
+    return ung > n / 4 ? 'utf-16le' : ger > n / 4 ? 'utf-16be' : '';
+  }
+  function dekodieren(b){
+    if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) return { t:new TextDecoder('utf-8').decode(b.subarray(3)), k:'UTF-8' };
+    if (b[0] === 0xFF && b[1] === 0xFE) return { t:new TextDecoder('utf-16le').decode(b.subarray(2)), k:'UTF-16' };
+    if (b[0] === 0xFE && b[1] === 0xFF) return { t:new TextDecoder('utf-16be').decode(b.subarray(2)), k:'UTF-16' };
+    var u = utf16(b); if (u) return { t:new TextDecoder(u).decode(b), k:'UTF-16' };
+    try { return { t:new TextDecoder('utf-8', { fatal:true }).decode(b), k:'UTF-8' }; }
+    catch(e){ return { t:new TextDecoder('windows-1252').decode(b), k:'Windows-1252 (ANSI)' }; }
+  }
+  function csvZerlegen(t, sep, max){
+    var rows = [], row = [], f = '', q = false, i = 0, n = t.length;
+    while (i < n) {
+      var c = t[i];
+      if (q) {
+        if (c === '"') { if (t[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+        f += c; i++; continue;
+      }
+      if (c === '"' && f.trim() === '') { q = true; f = ''; i++; continue; }
+      if (c === sep) { row.push(f); f = ''; i++; continue; }
+      if (c === '\r' || c === '\n') {
+        row.push(f); f = ''; rows.push(row); row = [];
+        if (c === '\r' && t[i + 1] === '\n') i++;
+        i++;
+        if (max && rows.length >= max) return rows;
+        continue;
+      }
+      f += c; i++;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function csvLesen(b){
+    var d = dekodieren(b), t = d.t, sep = '', m = t.match(/^\s*"?sep=(.)"?[^\S\r\n]*\r?\n/i);
+    if (m) { sep = m[1]; t = t.slice(m[0].length); }   /* Excel-Hinweis „sep=;“ in der ersten Zeile */
+    if (!sep) {
+      var best = { p:-1, s:';' };
+      [';', '\t', ',', '|'].forEach(function(s){
+        var r = csvZerlegen(t, s, 40).filter(function(x){ return x.some(function(c){ return c.trim() !== ''; }); });
+        if (!r.length) return;
+        var cnt = {}; r.forEach(function(x){ cnt[x.length] = (cnt[x.length] || 0) + 1; });
+        var modus = 1, h = 0; Object.keys(cnt).forEach(function(k){ if (cnt[k] > h || (cnt[k] === h && +k > modus)) { h = cnt[k]; modus = +k; } });
+        if (modus < 2) return;
+        var p = h / r.length * 10 + Math.min(modus, 30) / 30;   /* zuerst gleichmäßig, dann mehr Spalten */
+        if (p > best.p) best = { p:p, s:s };
+      });
+      sep = best.s;
+    }
+    var rows = csvZerlegen(t, sep).map(function(r){ return r.map(function(c){ return c.trim(); }); });
+    while (rows.length && !rows[rows.length - 1].some(function(c){ return c !== ''; })) rows.pop();
+    /* Spaltenzahl der meisten Zeilen; abweichende Zeilen deuten auf ein falsches Trennzeichen oder kaputte Anführungszeichen. */
+    var cnt = {}, modus = 0, h = 0;
+    rows.forEach(function(r){ if (r.some(function(c){ return c !== ''; })) cnt[r.length] = (cnt[r.length] || 0) + 1; });
+    Object.keys(cnt).forEach(function(k){ if (cnt[k] > h) { h = cnt[k]; modus = +k; } });
+    var abw = []; rows.forEach(function(r, i){ if (r.length !== modus && abw.length < 2000 && r.some(function(c){ return c !== ''; })) abw.push(i); });
+    return { rows:rows, trenn:sep, kodierung:d.k, abw:abw, spalten:modus };
+  }
+  function trennName(s){ return { ';':'Semikolon', ',':'Komma', '\t':'Tabulator', '|':'senkrechter Strich' }[s] || '„' + s + '“'; }
   function blattLaden(name, neu){
     var ws = MAPPE.Sheets[name];
     var rows = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'', blankrows:true }).slice(0, 25000)
@@ -1077,15 +1213,133 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     S.roh = rows;
     S.kopfZeile = kopfFinden(rows);
     autoZuordnen();
-    if (neu) S.vz = 'auto';
+    if (neu) { S.vz = 'auto'; S.zf = 'auto'; S.df = 'auto'; }
     S.zeitraum = 'alles'; S.monat = null; S.kz = {};
     allesNeu();
-    if (ALLE.length) toast(ALLE.length + ' Buchungen aus „' + S.datei.name + '“ eingelesen.');
+    var warn = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
+    if (ALLE.length && warn) toast(ALLE.length + ' Buchungen eingelesen – ' + (warn === 1 ? 'ein Hinweis' : warn + ' Hinweise') + ' zur Prüfung unter „Datei und Spalten“.');
+    else if (ALLE.length) toast(ALLE.length + ' Buchungen aus „' + S.datei.name + '“ eingelesen.');
     else toast('Keine Buchungen erkannt – bitte Datum und Betrag unter „Datei und Spalten“ zuordnen.');
+  }
+
+  /* ───────── Import prüfen (04.12.2026) ─────────
+     Prüft die eingelesene Tabelle auf Plausibilität, statt still falsch zu rechnen:
+     passt der Inhalt jeder zugeordneten Spalte zu ihrer Rolle, sind Zahlen- und Datumsformat eindeutig,
+     stimmen die Beträge mit dem Kontostand überein? Ergebnis: PRUEF = [{ a:'ok'|'info'|'warn', t:'…' }]. */
+  var PRUEF = [], FEHLZ = {};
+  var ZAHLROLLEN = { betrag:1, einnahme:1, ausgabe:1, kontostand:1 }, TEXTROLLEN = { text:1, partei:1, kategorie:1, unterkategorie:1, konto:1 };
+  function pct(a, b){ return Math.round(a / b * 100) + ' %'; }
+  function pruefen(){
+    var P = [], m = S.map, h = kopf(), start = S.kopfZeile + 1, rows = S.roh.slice(start);
+    FEHLZ = {};
+    function plus(a, t){ P.push({ a:a, t:t }); }
+    function name(i){ return '„' + h[i] + '“ (' + spaltenName(i) + ')'; }
+    var c = S.datei && S.datei.csv;
+    if (c) {
+      plus('info', 'CSV gelesen: Trennzeichen ' + trennName(c.trenn) + ', Zeichensatz ' + c.kodierung + ', ' + c.spalten + ' Spalten.');
+      var abw = (c.abw || []).filter(function(i){ return i >= start; }).length;
+      if (S.kopfZeile >= 0 && (c.abw || []).indexOf(S.kopfZeile) >= 0) plus('warn', 'Die Überschrift hat eine andere Spaltenzahl als die Daten (' + c.spalten + ' Spalten). Oft steckt ein Dezimalkomma ohne Anführungszeichen in einer Komma-getrennten Datei – dann sind die Beträge zerteilt. Am besten die Datei mit Semikolon exportieren.');
+      if (abw) plus('warn', abw + (abw === 1 ? ' Zeile hat' : ' Zeilen haben') + ' eine andere Spaltenzahl als die übrigen – vielleicht ein Trennzeichen im Text ohne Anführungszeichen. Diese Zeilen bitte in der Vorschau ansehen.');
+    }
+    if (S.kopfZeile < 0) plus('warn', 'Keine Überschriftenzeile gefunden – die Spalten wurden nach dem Inhalt erraten. Bitte die Zuordnung prüfen.');
+    /* Spalte doppelt belegt */
+    var belegt = {};
+    ROLLEN.forEach(function(r){ var i = m[r.k]; if (i >= 0) (belegt[i] = belegt[i] || []).push(r.n.replace(/ \(.*\)/, '')); });
+    Object.keys(belegt).forEach(function(i){ if (belegt[i].length > 1) plus('warn', 'Spalte ' + name(+i) + ' ist mehrfach zugeordnet: ' + belegt[i].join(', ') + '.'); });
+    /* Inhalt je Spalte */
+    var gefuellt = rows.filter(function(r){ return r && r.some(function(x){ return x !== '' && x != null; }); });
+    function pruefSpalte(i, fn){
+      var n = 0, ok = 0, bad = [];
+      gefuellt.forEach(function(r, j){ var v = r[i]; if (v === '' || v == null) return; n++; if (fn(v)) ok++; else if (bad.length < 3) bad.push(v); });
+      return { n:n, ok:ok, bad:bad };
+    }
+    ROLLEN.forEach(function(r){
+      var i = m[r.k]; if (i == null || i < 0) return;
+      var rn = r.n.replace(/ \(.*\)/, ''), e;
+      if (r.k === 'datum') {
+        e = pruefSpalte(i, function(v){ return !!datum(v); });
+        if (!e.n) plus('warn', 'Die Datumsspalte ' + name(i) + ' ist leer.');
+        else if (e.ok / e.n < .9) plus('warn', 'In der Datumsspalte ' + name(i) + ' sind nur ' + pct(e.ok, e.n) + ' der Werte ein Datum (z. B. „' + e.bad.map(String).join('“, „') + '“). Passt die Zuordnung?');
+      } else if (ZAHLROLLEN[r.k]) {
+        e = pruefSpalte(i, function(v){ return zahl(v) != null; });
+        if (e.n && e.ok / e.n < .9) plus('warn', 'In der Spalte ' + name(i) + ' (' + rn + ') sind nur ' + pct(e.ok, e.n) + ' der Werte eine Zahl (z. B. „' + e.bad.map(String).join('“, „') + '“). Passt die Zuordnung?');
+        else if (e.n) {
+          var dat = pruefSpalte(i, function(v){ return typeof v === 'string' && !!datum(v) && /\d[.\/-]\d+[.\/-]\d/.test(v); });
+          if (dat.ok / dat.n > .5) plus('warn', 'Die Spalte ' + name(i) + ' (' + rn + ') sieht nach Datumswerten aus, nicht nach Beträgen.');
+          var nk = pruefSpalte(i, function(v){ var z = zahl(v); return z == null || Math.abs(z * 100 - Math.round(z * 100)) < 1e-6; });
+          if (nk.n && (nk.n - nk.ok) / nk.n > .05) plus('warn', (nk.n - nk.ok) + ' Werte in ' + name(i) + ' haben mehr als zwei Nachkommastellen (z. B. „' + nk.bad.map(String).join('“, „') + '“) – sind Tausender- und Dezimaltrennzeichen vertauscht? Unter „Zahlenformat“ lässt es sich festlegen.');
+          var gross = pruefSpalte(i, function(v){ var z = zahl(v); return z == null || Math.abs(z) < 1e7; });
+          if (gross.n - gross.ok) plus('warn', (gross.n - gross.ok) + ' Werte in ' + name(i) + ' sind 10 Millionen oder mehr (z. B. „' + gross.bad.map(String).join('“, „') + '“) – vermutlich eine Kontonummer oder ID statt eines Betrags.');
+        }
+      } else if (TEXTROLLEN[r.k]) {
+        e = pruefSpalte(i, function(v){ return !(typeof v === 'number' || zahl(v) != null || datum(v)); });
+        if (e.n >= 5 && e.ok / e.n < .2) plus('warn', 'Die Spalte ' + name(i) + ' (' + rn + ') enthält fast nur Zahlen oder Datumswerte – passt die Zuordnung?');
+      }
+    });
+    /* Zahlenformat */
+    var z = FMT && FMT.z;
+    if (z && (m.betrag >= 0 || m.einnahme >= 0 || m.ausgabe >= 0)) {
+      var fn = { de:'deutsch (1.234,56)', en:'englisch (1,234.56)' };
+      var fest = S.zf === 'de' || S.zf === 'en';
+      if (z.de && z.en) plus('warn', 'Die Beträge mischen zwei Zahlenformate: ' + z.de + '× deutsch (z. B. „' + z.bsp.de.join('“, „') + '“) und ' + z.en + '× englisch (z. B. „' + z.bsp.en.join('“, „') + '“). Gelesen wird ' + fn[ZF] + (fest ? ' (fest eingestellt).' : ', weil es überwiegt.'));
+      else if (ZF) plus('ok', 'Zahlenformat ' + fn[ZF] + (fest ? ' (fest eingestellt)' : ' erkannt') + (z['?'] ? '; danach gelesen: ' + z['?'] + ' mehrdeutige Werte wie „1.234“.' : '.'));
+      else if (z['?']) plus('warn', z['?'] + ' Beträge wie „1.234“ sind mehrdeutig und die Datei verrät das Format nicht – gelesen als deutsch, also „1.234“ = 1234 Euro. Unter „Zahlenformat“ lässt es sich festlegen.');
+      else if (z.zahlen) plus('ok', 'Beträge liegen als Zahlen vor – kein Trennzeichen zu raten.');
+    }
+    /* Datumsformat */
+    var d = FMT && FMT.d;
+    if (d && m.datum >= 0) {
+      if (d.dmy && d.mdy) plus('warn', 'Die Datumswerte mischen Tag/Monat (' + d.dmy + '×) und Monat/Tag (' + d.mdy + '×). Gelesen wird ' + (DF === 'mdy' ? 'Monat/Tag/Jahr' : 'Tag/Monat/Jahr') + ' – unter „Datumsformat“ lässt es sich festlegen.');
+      else if (DF === 'mdy') plus('info', 'Datum im US-Format erkannt (Monat/Tag/Jahr).');
+      else if (d['?'] && !d.dmy) plus('info', d['?'] + ' Datumswerte wie „03/04/2026“ sind mehrdeutig – gelesen als Tag/Monat/Jahr.');
+    }
+    /* Zeitraum und Datum in der Zukunft */
+    if (ALLE.length) {
+      var grenze = isoAus(new Date(Date.now() + 45 * 864e5));
+      var zuk = ALLE.filter(function(x){ return x.d > grenze; });
+      if (zuk.length) plus('warn', zuk.length + (zuk.length === 1 ? ' Buchung liegt' : ' Buchungen liegen') + ' mehr als 45 Tage in der Zukunft (z. B. ' + datDe(zuk[0].d) + ') – stimmt das Datumsformat?');
+      var alt = ALLE.filter(function(x){ return x.d < '2000-01-01'; });
+      if (alt.length) plus('warn', alt.length + (alt.length === 1 ? ' Buchung ist' : ' Buchungen sind') + ' älter als das Jahr 2000 (z. B. ' + datDe(alt[0].d) + ') – stimmt die Datumsspalte?');
+      plus('ok', ALLE.length + ' Buchungen von ' + datDe(ALLE[0].d) + ' bis ' + datDe(ALLE[ALLE.length - 1].d) + '.');
+    }
+    /* Beträge gegen den Kontostand: Stand vorher + Betrag = Stand nachher (Datei auf- oder absteigend sortiert). */
+    if (m.kontostand >= 0 && m.betrag >= 0) {
+      var je = {}, paare = 0, passt = 0;
+      rows.forEach(function(r){
+        if (!r || /^(orig|teil|rest)/.test(feld(r, m.split).toLowerCase())) return;
+        var b = zahl(r[m.betrag]), k = zahl(r[m.kontostand]);
+        if (b == null || k == null) return;
+        (je[feld(r, m.konto)] = je[feld(r, m.konto)] || []).push({ b:b, k:k });
+      });
+      Object.keys(je).forEach(function(a){
+        var L = je[a];
+        for (var i = 1; i < L.length; i++) {
+          paare++;
+          var x = L[i - 1], y = L[i];
+          if ([y.b, -y.b].some(function(b){ return Math.abs(x.k + b - y.k) < .015; }) || [x.b, -x.b].some(function(b){ return Math.abs(y.k + b - x.k) < .015; })) passt++;
+        }
+      });
+      if (paare >= 5) {
+        if (passt / paare >= .9) plus('ok', 'Beträge und Kontostand passen zusammen (' + pct(passt, paare) + ' der Zeilen) – die Beträge sind richtig gelesen.');
+        else if (passt / paare < .5) plus('warn', 'Beträge und Kontostand passen nur bei ' + pct(passt, paare) + ' der Zeilen zusammen. Stimmen die Spalten für Betrag und Kontostand und das Zahlenformat?');
+        else plus('info', 'Beträge und Kontostand passen bei ' + pct(passt, paare) + ' der Zeilen zusammen (Lücken oder Vormerkungen sind normal).');
+      }
+    }
+    /* Übersprungene Zeilen merken, damit die Vorschau sie zeigen kann */
+    if (m.datum >= 0) rows.forEach(function(r, j){
+      if (!r || !r.some(function(x){ return x !== '' && x != null; })) return;
+      var bOk = [m.betrag, m.einnahme, m.ausgabe].some(function(i){ return i >= 0 && zahl(r[i]) != null; });
+      if (!datum(r[m.datum]) || !bOk) FEHLZ[start + j] = 1;
+    });
+    var nf = Object.keys(FEHLZ).length;
+    if (nf && nf <= gefuellt.length * .2) plus('info', nf + (nf === 1 ? ' Zeile ohne lesbares Datum oder Betrag wird' : ' Zeilen ohne lesbares Datum oder Betrag werden') + ' übersprungen (oft Summen- oder Leerzeilen) – sie stehen unten in der Vorschau.');
+    else if (nf) plus('warn', nf + ' Zeilen (' + pct(nf, gefuellt.length) + ') haben kein lesbares Datum oder keinen Betrag und werden übersprungen – sie stehen unten in der Vorschau.');
+    PRUEF = P;
   }
 
   /* ───────── Zuordnung anzeigen ───────── */
   function zuordnungZeigen(){
+    pruefen();
     var h = kopf(), z = [];
     if (S.datei && S.datei.blaetter && S.datei.blaetter.length > 1) {
       z.push('<label><b>Blatt</b><select data-z="blatt"' + (MAPPE ? '' : ' disabled title="Zum Wechseln die Datei neu laden"') + '>' + S.datei.blaetter.map(function(n){ return '<option' + (n === S.datei.blatt ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>');
@@ -1098,9 +1352,16 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       z.push('<label><b>' + esc(r.n) + '</b><select data-rolle="' + r.k + '">' + o + '</select></label>');
     });
     z.push('<label><b>Vorzeichen</b><select data-z="vz">' + [['auto','automatisch erkennen'],['vorzeichen','minus = Ausgabe'],['umgekehrt','plus = Ausgabe'],['typ','aus Spalte „Art“'],['ausgaben','alles sind Ausgaben']].map(function(o){ return '<option value="' + o[0] + '"' + (S.vz === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
+    var zfE = { de:'deutsch', en:'englisch' }[ZF] || 'deutsch', dfE = DF === 'mdy' ? 'Monat/Tag' : 'Tag/Monat';
+    z.push('<label><b>Zahlenformat</b><select data-z="zf">' + [['auto','automatisch (' + zfE + ')'],['de','deutsch: 1.234,56'],['en','englisch: 1,234.56']].map(function(o){ return '<option value="' + o[0] + '"' + ((S.zf || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
+    z.push('<label><b>Datumsformat</b><select data-z="df">' + [['auto','automatisch (' + dfE + ')'],['dmy','Tag/Monat/Jahr: 31.12.2026'],['mdy','Monat/Tag/Jahr: 12/31/2026']].map(function(o){ return '<option value="' + o[0] + '"' + ((S.df || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
     $('#zGrid').innerHTML = z.join('');
+    var nw = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
+    $('#zPruef').innerHTML = '<b>Prüfung der Tabelle' + (nw ? ' · ' + nw + (nw === 1 ? ' Hinweis' : ' Hinweise') : ' · alles plausibel') + '</b>'
+      + '<ul>' + PRUEF.map(function(p){ return '<li class="' + p.a + '"><span aria-hidden="true">' + ({ ok:'✓', warn:'!', info:'i' })[p.a] + '</span>' + esc(p.t) + '</li>'; }).join('') + '</ul>';
+    $('#zPruef').className = 'pruef' + (nw ? ' warn' : '');
     var fehlt = S.map.datum < 0 ? 'Datum' : (S.map.betrag < 0 && S.map.einnahme < 0 && S.map.ausgabe < 0) ? 'Betrag' : '';
-    var hin = fehlt ? 'Bitte die Spalte für ' + fehlt + ' zuordnen.' : ALLE.length + ' Buchungen erkannt' + (UEBERSPRUNGEN ? ' · ' + UEBERSPRUNGEN + ' Zeilen ohne Datum oder Betrag übersprungen (z. B. Summen- oder Leerzeilen)' : '') + '.';
+    var hin = fehlt ? 'Bitte die Spalte für ' + fehlt + ' zuordnen.' : ALLE.length + ' Buchungen erkannt.';
     if (VZ_HINWEIS) hin += ' ' + VZ_HINWEIS;
     if (SPLIT) hin += ' ' + SPLIT + (SPLIT === 1 ? ' aufgeteilte Buchung' : ' aufgeteilte Buchungen') + ' nur über ihre Teile gezählt (Split-Typ „Original“ ausgelassen).';
     if (UMB) hin += ' ' + UMB + (UMB === 1 ? ' Umbuchung' : ' Umbuchungen') + ' zwischen eigenen Konten ' + (S.ohneUmb ? 'ausgenommen' : 'mitgezählt') + '.';
@@ -1109,9 +1370,30 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#zInfo').textContent = (S.datei ? S.datei.name + (S.datei.blatt ? ' · Blatt „' + S.datei.blatt + '“' : '') + ' · ' : '') + ALLE.length + ' Buchungen';
     /* Vorschau mit Rollen über den Spalten */
     var rolleVon = {}; ROLLEN.forEach(function(r){ if (S.map[r.k] >= 0) rolleVon[S.map[r.k]] = r.n.replace(/ \(.*\)/, ''); });
-    var start = S.kopfZeile + 1, zeilen = S.roh.slice(start, start + 8);
-    $('#zVorschau').innerHTML = '<table><thead><tr>' + h.map(function(n, i){ return '<th>' + esc(n) + (rolleVon[i] ? '<small>' + esc(rolleVon[i]) + '</small>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>'
-      + zeilen.map(function(r){ return '<tr>' + h.map(function(_, i){ var c = r[i]; return '<td>' + esc(c == null ? '' : c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+    /* Unter Datum und Beträgen steht, wie der Wert gelesen wurde; nicht lesbare Werte sind markiert.
+       Dazu bis zu 6 übersprungene Zeilen, damit man sieht, was nicht passt. */
+    var start = S.kopfZeile + 1, nr = [];
+    for (var j = start; j < Math.min(S.roh.length, start + 8); j++) nr.push(j);
+    var fz = Object.keys(FEHLZ).map(Number).filter(function(j){ return j >= start + 8; }).slice(0, 6);
+    var lesen = {};
+    if (S.map.datum >= 0) lesen[S.map.datum] = function(v){ var d = datum(v); return d ? datDe(d) : null; };
+    ['betrag', 'einnahme', 'ausgabe', 'kontostand'].forEach(function(k){ if (S.map[k] >= 0) lesen[S.map[k]] = function(v){ var n = zahl(v); return n == null ? null : n.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:4 }); }; });
+    function zeile(j, fehl){
+      var r = S.roh[j] || [];
+      return '<tr' + (fehl ? ' class="fehl"' : '') + '><td class="nr">' + (j + 1) + '</td>' + h.map(function(_, i){
+        var c = r[i], t = esc(c == null ? '' : c);
+        if (lesen[i] && c !== '' && c != null) {
+          var g = lesen[i](c);
+          if (g == null) return '<td class="falsch" title="nicht lesbar">' + t + '<small>nicht lesbar</small></td>';
+          if (String(g) !== String(c)) t += '<small>' + esc(g) + '</small>';
+        }
+        return '<td>' + t + '</td>';
+      }).join('') + '</tr>';
+    }
+    $('#zVorschau').innerHTML = '<table><thead><tr><th class="nr">Zeile</th>' + h.map(function(n, i){ return '<th>' + esc(n) + (rolleVon[i] ? '<small>' + esc(rolleVon[i]) + '</small>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + nr.map(function(j){ return zeile(j, FEHLZ[j]); }).join('')
+      + (fz.length ? '<tr class="trenn"><td colspan="' + (h.length + 1) + '">Übersprungene Zeilen</td></tr>' + fz.map(function(j){ return zeile(j, true); }).join('') : '')
+      + '</tbody></table>';
     regelnZeigen();
   }
   function regelnZeigen(){
@@ -1124,6 +1406,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (el.dataset.rolle) S.map[el.dataset.rolle] = +el.value;
     else if (el.dataset.z === 'kopf') { S.kopfZeile = +el.value; autoZuordnen(); }
     else if (el.dataset.z === 'vz') S.vz = el.value;
+    else if (el.dataset.z === 'zf') S.zf = el.value;
+    else if (el.dataset.z === 'df') S.df = el.value;
     else if (el.dataset.z === 'blatt' && MAPPE) { blattLaden(el.value, false); return; }
     allesNeu();
   });
