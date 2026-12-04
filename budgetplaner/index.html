@@ -608,6 +608,59 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.filterPanel,.buchPanel{background:var(--surface)}.buchPanel .tab th{background:var(--surface)}}
 @media (prefers-reduced-transparency:reduce){.filterPanel,.buchPanel{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.buchPanel .tab th{background:var(--surface)}}
 /* Bewegung reduzieren (04.12.2026): alle CSS-Übergänge aus; die Skript-Animationen fragen die Einstellung selbst ab */
+/* Handy (04.12.2026): kompakter Kopf, Reiter unten, Tabellen als Karten */
+.kopfMehr{display:none}
+.leiste .sprung button svg,.leiste .sprung button .kurz{display:none}
+@media (max-width:600px){
+  .monLeiste{margin-top:10px}
+  .mo{grid-template-rows:34px 1px 26px auto auto;padding:4px 2px}
+  .mo.alle{grid-template-rows:61px auto auto}
+  .mo.alle span{font-size:18px}
+  .satz{margin:14px 2px 8px;gap:10px}
+  .satz .zusatz{font-size:14.5px;margin-top:6px}
+  .satz dl{gap:8px 18px}
+  .satz dd{font-size:17px}
+  #auswertung:not(.mehrAuf) #satzZahlen>div:nth-child(n+3),#auswertung:not(.mehrAuf) .tagLeiste:not(.aktiv),#auswertung:not(.mehrAuf) #vorab{display:none}
+  .kopfMehr{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 14px;padding:10px 14px;border:2px solid var(--geld);border-radius:14px;background:color-mix(in srgb,var(--geld) 12%,var(--surface));color:var(--text);font:700 14px var(--display);cursor:pointer;text-align:left}
+  .kopfMehr span{flex:1;min-width:0}
+  .kopfMehr b{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--geld);color:var(--void)}
+  .kopfMehr svg{width:20px;height:20px;flex:none;color:var(--geld);transition:transform .2s}
+  #auswertung.mehrAuf .kopfMehr svg{transform:rotate(180deg)}
+  .tagLeiste{margin:0 2px 14px}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .leiste,.leiste.klebt{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:58;margin:0;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid var(--glass-edge,var(--line));background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+  .leiste.klebt::before{display:none}
+  .leiste .sprung{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:none;overflow:visible}
+  .leiste .sprung button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;margin:0;font-size:10.5px;font-weight:700;border:none;border-top:3px solid transparent;color:var(--text-2)}
+  .leiste .sprung button svg{display:block;width:22px;height:22px}
+  .leiste .sprung button .lang{display:none}
+  .leiste .sprung button .kurz{display:block;white-space:nowrap}
+  .leiste .sprung button[aria-selected="true"]{color:var(--geld);border-top-color:var(--geld);background:color-mix(in srgb,var(--geld) 10%,transparent)}
+  .lasche{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+  .toast{bottom:calc(env(safe-area-inset-bottom) + 76px)}
+  table.karten,table.karten tbody,table.karten tfoot{display:block;width:100%}
+  table.karten thead{display:none}
+  table.karten tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  table.karten td{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;border:none;width:auto!important;max-width:none;min-width:0;white-space:normal;font-size:12.5px}
+  table.karten td:first-child{grid-column:1/-1;font-size:14px;font-weight:700}
+  table.karten td[data-l]::before{content:attr(data-l);font:600 11px var(--display);color:var(--text-3);white-space:nowrap}
+  table.karten td:empty{display:none}
+  table.karten tr.gruppe,table.karten tfoot tr{grid-template-columns:1fr auto;background:var(--line);border-radius:10px;border:none;margin-top:8px}
+  table.karten tr.gruppe td,table.karten tfoot td,table.karten tfoot td:first-child{grid-column:auto;font-size:13.5px;background:none}
+  table.karten td.t small{display:block}
+  .scroll:has(table.karten){max-height:none;overflow:visible}
+  .btab.karten tr{grid-template-columns:1fr 104px}
+  .btab.karten tr.auf>td:nth-child(2){flex-direction:column;align-items:stretch}
+  .btab.karten tr.auf>td:nth-child(2) input{width:100%}
+  .btab.karten tr.auf>td:nth-child(2)::before{display:none}
+  .btab.karten td:has(.spur){grid-column:1/-1;display:block}
+  .btab.karten td:has(.spur)::before{display:none}
+  .btab.karten tr.auf>td:first-child{grid-column:auto;align-items:center;justify-content:flex-start}
+  .btab.karten tr.firma td,.btab.karten tr.einzel td{background:none;padding-left:0}
+  .btab.karten tr.firma,.btab.karten tr.einzel{grid-template-columns:1fr auto auto;background:color-mix(in srgb,var(--line) 45%,transparent);padding-left:18px}
+  .btab.karten tr.firma td:first-child,.btab.karten tr.einzel td:first-child{grid-column:auto;font-size:12.5px;font-weight:600;padding-left:0}
+  .btab.karten tfoot tr{grid-template-columns:1fr auto auto}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -655,6 +708,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       <span class="sp"></span>
       <dl id="satzZahlen"></dl>
     </section>
+    <button type="button" class="kopfMehr" id="kopfMehr" aria-expanded="false" aria-controls="satzZahlen tagLeiste vorab"><span id="kopfMehrT">Mehr: Fixkosten, Sparquote, Tags</span><b id="kopfMehrN" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="tagLeiste" id="tagLeiste" role="group" aria-label="Nach Tag filtern"></div>
     <div class="vorab" id="vorab" hidden>
       <label class="schalt"><input type="checkbox" id="vorabAn" role="switch"> <span id="vorabT"></span></label>
@@ -2846,7 +2900,32 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       + '<div><dt>Davon fest</dt><dd>' + eur0(zyk) + '</dd></div>'
       + '<div><dt>Sparquote</dt><dd>' + proz(ein > 0 ? saldo / ein : NaN) + '</dd></div>';
   }
+  /* Handy (04.12.2026): „Mehr“ im Kopf und Tabellen als Karten. Läuft nach jedem Zeichnen. */
+  function nachZeichnen(){
+    var aw = $('#auswertung'), vorabDa = !$('#vorab').hidden;
+    var was = ['Fixkosten', 'Sparquote', 'Tags'].concat(vorabDa ? ['Erwartetes'] : []);
+    var aktiv = (S.tagF ? 1 : 0) + (vorabDa && S.vorab ? 1 : 0);
+    var auf = aw.classList.contains('mehrAuf');
+    $('#kopfMehrT').textContent = auf ? 'Weniger zeigen' : 'Mehr: ' + was.join(', ');
+    $('#kopfMehrN').hidden = !aktiv || auf; $('#kopfMehrN').textContent = aktiv + ' aktiv';
+    $('#kopfMehr').setAttribute('aria-expanded', String(auf));
+    kartenTabellen();
+  }
+  function kartenTabellen(){
+    document.querySelectorAll('#dKonten table, #dFix table, #dTabelle table, #dBudget table').forEach(function(t){
+      var kopf = [], i = 0;
+      t.querySelectorAll('thead th').forEach(function(th){ var n = +th.getAttribute('colspan') || 1; var txt = (th.firstChild && th.firstChild.nodeType === 3 ? th.firstChild.textContent : th.textContent).trim(); for (var k = 0; k < n; k++) kopf[i++] = txt; });
+      t.classList.add('karten');
+      t.querySelectorAll('tbody tr:not(.gruppe):not(.firma):not(.einzel)').forEach(function(tr){
+        var j = 0;
+        Array.prototype.forEach.call(tr.children, function(td){ if (kopf[j] && j) td.dataset.l = kopf[j]; j += +td.getAttribute('colspan') || 1; });
+      });
+    });
+  }
   function zeichnen(){
+    zeichnenKern(); nachZeichnen();
+  }
+  function zeichnenKern(){
     TIPS = []; CACHE = {};
     laschen();
     var zrT = $('#zeitraum').selectedOptions[0];
@@ -2919,12 +2998,25 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   $('#ebene').addEventListener('change', function(e){ S.ebene = e.target.value; KAT_AKTIV = null; allesNeu(); });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#art').addEventListener('change', function(e){ S.art = e.target.value; KAT_AKTIV = null; speichern(); zeichnen(); });
+  new MutationObserver(function(){ kartenTabellen(); }).observe($('#dBudget'), { childList:true });
+  $('#kopfMehr').addEventListener('click', function(){ $('#auswertung').classList.toggle('mehrAuf'); nachZeichnen(); });
   $('#artWahl').addEventListener('click', function(e){ var b = e.target.closest('[data-art]'); if (!b) return; S.art = b.dataset.art; $('#art').value = S.art; KAT_AKTIV = null; speichern(); zeichnen(); });
   $('#vorabAn').addEventListener('change', function(e){ S.vorab = e.target.checked; speichern(); zeichnen(); });
   $('#vorabListe').addEventListener('change', function(e){ var c = e.target.closest('[data-vorab]'); if (!c) return; if (c.checked) delete S.vorabAus[c.dataset.vorab]; else S.vorabAus[c.dataset.vorab] = 1; speichern(); var auf = $('#vorabD').open; zeichnen(); $('#vorabD').open = auf; });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
   /* Monatsbuch (02.12.2026): Tabs statt einklappbarer Abschnitte. Je Tab eine Ansicht; Wechsel zeichnet neu,
      weil Diagramme in verborgenen Tabs keine Breite haben. Gruppen und Spalten liegen hinter ⚙. */
+  /* Handy (04.12.2026): Reiter als feste Leiste unten, mit Symbol und kurzem Wort */
+  var TAB_KURZ = { fix:'Feste' };
+  var TAB_ICON = {
+    ueberblick:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    ausgaben:'<path d="M12 4v13M6.5 11.5L12 17l5.5-5.5"/><path d="M5 20h14"/>',
+    ein:'<path d="M12 20V7M6.5 12.5L12 7l5.5 5.5"/><path d="M5 4h14"/>',
+    fix:'<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/>',
+    budget:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    verlauf:'<path d="M3.5 19.5h17"/><path d="M5 15l4.5-5 4 3.5L20 6"/>'
+  };
+  var HANDY = window.matchMedia('(max-width:600px)');
   var GRUPPEN = [
     ['ueberblick', 'Überblick', ['#kontoSeite', '#blickKarte', '#dMonDetail', '#dKonten']],
     ['ausgaben', 'Ausgaben', ['#dKat', '#dEmpf', '#dDetail', '#dHeat', '#dTrend']],
@@ -2964,10 +3056,11 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     ['#dKum', '#dSaldo', '#dQuote'].forEach(function(sel){ $(sel).closest('section').classList.add('breit'); });
     $('#einstInhalt').appendChild($('#gruppenKarte'));
     alt.remove();
-    $('#sprung').innerHTML = GRUPPEN.map(function(g){ return '<button type="button" role="tab" id="t-' + g[0] + '" aria-controls="g-' + g[0] + '" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('');
+    $('#sprung').innerHTML = GRUPPEN.map(function(g){ return '<button type="button" role="tab" id="t-' + g[0] + '" aria-controls="g-' + g[0] + '" data-g="' + g[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICON[g[0]] || '') + '</svg><span class="lang">' + g[1] + '</span><span class="kurz" aria-hidden="true">' + (TAB_KURZ[g[0]] || g[1]) + '</span></button>'; }).join('');
     $('#sprung').addEventListener('click', function(e){
       var b = e.target.closest('[data-g]'); if (!b || b.dataset.g === S.tab) return;
       S.tab = b.dataset.g; speichern(); tabZeigen(); if (ALLE.length) zeichnen();
+      if (HANDY.matches) { var gt = $('#g-' + S.tab).getBoundingClientRect().top; if (gt < 0) window.scrollTo(0, window.scrollY + gt - 12); return; }
       var l = $('#leiste'); if (l.getBoundingClientRect().top <= 1) l.scrollIntoView({ block:'start' });
     });
     $('#sprung').addEventListener('keydown', function(e){
