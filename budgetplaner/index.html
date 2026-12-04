@@ -204,8 +204,12 @@ body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
 .satz .wann{font-size:15px;font-weight:600;color:var(--text-2);margin:0 0 4px}
 .satz h2{margin:0;font-size:clamp(34px,6vw,58px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .satz h2.neg{color:var(--neg)}
-.satz .artX{margin-left:10px;padding:2px 10px;font-size:12px;vertical-align:1px;border-color:var(--geld);color:var(--geld-text)}
-.satz .artX[hidden]{display:none}
+/* Umschalter Alle / Zyklisch / Sporadisch direkt am Satz (04.12.2026), im Filter-Panel war er schwer zu finden */
+.satz .wann{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.artWahl{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:2px;background:var(--surface)}
+.artWahl button{border:none;background:none;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:650;color:var(--text-2);cursor:pointer}
+.artWahl button:hover{color:var(--text)}
+.artWahl button[aria-pressed="true"]{background:var(--geld);color:var(--void)}
 .satz .zusatz{margin:8px 0 0;font-size:17px;font-weight:600;color:var(--text-2)}
 .satz dl{display:flex;gap:28px;margin:0 0 4px;flex-wrap:wrap}
 .satz dt{font-size:12.5px;color:var(--text-2);font-weight:600}
@@ -563,7 +567,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <div id="auswertung" hidden>
     <nav class="monLeiste glass" id="monLeiste" aria-label="Monat wählen"></nav>
     <section class="satz" aria-live="polite">
-      <div><p class="wann"><span id="satzWann"></span><button type="button" class="pill artX" id="artX" hidden title="Wieder alle Buchungen zeigen"></button></p><h2 id="satzHaupt"></h2><p class="zusatz" id="satzZusatz"></p></div>
+      <div><p class="wann"><span id="satzWann"></span><span class="artWahl" id="artWahl" role="group" aria-label="Welche Buchungen zeigen"><button type="button" data-art="">Alle</button><button type="button" data-art="z" title="Nur regelmäßige Einnahmen und Ausgaben (Gehalt, Miete, Verträge …)">Nur zyklisch</button><button type="button" data-art="s" title="Nur einmalige und unregelmäßige Einnahmen und Ausgaben">Nur sporadisch</button></span></p><h2 id="satzHaupt"></h2><p class="zusatz" id="satzZusatz"></p></div>
       <span class="sp"></span>
       <dl id="satzZahlen"></dl>
     </section>
@@ -2602,7 +2606,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var vb = 0, ve = 0; M.forEach(function(r){ vb += vorabIn(r.m); ve += vorabEin(r.m); });
     aus += vb; zyk += vb; ein += ve;
     var saldo = ein - aus, wo = S.konto ? S.konto + ', ' : (KONTEN.length > 1 ? 'Alle Konten, ' : '');
-    $('#artX').hidden = !S.art; $('#artX').textContent = S.art === 'z' ? 'nur zyklische ×' : 'nur sporadische ×';
+    document.querySelectorAll('#artWahl [data-art]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.art === S.art)); });
     $('#satzWann').textContent = wo + (MON_AKTIV ? monL(MON_AKTIV) : M.length ? (M.length === 1 ? monL(M[0].m) : monL(M[0].m) + ' bis ' + monL(M[M.length - 1].m)) : 'kein Monat im Zeitraum');
     $('#satzHaupt').textContent = saldo >= 0 ? '+' + eur0(saldo) + ' übrig' : eur0(saldo) + ' im Minus';
     $('#satzHaupt').classList.toggle('neg', saldo < 0);
@@ -2694,7 +2698,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#art').addEventListener('change', function(e){ S.art = e.target.value; KAT_AKTIV = null; speichern(); zeichnen(); });
-  $('#artX').addEventListener('click', function(){ S.art = ''; $('#art').value = ''; speichern(); zeichnen(); });
+  $('#artWahl').addEventListener('click', function(e){ var b = e.target.closest('[data-art]'); if (!b) return; S.art = b.dataset.art; $('#art').value = S.art; KAT_AKTIV = null; speichern(); zeichnen(); });
   $('#vorabAn').addEventListener('change', function(e){ S.vorab = e.target.checked; speichern(); zeichnen(); });
   $('#vorabListe').addEventListener('change', function(e){ var c = e.target.closest('[data-vorab]'); if (!c) return; if (c.checked) delete S.vorabAus[c.dataset.vorab]; else S.vorabAus[c.dataset.vorab] = 1; speichern(); var auf = $('#vorabD').open; zeichnen(); $('#vorabD').open = auf; });
   $('#zeitraum').addEventListener('change', function(e){ S.zeitraum = e.target.value; speichern(); zeichnen(); });
