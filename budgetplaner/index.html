@@ -315,7 +315,7 @@ section.karte.weg{display:none!important}
 @media (max-width:640px){.monFilter span:not(.punkt){display:none}}
 /* Schubladen (04.12.2026): Laschen fest am linken und rechten Rand, gut sichtbar in der Akzentfarbe.
    Ein Klick lässt die Seitenleiste vom jeweiligen Rand hereinfahren. */
-.lasche{position:fixed;top:50%;transform:translateY(-50%);z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;border:none;background:var(--geld);color:var(--void);box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;font:700 14px var(--display,inherit);letter-spacing:.02em;transition:padding .18s ease,box-shadow .18s ease,left .3s cubic-bezier(.2,.7,.2,1),right .3s cubic-bezier(.2,.7,.2,1)}
+.lasche{position:fixed;top:50%;transform:translateY(-50%);z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;border:none;background:var(--geld);color:var(--void);box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;font:700 14px var(--display,inherit);letter-spacing:.02em;transition:padding .18s ease,box-shadow .18s ease,left .56s cubic-bezier(.3,1.35,.5,1),right .56s cubic-bezier(.3,1.35,.5,1)}
 .lasche[hidden]{display:none}
 .lasche svg{width:18px;height:18px;flex:none}
 .lasche span{writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -331,9 +331,9 @@ section.karte.weg{display:none!important}
 .lasche[aria-expanded="true"] .auf{display:none}
 .lasche[aria-expanded="true"] .zu{display:block}
 .lasche[aria-expanded="true"]{z-index:71}
-body.filterOffen .lasche.links{left:var(--fpBreite)}
-body.buchOffen .lasche.rechts{right:var(--bpBreite)}
-:root{--fpBreite:min(320px,calc(100vw - 44px));--bpBreite:min(480px,calc(100vw - 44px))}
+body.filterOffen .lasche.links{left:calc(var(--fpBreite) + var(--glasRand))}
+body.buchOffen .lasche.rechts{right:calc(var(--bpBreite) + var(--glasRand))}
+:root{--glasRand:10px;--fpBreite:min(320px,calc(100vw - 64px));--bpBreite:min(480px,calc(100vw - 64px))}
 @media (max-width:640px){.lasche{padding:12px 6px;font-size:13px;gap:6px}.lasche svg{width:16px;height:16px}}
 .buchPanel{position:fixed;top:0;right:0;bottom:0;width:var(--bpBreite);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .buchPanel[hidden]{display:none}
@@ -571,6 +571,17 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 #tip .r{display:flex;gap:10px;justify-content:space-between;font-family:var(--mono);font-size:12px}
 #tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:10px 16px;font-size:13px}
+/* Liquid Glass (04.12.2026): Filter und Buchungen schweben als fast durchsichtige Glasfenster über der Seite,
+   mit starkem Weichzeichner, Lichtkante oben links und weich gerundeten Ecken. */
+:root{--glasFenster:rgba(20,28,40,.42);--glasLicht:rgba(255,255,255,.13);--glasKante:rgba(255,255,255,.20);--glasSchatten:0 28px 70px -20px rgba(0,0,0,.6)}
+html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(255,255,255,.75);--glasKante:rgba(255,255,255,.75);--glasSchatten:0 28px 70px -24px rgba(30,40,60,.38)}
+.filterPanel,.buchPanel{top:var(--glasRand);bottom:var(--glasRand);border-radius:28px;border:1px solid var(--glasKante);background:linear-gradient(140deg,var(--glasLicht) 0%,transparent 38%,transparent 70%,var(--glasLicht) 130%),var(--glasFenster);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 var(--glasKante),inset 1px 0 0 rgba(255,255,255,.06),var(--glasSchatten)}
+.filterPanel{left:var(--glasRand);transform-origin:left center}
+.buchPanel{right:var(--glasRand);overflow:hidden;transform-origin:right center}
+.buchPanel .tab th{background:var(--glasFenster);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.schleier{background:rgba(0,0,0,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.filterPanel,.buchPanel{background:var(--surface)}.buchPanel .tab th{background:var(--surface)}}
+@media (prefers-reduced-transparency:reduce){.filterPanel,.buchPanel{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.buchPanel .tab th{background:var(--surface)}}
 /* Bewegung reduzieren (04.12.2026): alle CSS-Übergänge aus; die Skript-Animationen fragen die Einstellung selbst ab */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -3374,11 +3385,15 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       g.setAttribute('aria-hidden', 'true'); g.inert = true; g.style.pointerEvents = 'none';
       el.parentNode.insertBefore(g, el.nextSibling);
       [g].concat([].slice.call(g.querySelectorAll('[data-bew-scroll]'))).forEach(function(x){ var v = x.getAttribute('data-bew-scroll'); if (v != null) { x.scrollTop = +v; x.removeAttribute('data-bew-scroll'); } });
-      g.animate(dx ? [{ transform:'none' }, { transform:'translateX(' + dx + '%)' }] : [{ opacity:1 }, { opacity:0 }], { duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = function(){ g.remove(); };
+      var K = !dx ? [{ opacity:1 }, { opacity:0 }]
+        : FLUSS[el.id] ? [{ transform:'none', borderRadius:'28px', opacity:1 }, { transform:'translateX(' + dx + '%) scale(.9,.95)', borderRadius:'56px', opacity:.35 }]
+        : [{ transform:'none' }, { transform:'translateX(' + dx + '%)' }];
+      g.animate(K, { duration:FLUSS[el.id] ? 300 : 220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' }).onfinish = function(){ g.remove(); };
     }
     if (window.MutationObserver) {
       /* Schubladen fahren ganz vom Rand herein (dx in Prozent der eigenen Breite) */
       var RICHT = { buchPanel:100, einstPanel:100, filterPanel:-100, schleier:0 };
+      var FLUSS = { buchPanel:true, filterPanel:true };
       var mo = new MutationObserver(function(L){
         var erst = new Map();
         L.forEach(function(m){ if (!erst.has(m.target)) erst.set(m.target, m.oldValue !== null); });
@@ -3386,7 +3401,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
           var zu = el.hasAttribute('hidden');
           if (zu === war || !bereit || !an()) return;
           var dx = RICHT[el.id];
-          if (!zu) el.animate(dx ? [{ transform:'translateX(' + dx + '%)' }, { transform:'none' }] : [{ opacity:0 }, { opacity:1 }], { duration:dx ? 300 : 220, easing:EASE });
+          /* Glasfenster fließen heraus: schmal und rund vom Rand, kurz über das Ziel hinaus, dann zurückfedern */
+          if (!zu && FLUSS[el.id]) el.animate([
+            { transform:'translateX(' + dx + '%) scale(.82,.9)', borderRadius:'64px', opacity:.25, offset:0 },
+            { transform:'translateX(' + (-dx * .025) + '%) scale(1.025,.985)', borderRadius:'34px', opacity:1, offset:.58 },
+            { transform:'translateX(' + (dx * .006) + '%) scale(.994,1.006)', borderRadius:'27px', offset:.8 },
+            { transform:'none', borderRadius:'28px', opacity:1, offset:1 }
+          ], { duration:620, easing:'cubic-bezier(.25,.8,.35,1)' });
+          else if (!zu) el.animate(dx ? [{ transform:'translateX(' + dx + '%)' }, { transform:'none' }] : [{ opacity:0 }, { opacity:1 }], { duration:dx ? 300 : 220, easing:EASE });
           else geist(el, dx);
         });
       });
