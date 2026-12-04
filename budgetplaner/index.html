@@ -369,6 +369,13 @@ body.buchOffen .lasche.rechts{right:calc(var(--bpBreite) + var(--glasRand))}
 .buchPanel #dBuch td:last-child{overflow:visible;padding-left:2px;padding-right:2px}
 .buchPanel #dBuch .bw{opacity:.45}.buchPanel #dBuch tr:hover .bw,.buchPanel #dBuch .bw:focus-visible{opacity:1}
 @media (max-width:520px){.buchPanel #dBuch th:nth-child(3),.buchPanel #dBuch td:nth-child(3){display:none}}
+.buchGrund{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.buchGrund>span{font-size:12px;color:var(--text-3)}
+.buchGrund .pill{padding:2px 10px;font-size:12px;border-color:var(--geld);color:var(--geld-text)}
+.buchGrund .pill.alle{border-style:dashed}
+.buchGrund em{font-style:normal;font-size:12px;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:999px;padding:2px 10px}
+.buchMehr{display:flex;align-items:center;gap:10px;padding:10px 4px}
+.buchMehr small{color:var(--text-3)}
 .buchSort{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--text-2)}
 .buchSort .pill{padding:3px 11px;font-size:12px}
 .buchSort .pill.an{background:var(--text);color:var(--surface);border-color:var(--text)}
@@ -2697,9 +2704,25 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     });
     $('#buchLascheN').textContent = B.length;
     var summe = B.reduce(function(s, x){ return s + x.b; }, 0);
-    $('#buchSub').innerHTML = (KAT_AKTIV ? 'Kategorie „' + esc(KAT_AKTIV) + '“ · <a href="#" id="katWeg" style="color:var(--teal-text)">alle zeigen</a> · ' : '') + B.length + ' Buchungen · Summe ' + eur(summe) + (B.length > 400 ? ' · gezeigt werden die ersten 400' : '');
+    /* Was die Liste einschränkt (04.12.2026, Frage von Maik „werden mir nicht alle angezeigt?“): offen zeigen, mit × zum Aufheben */
+    var G = [], q = $('#suche').value.trim();
+    if (MON_AKTIV) G.push(['mon', 'nur ' + monL(MON_AKTIV)]);
+    else { var zr = S.kz.buch || S.zeitraum, zo = [].slice.call($('#zeitraum').options).filter(function(o){ return o.value === zr; })[0]; if (zr !== 'alles') G.push(['zr', 'Zeitraum ' + (zo ? zo.textContent : zr)]); }
+    if (S.art) G.push(['art', S.art === 'z' ? 'nur zyklische' : 'nur sporadische']);
+    if (S.tagF) G.push(['tag', 'Tag „' + S.tagF + '“']);
+    if (KAT_AKTIV) G.push(['kat', 'Kategorie „' + KAT_AKTIV + '“']);
+    if (q) G.push(['such', 'Suche „' + q + '“']);
+    var nAus = Object.keys(S.aus || {}).filter(function(k){ return S.aus[k]; }).length;
+    if (nAus) G.push(['', nAus + (nAus === 1 ? ' Kategorie' : ' Kategorien') + ' ausgenommen (Filter links)']);
+    if (S.konto) G.push(['', 'nur Konto „' + S.konto + '“ (Filter links)']);
+    else if (ALLEKONTEN.length > KONTEN.length) G.push(['', (ALLEKONTEN.length - KONTEN.length) + (ALLEKONTEN.length - KONTEN.length === 1 ? ' Konto' : ' Konten') + ' ausgeblendet (Filter links)']);
+    $('#buchSub').innerHTML = (G.length ? '<b>' + B.length + '</b> von ' + ALLE.length + ' Buchungen' : 'Alle <b>' + B.length + '</b> Buchungen') + ' · Summe ' + eur(summe)
+      + (G.length ? '<span class="buchGrund"><span>Eingeschränkt:</span>' + G.map(function(g){ return g[0] ? '<button type="button" class="pill" data-grund="' + g[0] + '" title="Einschränkung aufheben">' + esc(g[1]) + ' ×</button>' : '<em>' + esc(g[1]) + '</em>'; }).join('')
+        + (G.filter(function(g){ return g[0]; }).length > 1 ? '<button type="button" class="pill alle" data-grund="*">alle aufheben</button>' : '') + '</span>' : '');
+    if (B.length <= 400) BUCH_N = 400;
     $('#dBuch').innerHTML = B.length ? '<table class="tab"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz" data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + tagsVon(x).map(function(g){ return '<button type="button" class="tagMini" data-tagf="' + esc(g) + '" title="Nur Buchungen mit Tag „' + esc(g) + '“ zeigen">' + esc(g) + '</button>'; }).join('') + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + B.slice(0, BUCH_N).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz" data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + tagsVon(x).map(function(g){ return '<button type="button" class="tagMini" data-tagf="' + esc(g) + '" title="Nur Buchungen mit Tag „' + esc(g) + '“ zeigen">' + esc(g) + '</button>'; }).join('') + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
+        + (B.length > BUCH_N ? '<div class="buchMehr"><button type="button" class="pill" id="buchMehr">Weitere ' + Math.min(400, B.length - BUCH_N) + ' zeigen</button><small>' + BUCH_N + ' von ' + B.length + ' gezeigt</small></div>' : '')
       : '<div class="leer">Keine Buchungen gefunden.</div>';
     /* Ausgeblendete Buchungen zum Zurückholen */
     var W = BWEG.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }), offen = $('#dBuchWeg').open;
@@ -2710,8 +2733,20 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       + W.map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr><td>' + datDe(x.d) + '</td><td class="t" title="' + esc(t + (x.a ? ' · ' + x.a : '')) + '">' + esc(t) + (x.a && ALLEKONTEN.length > 1 ? '<small>' + esc(x.a) + '</small>' : '') + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td><button type="button" class="kweg bein" data-bein="' + esc(x.id) + '" title="Wieder einblenden" aria-label="Buchung wieder einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button></td></tr>'; }).join('')
       + '</tbody></table></div>' : '';
     $('#dBuchWeg').open = offen;
-    var w = $('#katWeg'); if (w) w.addEventListener('click', function(e){ e.preventDefault(); KAT_AKTIV = null; zeichnen(); });
+    var mb = $('#buchMehr'); if (mb) mb.addEventListener('click', function(){ BUCH_N += 400; buchungen(fuer('buch').L); });
   }
+  var BUCH_N = 400;
+  $('#buchSub').addEventListener('click', function(e){
+    var b = e.target.closest('[data-grund]'); if (!b) return;
+    var g = b.dataset.grund, alle = g === '*';
+    if (alle || g === 'mon') MON_AKTIV = null;
+    if (alle || g === 'zr') { S.kz.buch = 'alles'; zeitraeume(); }
+    if (alle || g === 'art') { S.art = ''; $('#art').value = ''; }
+    if (alle || g === 'tag') S.tagF = '';
+    if (alle || g === 'kat') KAT_AKTIV = null;
+    if (alle || g === 'such') $('#suche').value = '';
+    speichern(); zeichnen();
+  });
   function leisteFelder(){
     var m = S.map;
     /* Konten in der Seitenleiste (04.12.2026): jedes Konto mit Auge zum Aus- und Einblenden (S.kAus, gespeichert).
