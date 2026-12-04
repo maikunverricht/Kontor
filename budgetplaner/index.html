@@ -390,6 +390,31 @@ body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .bdFuss{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
 .bdFuss .pill{padding:5px 14px;font-size:12.5px}
 .bdFuss{flex-wrap:wrap}
+/* Tags (04.12.2026) */
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:650;background:color-mix(in srgb,var(--geld) 16%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--geld) 45%,transparent);white-space:nowrap}
+.tag small{font-weight:500;color:var(--text-3);font-size:11px}
+.tag button{border:none;background:none;color:var(--text-2);cursor:pointer;font-size:15px;line-height:1;padding:0 0 0 2px}
+.tag button:hover{color:var(--aus)}
+.tag.datei{background:var(--surface);border-style:dashed}
+.bdTags{border-top:1px solid var(--line);padding:12px 0;margin-top:4px}
+.bdTags h3{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.bdTags .tagReihe{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bdTags .tagReihe:empty::before{content:"Diese Buchung hat noch keinen Tag.";font-size:12.5px;color:var(--text-3)}
+.tagNeu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tagNeu input{flex:1 1 180px;min-width:0;font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:2px solid var(--geld);background:var(--surface);color:var(--text)}
+.tagNeu .pill{padding:8px 16px;font-size:13.5px;background:var(--geld);color:var(--void);border-color:var(--geld)}
+.tagFuer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:12.5px;color:var(--text-2)}
+.tagVor{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:var(--text-3)}
+.tagVor button{border:1px dashed var(--line-strong);background:none;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer}
+.tagVor button:hover{border-color:var(--geld);color:var(--text)}
+.tagLeiste{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-6px 4px 18px;font-size:13px;color:var(--text-2)}
+.tagLeiste .tlKopf{font-weight:700;color:var(--text);margin-right:2px}
+.tagLeiste button.tag{cursor:pointer;font-size:13px;padding:4px 12px}
+.tagLeiste button.tag:hover{border-color:var(--geld)}
+.tagLeiste button.tag[aria-pressed="true"]{background:var(--geld);color:var(--void);border-color:var(--geld)}
+.tagLeiste button.tag[aria-pressed="true"] small{color:var(--void)}
+.tagLeiste.aktiv{padding:8px 12px;border-radius:12px;border:2px solid var(--geld);background:color-mix(in srgb,var(--geld) 8%,transparent)}
+.tab .tagMini{display:inline-block;margin:0 6px 0 0;color:var(--text);padding:0 7px;border-radius:999px;font-size:11px;font-weight:650;background:color-mix(in srgb,var(--geld) 16%,transparent);border:1px solid color-mix(in srgb,var(--geld) 45%,transparent);cursor:pointer;white-space:nowrap}
 .mdHint{margin:8px 0 0;font-size:12.5px;color:var(--text-3);text-align:center}
 #dMonDetail:not(:empty){margin-top:10px}
 .mdKopf{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
@@ -583,6 +608,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       <span class="sp"></span>
       <dl id="satzZahlen"></dl>
     </section>
+    <div class="tagLeiste" id="tagLeiste" role="group" aria-label="Nach Tag filtern"></div>
     <div class="vorab" id="vorab" hidden>
       <label class="schalt"><input type="checkbox" id="vorabAn" role="switch"> <span id="vorabT"></span></label>
       <small id="vorabN"></small>
@@ -726,6 +752,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <p class="kHinweis" id="kHinweis" hidden></p>
   <h3>Filter</h3>
             <label><span>Zeigen</span><select id="art" title="Sporadische oder zyklische Buchungen überall ausblenden"><option value="">Alle Buchungen</option><option value="z">Nur zyklische (Einnahmen und Ausgaben)</option><option value="s">Nur sporadische (Einnahmen und Ausgaben)</option></select></label>
+            <label><span>Tag</span><select id="tagSel" title="Nur Buchungen mit diesem Tag zeigen"></select></label>
             <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
             <span class="chips" id="ausChips"></span>
             <label id="ebeneFeld" hidden><span>Kategorie-Ebene</span><select id="ebene"><option value="haupt">Hauptkategorie</option><option value="unter">Unterkategorie</option></select></label>
@@ -778,6 +805,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
   S.art = S.art === 'z' || S.art === 's' ? S.art : '';   /* Alle / nur zyklische / nur sporadische Buchungen (04.12.2026) */
+  S.tagS = S.tagS || {}; S.tagB = S.tagB || {}; S.tagF = typeof S.tagF === 'string' ? S.tagF : '';   /* Tags je Serie (Empfänger) und je Buchung, Tag-Filter (04.12.2026) */
   S.vorab = !!S.vorab; S.vorabAus = S.vorabAus || {};   /* noch erwartete zyklische Ausgaben im laufenden Monat vorab abziehen (04.12.2026) */
   var MAPPE = null;   /* geladene Arbeitsmappe, nur solange die Seite offen ist (für den Blattwechsel) */
   /* Speichern (seit 01.12.2026): Einstellungen im localStorage, die eingelesene Tabelle in IndexedDB –
@@ -954,7 +982,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     { k:'turnus', n:'Vertragsturnus', re:[/turnus|rhythmus|intervall/i] },
     { k:'vertragsid', n:'Vertrags-ID', re:[/vertrags-?\s?id|vertragsnummer|contract.?id/i] },
     /* Split-Buchungen (Sparkasse): „Original“ steht neben „Teilbuchung“ und „Restbetrag“ – gezählt werden nur die Teile. */
-    { k:'split', n:'Split-Typ', re:[/split/i] }
+    { k:'split', n:'Split-Typ', re:[/split/i] },
+    /* Tags aus der Datei (Sparkasse-Spalte „Tags“, 04.12.2026) – zählen wie selbst vergebene Tags. */
+    { k:'tags', n:'Tags', re:[/^tags$|^schlagw|^labels?$/i] }
   ];
   function spaltenName(i){ var s = ''; i++; while (i > 0) { var r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
   function breite(){ return S.roh ? S.roh.reduce(function(m, r){ return Math.max(m, r.length); }, 0) : 0; }
@@ -1148,7 +1178,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (S.bWeg[id]) { BWEG.push({ id:id, d:x.d, b:bb, p:partei, t:text, a:kon, j:x.j }); if (x.ue) x.ue.weg = 1; return; }
       var hk = kategorisieren(haupt, partei + ' ' + text, b), gr = S.gruppen.length ? gruppeVon(hk, unter, partei, text) : '';
       ALLE.push({ id:id, d:x.d, m:x.d.slice(0, 7), b:bb, t:text, p:partei, k:gr || kategorisieren(kat, partei + ' ' + text, b), g:gr, ok:hk,
-        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub, j:x.j, x:x.ext || '' });
+        v:vertragName(r, partei, text), vid:feld(r, m.vertragsid), vt:feld(r, m.turnus), a:feld(r, m.konto), u:feld(r, m.unterkategorie), h:(!gr && S.ebene === 'unter' && unter ? hk : null), ub:x.ub, j:x.j, x:x.ext || '', ft:tagListe(feld(r, m.tags)) });
     });
     ALLE.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
     /* Ausgeblendete Buchungen (02.12.2026) fallen auch aus den Kontoständen: ihr eigener Stand zählt nicht,
@@ -1599,7 +1629,41 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   function zyklisch(x){ return zykArt(x).z; }
   /* Filter „Zeigen“ (04.12.2026): nur zyklische oder nur sporadische Buchungen, Einnahmen wie Ausgaben. */
-  function artPasst(x){ return !S.art || (S.art === 'z') === zyklisch(x); }
+  function artPasst(x){ return (!S.art || (S.art === 'z') === zyklisch(x)) && tagPasst(x); }
+  /* Tags (04.12.2026, Wunsch von Maik): frei wählbare Stichworte je Buchung, mehrere möglich.
+     Anders als eigene Gruppen ersetzen sie die Kategorie nicht. Ein Tag gilt entweder
+     – für die ganze Serie (S.tagS, Schlüssel wie bei „zyklisch markieren“: gleicher Empfänger bzw. Zahler) – Standard bei zyklischen Buchungen –,
+     – oder nur für diese eine Buchung (S.tagB, Schlüssel = Buchungs-ID).
+     Dazu kommen Tags aus einer Spalte „Tags“ der Datei. */
+  function tagListe(v){
+    var o = [], s = {};
+    String(v || '').split(/[,;|#\n]+/).forEach(function(t){ t = t.trim().replace(/\s+/g, ' ').slice(0, 40); if (t && !s[t.toLowerCase()]) { s[t.toLowerCase()] = 1; o.push(t); } });
+    return o;
+  }
+  /* Liefert [{ t:'Urlaub', q:'s'|'b'|'d' }] – q = Quelle: Serie, Buchung, Datei */
+  function tagsMit(x){
+    var o = [], s = {};
+    var dazu = function(L, q){ (L || []).forEach(function(t){ var k = t.toLowerCase(); if (!s[k]) { s[k] = 1; o.push({ t:t, q:q }); } }); };
+    dazu(S.tagS[zykKey(x)], 's'); dazu(x.id ? S.tagB[x.id] : null, 'b'); dazu(x.ft, 'd');
+    return o;
+  }
+  function tagsVon(x){ return tagsMit(x).map(function(e){ return e.t; }); }
+  function tagPasst(x){
+    if (!S.tagF) return true;
+    var f = S.tagF.toLowerCase();
+    return tagsVon(x).some(function(t){ return t.toLowerCase() === f; });
+  }
+  /* Alle Tags mit Anzahl Buchungen, häufigste zuerst. Gleiche Tags in anderer Schreibweise zählen zusammen. */
+  function alleTags(){
+    var o = {};
+    ALLE.forEach(function(x){ tagsVon(x).forEach(function(t){ var k = t.toLowerCase(); (o[k] || (o[k] = { t:t, n:0 })).n++; }); });
+    var A = Object.keys(o).map(function(k){ return o[k]; });
+    /* auch Tags ohne sichtbare Buchung (z. B. Konto ausgeblendet) zur Auswahl anbieten */
+    [S.tagS, S.tagB].forEach(function(Q){ Object.keys(Q).forEach(function(k){ Q[k].forEach(function(t){ if (!o[t.toLowerCase()]) { o[t.toLowerCase()] = { t:t, n:0 }; A.push(o[t.toLowerCase()]); } }); }); });
+    return A.sort(function(a, b){ return b.n - a.n || a.t.localeCompare(b.t, 'de'); });
+  }
+  /* Erwartete Buchungen (Vorab-Schalter) passen nicht zu „nur sporadisch“ und nicht zu einem Tag-Filter. */
+  function ohneVorab(){ return S.art === 's' || !!S.tagF; }
   function festeKosten(L){
     /* Liefert die Datei Verträge (z. B. Sparkasse-Analyse), gelten die – sonst wird nach Wiederholungen gesucht. */
     var VT = [], ende = L.reduce(function(a, x){ return x.m > a ? x.m : a; }, '');
@@ -2103,11 +2167,11 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     OFFEN.ein = S.vorab ? OFFEN.es : 0;
     return OFFEN;
   }
-  function vorabIn(m){ return OFFEN.ab && m === OFFEN.m && S.art !== 's' ? OFFEN.ab : 0; }
+  function vorabIn(m){ return OFFEN.ab && m === OFFEN.m && !ohneVorab() ? OFFEN.ab : 0; }
   /* Erwartete Buchungen als Platzhalter (04.12.2026) – für „Woher und wohin“, nur bei eingeschaltetem Schalter.
      Kategorie, Unterkategorie und Konto stammen von der letzten echten Buchung; Datum = üblicher Tag im laufenden Monat. */
   function erwartete(){
-    if (!S.vorab || !OFFEN.m || S.art === 's') return [];
+    if (!S.vorab || !OFFEN.m || ohneVorab()) return [];
     var tage = new Date(+OFFEN.m.slice(0, 4), +OFFEN.m.slice(5), 0).getDate();
     return OFFEN.E.concat(OFFEN.L).filter(function(f){ return !f.aus && f.x0; }).map(function(f){
       var x = f.x0;
@@ -2115,13 +2179,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
         p:x.p, t:x.t, k:x.k, h:x.h, u:x.u, a:x.a, v:x.v, vt:x.vt };
     });
   }
-  function vorabEin(m){ return OFFEN.ein && m === OFFEN.m && S.art !== 's' ? OFFEN.ein : 0; }
+  function vorabEin(m){ return OFFEN.ein && m === OFFEN.m && !ohneVorab() ? OFFEN.ein : 0; }
   function rhText(rh){ return rh === 1 ? 'monatlich' : rh === 3 ? 'vierteljährlich' : rh === 6 ? 'halbjährlich' : rh === 12 ? 'jährlich' : 'alle ' + rh + ' Monate'; }
   /* Schalter unter dem Satz: nur, wenn der laufende Monat gerade zu sehen ist und etwas erwartet wird. */
   function vorabZeigen(M){
     var el = $('#vorab'), sicht = MON_AKTIV ? MON_AKTIV === OFFEN.m : M.some(function(r){ return r.m === OFFEN.m; });
     var A = OFFEN.E.concat(OFFEN.L);
-    el.hidden = !sicht || !A.length || S.art === 's';
+    el.hidden = !sicht || !A.length || ohneVorab();
     if (el.hidden) return;
     var mN = MON_L[+OFFEN.m.slice(5) - 1], an = A.filter(function(f){ return !f.aus; }).length;
     var teile = (OFFEN.E.length ? ['Einnahmen'] : []).concat(OFFEN.L.length ? ['feste Kosten'] : []).join(' und ');
@@ -2460,6 +2524,51 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       + M.map(function(r){ se += r.ein; sa += r.aus; return '<tr><td>' + monL(r.m) + '</td><td class="z">' + eur(r.ein) + '</td><td class="z">' + eur(r.aus) + '</td><td class="z">' + eur(r.saldo) + '</td><td class="z">' + proz(r.quote) + '</td><td class="z">' + eur(se - sa) + '</td></tr>'; }).join('')
       + '</tbody></table>';
   }
+  /* Tags im Detailfenster (04.12.2026). TAG_FUER merkt die Wahl „ganze Serie / nur diese Buchung“ für die offene Buchung. */
+  var TAG_FUER = { id:'', w:'' };
+  function tagBereich(x, n){
+    if (TAG_FUER.id !== x.id) TAG_FUER = { id:x.id, w:zyklisch(x) && n > 1 ? 's' : 'b' };
+    var wer = x.p || x.t || (x.b > 0 ? 'diesen Zahler' : 'diesen Empfänger');
+    var T = tagsMit(x), hat = {}; T.forEach(function(e){ hat[e.t.toLowerCase()] = 1; });
+    var vor = alleTags().filter(function(e){ return !hat[e.t.toLowerCase()]; }).slice(0, 12);
+    var q = { s:'alle ' + n, b:'nur diese', d:'aus der Datei' };
+    return '<div class="bdTags"><h3>🏷 Tags</h3>'
+      + '<div class="tagReihe">' + T.map(function(e){
+          return '<span class="tag' + (e.q === 'd' ? ' datei' : '') + '" title="' + (e.q === 's' ? 'Gilt für alle ' + n + ' Buchungen ' + (x.b > 0 ? 'von ' : 'an ') + esc(wer) : e.q === 'b' ? 'Gilt nur für diese Buchung' : 'Steht so in der geladenen Datei') + '">' + esc(e.t) + ' <small>' + q[e.q] + '</small>'
+            + (e.q !== 'd' ? '<button type="button" data-tagweg="' + e.q + '" data-tag="' + esc(e.t) + '" aria-label="Tag ' + esc(e.t) + ' entfernen" title="Tag entfernen">×</button>' : '') + '</span>';
+        }).join('') + '</div>'
+      + '<div class="tagNeu"><input id="tagEin" list="tagListeVor" maxlength="40" placeholder="Neuer Tag, z. B. Urlaub" aria-label="Neuer Tag" autocomplete="off">'
+      + '<datalist id="tagListeVor">' + alleTags().map(function(e){ return '<option value="' + esc(e.t) + '">'; }).join('') + '</datalist>'
+      + '<button type="button" class="pill" data-tagplus="1">+ Tag vergeben</button></div>'
+      + (n > 1 ? '<div class="tagFuer" role="group" aria-label="Neuer Tag gilt für"><span>Neuer Tag gilt für:</span><span class="artWahl">'
+          + '<button type="button" data-tagfuer="s" aria-pressed="' + (TAG_FUER.w === 's') + '">alle ' + n + ' Buchungen ' + (x.b > 0 ? 'von ' : 'an ') + esc(wer.slice(0, 40)) + '</button>'
+          + '<button type="button" data-tagfuer="b" aria-pressed="' + (TAG_FUER.w === 'b') + '">nur diese Buchung</button></span></div>' : '')
+      + (vor.length ? '<div class="tagVor"><span>Schon benutzt:</span>' + vor.map(function(e){ return '<button type="button" data-tagplus="1" data-tag="' + esc(e.t) + '">+ ' + esc(e.t) + '</button>'; }).join('') + '</div>' : '')
+      + '</div>';
+  }
+  function tagSetzen(x, t, w, weg){
+    var Q = w === 's' ? S.tagS : S.tagB, k = w === 's' ? zykKey(x) : x.id;
+    var L = (Q[k] || []).filter(function(y){ return y.toLowerCase() !== t.toLowerCase(); });
+    if (!weg) L.push(t);
+    if (L.length) Q[k] = L; else delete Q[k];
+    /* Filter auf einen Tag, den es nicht mehr gibt, aufheben */
+    if (weg && S.tagF && !alleTags().some(function(e){ return e.n && e.t.toLowerCase() === S.tagF.toLowerCase(); })) S.tagF = '';
+    speichern(); zeichnen();
+  }
+  function tagLeiste(){
+    var A = alleTags().filter(function(e){ return e.n; }), el = $('#tagLeiste');
+    if (S.tagF && !A.some(function(e){ return e.t.toLowerCase() === S.tagF.toLowerCase(); })) A.unshift({ t:S.tagF, n:0 });
+    el.classList.toggle('aktiv', !!S.tagF);
+    el.innerHTML = '<span class="tlKopf">🏷 Tags</span>' + (A.length
+      ? '<button type="button" class="tag" data-tagf="" aria-pressed="' + !S.tagF + '">Alle Buchungen</button>'
+        + A.map(function(e){ var an = !!S.tagF && e.t.toLowerCase() === S.tagF.toLowerCase(); return '<button type="button" class="tag" data-tagf="' + esc(an ? '' : e.t) + '" aria-pressed="' + an + '" title="' + (an ? 'Filter aufheben' : 'Nur Buchungen mit Tag „' + esc(e.t) + '“ zeigen') + '">' + esc(e.t) + ' <small>' + e.n + '</small>' + (an ? ' ×' : '') + '</button>'; }).join('')
+        + (S.tagF ? '<small>Alles auf dieser Seite zeigt jetzt nur Buchungen mit Tag „' + esc(S.tagF) + '“.</small>' : '')
+      : '<small>Noch keine Tags. Klick auf eine Buchung (rechts „Buchungen“ oder unter „Woher und wohin“) und vergib dort einen Tag, z. B. „Urlaub“. Bei wiederkehrenden Buchungen gilt er für alle gleichen Buchungen.</small>');
+    var sel = $('#tagSel');
+    sel.innerHTML = '<option value="">Alle Buchungen</option>' + A.map(function(e){ return '<option value="' + esc(e.t) + '">' + esc(e.t) + ' (' + e.n + ')</option>'; }).join('');
+    sel.value = S.tagF ? (A.filter(function(e){ return e.t.toLowerCase() === S.tagF.toLowerCase(); })[0] || { t:'' }).t : '';
+  }
+  function tagFilter(t){ S.tagF = t || ''; KAT_AKTIV = null; speichern(); zeichnen(); }
   /* Buchung im Detail (02.12.2026): Klick auf eine Buchung zeigt alle Angaben der Zeile aus der Datei
      und wie der Budgetplaner sie einordnet. */
   function buchDetail(id){
@@ -2480,6 +2589,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#bdInhalt').innerHTML = '<div class="bdKopf"><div><small>' + datDe(x.d) + (x.a ? ' · ' + esc(x.a) : '') + '</small><h2 id="bdTitel">' + esc(x.p || x.t || 'Buchung') + '</h2></div>'
       + '<b class="' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</b></div>'
       + '<dl class="bdListe">' + ein.map(function(f){ return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') + '</dl>'
+      + tagBereich(x, gleich.length + 1)
       + '<details class="bdDatei"' + (S.bdDatei ? ' open' : '') + '><summary>Alle Angaben aus der Datei (' + datei.length + ')</summary><dl class="bdListe klein">'
       + datei.map(function(f){ return '<dt>' + esc(f.h) + '</dt><dd>' + esc(f.v) + '</dd>'; }).join('') + '</dl></details>'
       + '<div class="bdFuss">' + (!x.ub ? (function(z){
@@ -2496,7 +2606,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   function passt(x){
     var q = $('#suche').value.trim().toLowerCase(); if (!q) return true;
     var abs = Math.abs(x.b), dd = x.d.slice(8, 10) + '.' + x.d.slice(5, 7) + '.' + x.d.slice(0, 4);
-    var bt = nf2(x.b), heu = (x.t + ' ' + x.p + ' ' + x.k + ' ' + (x.a || '') + ' ' + (x.u || '') + ' ' + x.d + ' ' + dd + ' ' + bt + ' ' + bt.replace(/\./g, '') + ' ' + x.b.toFixed(2) + ' ' + abs.toFixed(2)).toLowerCase();
+    var bt = nf2(x.b), heu = (x.t + ' ' + x.p + ' ' + x.k + ' ' + (x.a || '') + ' ' + (x.u || '') + ' ' + x.d + ' ' + dd + ' ' + bt + ' ' + bt.replace(/\./g, '') + ' ' + x.b.toFixed(2) + ' ' + abs.toFixed(2) + ' ' + tagsVon(x).join(' ')).toLowerCase();
     var zahl2 = function(v){ return parseFloat(String(v).replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); };
     return q.split(/\s+/).every(function(w){
       var m = /^(<=|>=|<|>)(\d[\d.,]*)$/.exec(w);
@@ -2542,7 +2652,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var summe = B.reduce(function(s, x){ return s + x.b; }, 0);
     $('#buchSub').innerHTML = (KAT_AKTIV ? 'Kategorie „' + esc(KAT_AKTIV) + '“ · <a href="#" id="katWeg" style="color:var(--teal-text)">alle zeigen</a> · ' : '') + B.length + ' Buchungen · Summe ' + eur(summe) + (B.length > 400 ? ' · gezeigt werden die ersten 400' : '');
     $('#dBuch').innerHTML = B.length ? '<table class="tab"><thead><tr><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th class="z">Betrag</th><th></th></tr></thead><tbody>'
-      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz" data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + B.slice(0, 400).map(function(x){ var t = [x.p, x.t].filter(Boolean).join(' · '); return '<tr class="bz" data-bid="' + esc(x.id) + '"><td style="white-space:nowrap">' + datDe(x.d) + '</td><td class="t" title="' + esc(t) + '">' + tagsVon(x).map(function(g){ return '<button type="button" class="tagMini" data-tagf="' + esc(g) + '" title="Nur Buchungen mit Tag „' + esc(g) + '“ zeigen">' + esc(g) + '</button>'; }).join('') + esc(t) + '</td><td>' + esc(x.k) + '</td><td class="z ' + (x.b > 0 ? 'plus' : 'minus') + '">' + eur(x.b) + '</td><td style="width:28px">' + wegKnopf(x) + '</td></tr>'; }).join('') + '</tbody></table>'
       : '<div class="leer">Keine Buchungen gefunden.</div>';
     /* Ausgeblendete Buchungen zum Zurückholen */
     var W = BWEG.slice().sort(function(a, b){ return a.d < b.d ? 1 : -1; }), offen = $('#dBuchWeg').open;
@@ -2637,6 +2747,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     aus += vb; zyk += vb; ein += ve;
     var saldo = ein - aus, wo = S.konto ? S.konto + ', ' : (KONTEN.length > 1 ? 'Alle Konten, ' : '');
     document.querySelectorAll('#artWahl [data-art]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.art === S.art)); });
+    tagLeiste();
     $('#satzWann').textContent = wo + (MON_AKTIV ? monL(MON_AKTIV) : M.length ? (M.length === 1 ? monL(M[0].m) : monL(M[0].m) + ' bis ' + monL(M[M.length - 1].m)) : 'kein Monat im Zeitraum');
     $('#satzHaupt').textContent = saldo >= 0 ? '+' + eur0(saldo) + ' übrig' : eur0(saldo) + ' im Minus';
     $('#satzHaupt').classList.toggle('neg', saldo < 0);
@@ -2863,7 +2974,32 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var z = e.target.closest('[data-bid]'); if (!z || e.target.closest('button,a,input,select')) return;
     buchDetail(z.dataset.bid);
   });
+  /* Tag-Filter: Leiste unter dem Satz, Auswahl in der Seitenleiste und Tags in der Buchungsliste */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-tagf]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); tagFilter(b.dataset.tagf);
+  }, true);
+  $('#tagSel').addEventListener('change', function(e){ tagFilter(e.target.value); });
+  function offeneBuchung(){ for (var i = 0; i < ALLE.length; i++) if (ALLE[i].id === TAG_FUER.id) return ALLE[i]; return null; }
+  function tagPlus(t){
+    var x = offeneBuchung(); if (!x) return;
+    t = tagListe(t)[0];
+    if (!t) { toast('Bitte erst einen Tag eintippen, z. B. Urlaub.'); $('#tagEin').focus(); return; }
+    var gleich = alleTags().filter(function(e){ return e.t.toLowerCase() === t.toLowerCase(); })[0]; if (gleich) t = gleich.t;   /* gleiche Schreibweise wie schon benutzt */
+    tagSetzen(x, t, TAG_FUER.w);
+    buchDetail(x.id);
+    var n = ALLE.filter(function(y){ return tagsVon(y).some(function(z){ return z.toLowerCase() === t.toLowerCase(); }); }).length;
+    toast('Tag „' + t + '“ vergeben' + (TAG_FUER.w === 's' ? ' – gilt für alle gleichen Buchungen' : '') + ' · ' + n + (n === 1 ? ' Buchung' : ' Buchungen') + ' mit diesem Tag.');
+    var ein = $('#tagEin'); if (ein) ein.focus();
+  }
+  $('#bdDialog').addEventListener('keydown', function(e){ if (e.target.id === 'tagEin' && e.key === 'Enter') { e.preventDefault(); tagPlus(e.target.value); } });
   $('#bdDialog').addEventListener('click', function(e){
+    var tp = e.target.closest('[data-tagplus]');
+    if (tp) { tagPlus(tp.dataset.tag || ($('#tagEin') || {}).value); return; }
+    var tf = e.target.closest('[data-tagfuer]');
+    if (tf) { TAG_FUER.w = tf.dataset.tagfuer; var x0 = offeneBuchung(); var v = ($('#tagEin') || {}).value || ''; if (x0) buchDetail(x0.id); if ($('#tagEin')) { $('#tagEin').value = v; $('#tagEin').focus(); } return; }
+    var tw = e.target.closest('[data-tagweg]');
+    if (tw) { var x1 = offeneBuchung(); if (x1) { tagSetzen(x1, tw.dataset.tag, tw.dataset.tagweg, true); buchDetail(x1.id); toast('Tag „' + tw.dataset.tag + '“ entfernt.'); } return; }
     var z = e.target.closest('[data-zyk]');
     if (z) {
       var x = null; for (var i = 0; i < ALLE.length; i++) if (ALLE[i].id === z.dataset.zyk) { x = ALLE[i]; break; }
