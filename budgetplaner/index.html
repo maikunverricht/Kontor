@@ -474,6 +474,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 #tip .r{display:flex;gap:10px;justify-content:space-between;font-family:var(--mono);font-size:12px}
 #tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:10px 16px;font-size:13px}
+/* Bewegung reduzieren (04.12.2026): alle CSS-Übergänge aus; die Skript-Animationen fragen die Einstellung selbst ab */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -2392,7 +2394,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-bweg],[data-bein],#bwegZu'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.id === 'bwegZu') { if (!breit()) filterPanel(false); buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if (b.id === 'bwegZu') { if (!breit()) filterPanel(false); buchPanel(true); $('#dBuchWeg').open = true; $('#dBuchWeg').scrollIntoView({ behavior:BEW.an() ? 'smooth' : 'auto', block:'center' }); return; }
     if ($('#bdDialog').open) $('#bdDialog').close();
     if (b.dataset.bweg) { S.bWeg[b.dataset.bweg] = 1; toast('Buchung ausgeblendet – zurückholen unten in der Buchungs-Leiste.'); }
     else if (b.dataset.bein === '*') { S.bWeg = {}; toast('Alle ausgeblendeten Buchungen sind wieder da.'); }
@@ -2529,6 +2531,234 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     document.documentElement.setAttribute('data-theme', th);
     try { localStorage.setItem('wb-theme', th); localStorage.setItem('wb-cockpit-theme', th); } catch(e){}
   });
+
+  /* ───────── Bewegung (04.12.2026) ─────────
+     Sparsam und nur, wo sie etwas erklärt: Balken wachsen beim ersten Anzeigen einer Karte einmal leicht versetzt auf,
+     danach gleiten sie bei Monats- und Filterwechsel zum neuen Wert (kein Neuaufbau). Geänderte Zahlen blenden kurz über,
+     statt hochzuzählen. Ausgeblendete Buchungen gleiten hinaus, die übrigen rücken nach. Seitenleisten gleiten herein und hinaus.
+     Keine Dauerschleifen. Die Systemeinstellung „Bewegung reduzieren“ schaltet alles ab. */
+  var BEW = (function(){
+    var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var D_OK = !!(window.CSS && CSS.supports && CSS.supports('d', 'path("M0 0")'));
+    var EASE = 'cubic-bezier(.2,.7,.2,1)', GLEIT = 280, WACHS = 520;
+    var BAR = '.spur > em, .mo .ob, .mo .ub > i';
+    var TXT = '#satzHaupt, #satzZahlen dd, #blick b, .dkpis b';
+    var EINHEIT = '#monLeiste, #auswertung section';
+    var GESEHEN = {}, SICHT = {}, tief = 0, bereit = false, zeilen = false;
+    function an(){ return !!document.documentElement.animate && !(mq && mq.matches) && document.visibilityState !== 'hidden'; }
+    function sicht(el){ return !!(el && el.getClientRects().length); }
+    function einheit(el){ return el.closest('#monLeiste, section, aside'); }
+    function ukey(u){ return u.id || u.dataset.kk || String(u.className).split(' ')[0]; }
+    function eigene(u, sel){ return [].filter.call(u.querySelectorAll(sel), function(el){ return einheit(el) === u; }); }
+    function zeile(el){ return el.closest('[data-kat],[data-mauf],[data-auf],[data-m],.lz,tr'); }
+    function zname(z){
+      if (!z) return '';
+      var d = z.dataset; return d.kat || d.mauf || d.auf || d.m || ((z.querySelector('.nm') || z.querySelector('td') || z).textContent || '').slice(0, 60);
+    }
+    function barKey(el){
+      var u = einheit(el), z = zeile(el);
+      return (u ? ukey(u) : '') + '|' + zname(z) + '|' + [].indexOf.call((z || el.parentNode).querySelectorAll(BAR), el);
+    }
+    function achse(el){ return el.style.width ? 'width' : 'height'; }
+    function wert(el){ return el.style.width || el.style.height || ''; }
+    function txtKey(el){ var u = einheit(el), p = el.previousElementSibling; return (u ? ukey(u) : '') + '|' + (el.id || (p ? p.textContent : '')); }
+    /* Balkenpfad aus balkenPfad(): Grundlinie y0 und Oberkante y1 */
+    function pfad(d){
+      var m = /^M([-\d.e]+),([-\d.e]+)V[-\d.e]+Q[-\d.e]+,([-\d.e]+)/.exec(d || '');
+      return m ? { x:+m[1], y0:+m[2], y1:+m[3] } : null;
+    }
+    function svgs(u){ return eigene(u, 'svg').filter(function(s){ return s.parentNode.id; }); }
+
+    function vorher(){
+      var s = { bar:{}, svg:{}, txt:{}, vis:{}, zeilen:null };
+      if (!an()) return s;
+      document.querySelectorAll(EINHEIT).forEach(function(u){ s.vis[ukey(u)] = sicht(u); });
+      document.querySelectorAll(BAR).forEach(function(el){
+        s.bar[barKey(el)] = { v:wert(el), c:el.className, bg:el.closest('.budget') ? getComputedStyle(el).backgroundColor : '' };
+      });
+      document.querySelectorAll('#auswertung svg').forEach(function(svg){
+        var id = svg.parentNode.id; if (!id) return;
+        s.svg[id] = {
+          bars:[].map.call(svg.querySelectorAll('g.hit > path'), function(p){ return p.getAttribute('d'); }),
+          linie:[].map.call(svg.querySelectorAll(':scope > path[fill="none"]'), function(p){ return p.getAttribute('d'); }),
+          mk:[].map.call(svg.querySelectorAll('circle.mk'), function(c){ return [+c.getAttribute('cx'), +c.getAttribute('cy')]; })
+        };
+      });
+      document.querySelectorAll(TXT).forEach(function(el){ s.txt[txtKey(el)] = el.textContent; });
+      var dB = document.getElementById('dBuch');
+      if (zeilen && sicht(dB)) { s.zeilen = {}; dB.querySelectorAll('tr[data-bid]').forEach(function(tr){ s.zeilen[tr.dataset.bid] = tr.getBoundingClientRect().top; }); }
+      return s;
+    }
+
+    /* Erstes Anzeigen: von null auf, leicht versetzt je Zeile bzw. Monat */
+    function wachsen(u){
+      var rang = new Map(), ein = getComputedStyle(document.documentElement).getPropertyValue('--ein').trim();
+      eigene(u, BAR).forEach(function(el){
+        var v = wert(el); if (!v || !parseFloat(v)) return;
+        var z = zeile(el) || el; if (!rang.has(z)) rang.set(z, rang.size);
+        var a = achse(el), k0 = {}, k1 = {}, o = { duration:WACHS, delay:Math.min(rang.get(z), 16) * 30, easing:EASE, fill:'backwards' };
+        k0[a] = a === 'width' ? '0%' : '0px'; k1[a] = v;
+        if (ein && (el.classList.contains('ueber') || el.classList.contains('knapp'))) {
+          /* Budget überschritten: erst normal füllen, dann weich umfärben */
+          var bis = getComputedStyle(el).backgroundColor;
+          k0.backgroundColor = ein; k1.backgroundColor = bis;
+          el.animate([k0, { backgroundColor:ein, offset:.6 }, k1], o);
+        } else el.animate([k0, k1], o);
+      });
+      svgs(u).forEach(function(svg){
+        svg.querySelectorAll('g.hit').forEach(function(g, i){
+          var dl = Math.min(i, 24) * 22;
+          g.querySelectorAll(':scope > path').forEach(function(p){
+            var b = pfad(p.getAttribute('d')); if (!b) return;
+            p.style.transformOrigin = '0px ' + b.y0 + 'px';
+            p.animate([{ transform:'scaleY(0)' }, { transform:'scaleY(1)' }], { duration:WACHS, delay:dl, easing:EASE, fill:'backwards' });
+          });
+          g.querySelectorAll('circle.mk').forEach(function(c){ c.animate([{ opacity:0 }, { opacity:1 }], { duration:240, delay:200 + dl, fill:'backwards' }); });
+        });
+        svg.querySelectorAll(':scope > path[fill="none"]').forEach(function(p){
+          var len = p.getTotalLength ? p.getTotalLength() : 0; if (!len) return;
+          p.animate([{ strokeDasharray:len + ' ' + len, strokeDashoffset:len }, { strokeDasharray:len + ' ' + len, strokeDashoffset:0 }], { duration:700, easing:EASE });
+        });
+      });
+    }
+
+    /* Spätere Änderungen: vom alten zum neuen Wert gleiten */
+    function gleiten(u, s){
+      eigene(u, BAR).forEach(function(el){
+        var o = s.bar[barKey(el)], v = wert(el), a = achse(el);
+        if (o && o.v === v && o.c === el.className) return;
+        var k0 = {}, k1 = {};
+        k0[a] = o && o.v ? o.v : (a === 'width' ? '0%' : '0px'); k1[a] = v || (a === 'width' ? '0%' : '0px');
+        if (o && o.bg && o.c !== el.className) { k0.backgroundColor = o.bg; k1.backgroundColor = getComputedStyle(el).backgroundColor; }
+        el.animate([k0, k1], { duration:GLEIT, easing:EASE });
+      });
+      svgs(u).forEach(function(svg){
+        var alt = s.svg[svg.parentNode.id]; if (!alt) return;
+        var P = svg.querySelectorAll('g.hit > path');
+        if (P.length === alt.bars.length) P.forEach(function(p, i){
+          var n = pfad(p.getAttribute('d')), o = pfad(alt.bars[i]); if (!n || !o) return;
+          var hn = n.y0 - n.y1, ho = o.y0 - o.y1;
+          if (Math.abs(hn) < .5 || (Math.abs(ho - hn) < .5 && Math.abs(o.x - n.x) < .5 && Math.abs(o.y0 - n.y0) < .5)) return;
+          p.style.transformOrigin = '0px ' + n.y0 + 'px';
+          p.animate([{ transform:'translate(' + (o.x - n.x) + 'px,' + (o.y0 - n.y0) + 'px) scaleY(' + (ho / hn) + ')' }, { transform:'none' }], { duration:GLEIT, easing:EASE });
+        });
+        if (!D_OK) return;
+        var lin = svg.querySelectorAll(':scope > path[fill="none"]'), gleich = lin.length === alt.linie.length;
+        lin.forEach(function(p, i){
+          var dn = p.getAttribute('d'), d0 = alt.linie[i];
+          if (!d0 || d0 === dn || d0.replace(/[^A-Za-z]/g, '') !== dn.replace(/[^A-Za-z]/g, '')) { gleich = false; return; }
+          p.animate([{ d:'path("' + d0 + '")' }, { d:'path("' + dn + '")' }], { duration:GLEIT, easing:EASE });
+        });
+        var C = svg.querySelectorAll('circle.mk');
+        if (gleich && C.length === alt.mk.length) C.forEach(function(c, i){
+          var dx = alt.mk[i][0] - c.getAttribute('cx'), dy = alt.mk[i][1] - c.getAttribute('cy');
+          if (Math.abs(dx) + Math.abs(dy) > .5) c.animate([{ transform:'translate(' + dx + 'px,' + dy + 'px)' }, { transform:'none' }], { duration:GLEIT, easing:EASE });
+        });
+      });
+      eigene(u, TXT).forEach(function(el){
+        var t = s.txt[txtKey(el)];
+        if (t != null && t !== el.textContent) el.animate([{ opacity:.2, transform:'translateY(.12em)' }, { opacity:1, transform:'none' }], { duration:260, easing:EASE });
+      });
+    }
+
+    function zeilenGleiten(alt){
+      var vh = innerHeight;
+      document.querySelectorAll('#dBuch tr[data-bid]').forEach(function(tr){
+        var r = tr.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var t = alt[tr.dataset.bid];
+        if (t == null) tr.animate([{ opacity:0, transform:'translateX(-12px)' }, { opacity:1, transform:'none' }], { duration:300, easing:EASE });
+        else if (Math.abs(t - r.top) > 1) tr.animate([{ transform:'translateY(' + (t - r.top) + 'px)' }, { transform:'none' }], { duration:GLEIT, easing:EASE });
+      });
+    }
+
+    var io = window.IntersectionObserver ? new IntersectionObserver(function(E){
+      E.forEach(function(e){
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var u = e.target, k = ukey(u);
+        if (GESEHEN[k] || !sicht(u) || !an()) return;
+        GESEHEN[k] = 1; wachsen(u);
+      });
+    }, { rootMargin:'0px 0px -12% 0px' }) : null;
+
+    function nachher(s){
+      var z = zeilen; zeilen = false;
+      if (!bereit) setTimeout(function(){ bereit = true; }, 300);
+      if (!an()) return;
+      document.querySelectorAll(EINHEIT).forEach(function(u){
+        /* gleiten nur, wenn die Karte schon beim letzten Zeichnen zu sehen war (verborgene Tabs zeichnen ohne Breite) */
+        var k = ukey(u), war = SICHT[k], ist = SICHT[k] = sicht(u);
+        if (!ist) return;
+        if (!GESEHEN[k]) {
+          var r = u.getBoundingClientRect();
+          if (!io || (r.top < innerHeight * .88 && r.bottom > 0)) { GESEHEN[k] = 1; wachsen(u); } else io.observe(u);
+          return;
+        }
+        if (war && s.vis[k]) gleiten(u, s);
+      });
+      if (z && s.zeilen) zeilenGleiten(s.zeilen);
+    }
+
+    /* Wrapper für zeichnen() und budget(): nur der äußerste Aufruf misst vorher und nachher */
+    function mit(fn){
+      return function(){
+        if (tief) return fn.apply(this, arguments);
+        tief = 1; var s = vorher();
+        try { return fn.apply(this, arguments); }
+        finally { tief = 0; nachher(s); }
+      };
+    }
+
+    /* Buchung aus- bzw. einblenden: Zeile gleitet erst hinaus, dann läuft der eigentliche Klick */
+    var durch = false, laeuft = false;
+    window.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-bweg],[data-bein]'); if (!b || durch) return;
+      if (laeuft) { e.preventDefault(); e.stopPropagation(); return; }
+      zeilen = true;
+      if (!an() || b.closest('dialog')) return;
+      var weg = b.dataset.bweg
+        ? [].filter.call(document.querySelectorAll('[data-bid]'), function(x){ return x.dataset.bid === b.dataset.bweg && sicht(x) && !x.closest('dialog'); })
+        : b.dataset.bein !== '*' && b.closest('tr') ? [b.closest('tr')] : [];
+      if (!weg.length) return;
+      e.preventDefault(); e.stopPropagation(); laeuft = true;
+      var A = weg.map(function(x){ return x.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateX(' + (b.dataset.bweg ? 24 : -24) + 'px)' }], { duration:200, easing:'ease-in', fill:'forwards' }); });
+      A[0].onfinish = function(){ laeuft = false; durch = true; zeilen = true; try { b.click(); } finally { durch = false; } };
+    }, true);
+
+    /* Seitenleisten und Schleier: herein- und hinausgleiten. Hinaus mit einer kurzen Kopie, weil die Seite gleich neu misst. */
+    var SCROLL = new Map();
+    document.addEventListener('scroll', function(e){
+      var t = e.target; if (t.nodeType === 1 && t.closest('#buchPanel, #filterPanel, #einstPanel')) SCROLL.set(t, t.scrollTop);
+    }, true);
+    function geist(el, dx){
+      SCROLL.forEach(function(top, x){ if (el.contains(x)) x.setAttribute('data-bew-scroll', top); else SCROLL.delete(x); });
+      var g = el.cloneNode(true);
+      el.querySelectorAll('[data-bew-scroll]').forEach(function(x){ x.removeAttribute('data-bew-scroll'); }); el.removeAttribute('data-bew-scroll');
+      g.removeAttribute('hidden'); g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(function(x){ x.removeAttribute('id'); });
+      g.setAttribute('aria-hidden', 'true'); g.inert = true; g.style.pointerEvents = 'none';
+      el.parentNode.insertBefore(g, el.nextSibling);
+      [g].concat([].slice.call(g.querySelectorAll('[data-bew-scroll]'))).forEach(function(x){ var v = x.getAttribute('data-bew-scroll'); if (v != null) { x.scrollTop = +v; x.removeAttribute('data-bew-scroll'); } });
+      g.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:dx ? 'translateX(' + dx + 'px)' : 'none' }], { duration:180, easing:'ease-in', fill:'forwards' }).onfinish = function(){ g.remove(); };
+    }
+    if (window.MutationObserver) {
+      var RICHT = { buchPanel:28, einstPanel:28, filterPanel:-28, schleier:0 };
+      var mo = new MutationObserver(function(L){
+        var erst = new Map();
+        L.forEach(function(m){ if (!erst.has(m.target)) erst.set(m.target, m.oldValue !== null); });
+        erst.forEach(function(war, el){
+          var zu = el.hasAttribute('hidden');
+          if (zu === war || !bereit || !an()) return;
+          var dx = RICHT[el.id];
+          if (!zu) el.animate([{ opacity:0, transform:dx ? 'translateX(' + dx + 'px)' : 'none' }, { opacity:1, transform:'none' }], { duration:220, easing:EASE });
+          else geist(el, dx);
+        });
+      });
+      Object.keys(RICHT).forEach(function(id){ var el = document.getElementById(id); if (el) mo.observe(el, { attributes:true, attributeFilter:['hidden'], attributeOldValue:true }); });
+    }
+    return { an:an, mit:mit };
+  })();
+  zeichnen = BEW.mit(zeichnen);
+  budget = BEW.mit(budget);
 
   function starten(){
     ROH_BEREIT = true;
