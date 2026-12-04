@@ -395,6 +395,11 @@ body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .mdZeile .nm,.mdUnter .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .mdZeile .spur{height:10px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
 .mdZeile .spur em{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+/* Erwartete Buchungen in „Woher und wohin“ (04.12.2026): schraffiert */
+.mdZeile .spur em.erw{border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,var(--erwF) 0 2px,transparent 2px 5px)!important;box-shadow:inset 0 0 0 1px var(--erwF)}
+.mdErw{display:inline-block;width:12px;height:9px;margin:0 4px 0 6px;border-radius:2px;vertical-align:baseline;background:repeating-linear-gradient(135deg,var(--erwF) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--erwF)}
+.mdU3>div.erw{font-style:italic}
+.mdU3>div.erw .wert::before{content:"";display:inline-block;width:10px;height:8px;margin-right:6px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--erwF) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--erwF)}
 .mdZeile .wert,.mdUnter .wert{font:500 12.5px var(--mono);text-align:right;white-space:nowrap}
 .mdZeile .wert small,.mdUnter .wert small{color:var(--text-3);margin-left:6px}
 .mdUnter{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:10px;display:grid;gap:2px}
@@ -1672,6 +1677,9 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (MON_AKTIV && G.monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
     if (!G.monate.length || !G.L.length) { el.innerHTML = ''; return; }
     var L = MON_AKTIV ? G.L.filter(function(x){ return x.m === MON_AKTIV; }) : G.L;
+    if (MON_AKTIV ? MON_AKTIV === OFFEN.m : G.monate.indexOf(OFFEN.m) >= 0) L = L.concat(erwartete());
+    var erwS = function(A){ return A.reduce(function(a, x){ return a + (x.erw ? Math.abs(x.b) : 0); }, 0); };
+    var erwT = function(v){ return v ? '<small style="font-weight:500;color:var(--text-3)" title="noch nicht gebucht"><i class="mdErw"></i>davon ' + eur(v) + ' erwartet ·</small>' : ''; };
     var mitUnter = S.map.unterkategorie >= 0;
     var hauptVon = function(x){ return x.h || x.k || 'Ohne Kategorie'; };
     var wer = function(x){ return (x.p || x.t || 'ohne Angabe').slice(0, 60); };
@@ -1682,12 +1690,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var farbe = ein ? 'var(--ein)' : 'var(--aus)';
       var block = function(A, vk){
       var g = {}, ges = 0;
-      A.forEach(function(x){ var v = Math.abs(x.b), h = hauptVon(x), e = g[h] || (g[h] = { k:h, s:0, U:{} }); e.s += v; ges += v;
+      A.forEach(function(x){ var v = Math.abs(x.b), h = hauptVon(x), e = g[h] || (g[h] = { k:h, s:0, sE:0, U:{} }); e.s += v; ges += v; if (x.erw) e.sE += v;
         var u = unterVon(x), o = e.U[u] || (e.U[u] = { n:u, s:0, L:[] }); o.s += v; o.L.push(x); });
       var H = Object.keys(g).map(function(k){ return g[k]; }).sort(function(a, b){ return b.s - a.s; });
       var dritte = function(o){
         if (einzeln) return o.L.slice().sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).map(function(x){
           var t = [x.p, x.t].filter(Boolean).join(' · ');
+          if (x.erw) return '<div class="erw" title="Noch nicht gebucht – erwartet um diesen Tag"><span class="dt">~' + datDe(x.d) + '</span><span class="nm">' + esc((t || '–') + ' · erwartet') + '</span><span class="wert">' + eur(Math.abs(x.b)) + '</span></div>';
           return '<div data-bid="' + esc(x.id) + '"><span class="dt">' + datDe(x.d) + '</span><span class="nm" title="' + esc(t + (x.a ? ' · ' + x.a : '')) + '">' + esc(t || '–') + '</span><span class="wert">' + eur(Math.abs(x.b)) + '</span></div>'; }).join('');
         var w = {}; o.L.forEach(function(x){ var k = norm(x.p || x.t) || '–', q = w[k] || (w[k] = { n:wer(x), s:0, c:0 }); q.s += Math.abs(x.b); q.c++; });
         return Object.keys(w).map(function(k){ return w[k]; }).sort(function(a, b){ return b.s - a.s; }).map(function(q){
@@ -1696,18 +1705,18 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       return H.map(function(e){
           var key = vk + e.k, auf = MON_AUF[key];
           var U = Object.keys(e.U).map(function(u){ return e.U[u]; }).sort(function(a, b){ return b.s - a.s; });
-          return '<div class="mdZeile' + (auf ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf ? 'true' : 'false') + '" data-mauf="' + esc(key) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(e.k) + '">' + esc(e.k) + '</span><span class="spur"><em style="width:' + (e.s / ges * 100).toFixed(1) + '%;background:' + farbe + '"></em></span><span class="wert">' + eur(e.s) + '<small>' + nf0.format(e.s / ges * 100) + ' %</small></span></div>'
+          return '<div class="mdZeile' + (auf ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf ? 'true' : 'false') + '" data-mauf="' + esc(key) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(e.k) + '">' + esc(e.k) + '</span><span class="spur"><em style="width:' + ((e.s - e.sE) / ges * 100).toFixed(1) + '%;background:' + farbe + '"></em>' + (e.sE ? '<em class="erw" style="left:' + ((e.s - e.sE) / ges * 100).toFixed(1) + '%;width:' + (e.sE / ges * 100).toFixed(1) + '%;--erwF:' + farbe + '"></em>' : '') + '</span><span class="wert">' + eur(e.s) + '<small>' + nf0.format(e.s / ges * 100) + ' %</small></span></div>'
             + (auf ? '<div class="mdUnter">' + U.map(function(u){
               var k3 = key + '|' + u.n, auf3 = MON_AUF[k3];
-              return '<div class="mdU2' + (auf3 ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf3 ? 'true' : 'false') + '" data-mauf="' + esc(k3) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(u.n) + '">' + esc(u.n) + '</span><span class="anz">' + u.L.length + '×</span><span class="wert">' + eur(u.s) + '<small>' + nf0.format(u.s / e.s * 100) + ' %</small></span></div>'
+              return '<div class="mdU2' + (auf3 ? ' offen' : '') + '" role="button" tabindex="0" aria-expanded="' + (auf3 ? 'true' : 'false') + '" data-mauf="' + esc(k3) + '"><span class="pfeil">▸</span><span class="nm" title="' + esc(u.n) + '">' + esc(u.n) + '</span><span class="anz">' + u.L.length + '×' + (erwS(u.L) ? ' <i class="mdErw" style="--erwF:' + farbe + '" title="enthält noch erwartete Buchungen"></i>' : '') + '</span><span class="wert">' + eur(u.s) + '<small>' + nf0.format(u.s / e.s * 100) + ' %</small></span></div>'
                 + (auf3 ? '<div class="mdU3' + (einzeln ? ' einzeln' : '') + '">' + dritte(u) + '</div>' : '');
             }).join('') + '</div>' : '');
         }).join('');
       };
-      var kopf = '<div class="mdSeite"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + eur(ges) + '</b></h3>';
+      var kopf = '<div class="mdSeite" style="--erwF:' + farbe + '"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + erwT(erwS(A0)) + ' ' + eur(ges) + '</b></h3>';
       if (!A0.length) return kopf + '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div></div>';
       if (ein) return kopf + block(A0, 'e|') + '</div>';
-      var Z = A0.filter(zyklisch), Sp = A0.filter(function(x){ return !zyklisch(x); });
+      var Z = A0.filter(function(x){ return x.erw || zyklisch(x); }), Sp = A0.filter(function(x){ return !x.erw && !zyklisch(x); });
       var teil = function(T, name, hilfe, vk){
         var s = T.reduce(function(a, x){ return a + Math.abs(x.b); }, 0);
         return '<h4 class="mdArt" title="' + esc(hilfe) + '"><span>' + name + '</span><b>' + eur(s) + '<small>' + nf0.format(ges ? s / ges * 100 : 0) + ' %</small></b></h4>'
@@ -1719,7 +1728,8 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
     var titel = MON_AKTIV ? monL(MON_AKTIV) : (G.monate.length === 1 ? monL(G.monate[0]) : monK(G.monate[0]) + ' – ' + monK(G.monate[G.monate.length - 1]));
     var hilfe = (mitUnter ? 'Kategorie → Unterkategorie → ' : 'Kategorie → Empfänger → ') + (einzeln ? 'einzelne Buchungen' : 'je Sender/Empfänger') + (MON_AKTIV ? '' : ' · Monat oben anklicken für die Buchungen eines Monats');
-    el.innerHTML = '<div class="mdKopf"><b>' + titel + '</b><span>Saldo ' + eur(ein - aus) + '</span><span class="sp"></span><small>' + hilfe + '</small>'
+    var mitE = L.some(function(x){ return x.erw; });
+    el.innerHTML = '<div class="mdKopf"><b>' + titel + '</b><span>Saldo ' + eur(ein - aus) + (mitE ? ' <small title="Schalter „schon einrechnen“ ist an">inkl. erwarteter Buchungen <i class="mdErw" style="--erwF:var(--text-3)"></i></small>' : '') + '</span><span class="sp"></span><small>' + hilfe + '</small>'
       + (MON_AKTIV ? '<button type="button" class="pill" data-mzu style="padding:3px 10px;font-size:12px">alle Monate ×</button>' : '') + '</div>'
       + '<div class="mdGrid">' + seite(true) + seite(false) + '</div>';
   }
@@ -2046,7 +2056,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       var ab = monateZwischen(z.m, lauf).length - 1;
       if (ab < rh || ab > rh + 1) return;
       var betrag = e.filter(function(x){ return x.m === z.m; }).reduce(function(a, x){ return a - x.b; }, 0);
-      OFFEN.L.push({ key:k, n:(vertragVon(z) || z.p || z.t || 'ohne Angabe'), betrag:betrag, tag:+z.d.slice(8), rh:rh, letzte:z.d, kat:z.k, aus:!!S.vorabAus[k] });
+      OFFEN.L.push({ key:k, x0:z, n:(vertragVon(z) || z.p || z.t || 'ohne Angabe'), betrag:betrag, tag:+z.d.slice(8), rh:rh, letzte:z.d, kat:z.k, aus:!!S.vorabAus[k] });
     });
     OFFEN.L.sort(function(a, b){ return a.tag - b.tag || b.betrag - a.betrag; });
     OFFEN.s = OFFEN.L.reduce(function(a, f){ return a + (f.aus ? 0 : f.betrag); }, 0);
@@ -2059,19 +2069,30 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (v4.length >= 2) L.forEach(function(x){
       if (x.b <= 0 || x.ub) return; var k = norm(x.p || x.t) || '–';
       var z = zahler[k] || (zahler[k] = { key:'e|' + k, n:(x.p || x.t || 'ohne Angabe'), mon:{}, jetzt:0, letzte:'' });
-      if (x.m === lauf) z.jetzt += x.b; else if (v4.indexOf(x.m) >= 0) { z.mon[x.m] = (z.mon[x.m] || 0) + x.b; if (x.d > z.letzte) z.letzte = x.d; }
+      if (x.m === lauf) z.jetzt += x.b; else if (v4.indexOf(x.m) >= 0) { z.mon[x.m] = (z.mon[x.m] || 0) + x.b; if (x.d > z.letzte) { z.letzte = x.d; z.x0 = x; } }
     });
     var regel = Object.keys(zahler).map(function(k){ return zahler[k]; }).filter(function(z){ return Object.keys(z.mon).length >= Math.min(3, v4.length); });
     OFFEN.nRegel = regel.length;
     OFFEN.E = regel.filter(function(z){ return !z.jetzt; }).map(function(z){
       var w = Object.keys(z.mon).sort().slice(-3).map(function(m){ return z.mon[m]; }).sort(function(a, b){ return a - b; });
-      return { key:z.key, n:z.n, betrag:w[Math.floor(w.length / 2)], tag:+z.letzte.slice(8), rh:1, letzte:z.letzte, ein:1, aus:!!S.vorabAus[z.key] };
+      return { key:z.key, x0:z.x0, n:z.n, betrag:w[Math.floor(w.length / 2)], tag:+z.letzte.slice(8), rh:1, letzte:z.letzte, ein:1, aus:!!S.vorabAus[z.key] };
     }).sort(function(a, b){ return a.tag - b.tag || b.betrag - a.betrag; });
     OFFEN.es = OFFEN.E.reduce(function(a, f){ return a + (f.aus ? 0 : f.betrag); }, 0);
     OFFEN.ein = S.vorab ? OFFEN.es : 0;
     return OFFEN;
   }
   function vorabIn(m){ return OFFEN.ab && m === OFFEN.m ? OFFEN.ab : 0; }
+  /* Erwartete Buchungen als Platzhalter (04.12.2026) – für „Woher und wohin“, nur bei eingeschaltetem Schalter.
+     Kategorie, Unterkategorie und Konto stammen von der letzten echten Buchung; Datum = üblicher Tag im laufenden Monat. */
+  function erwartete(){
+    if (!S.vorab || !OFFEN.m) return [];
+    var tage = new Date(+OFFEN.m.slice(0, 4), +OFFEN.m.slice(5), 0).getDate();
+    return OFFEN.E.concat(OFFEN.L).filter(function(f){ return !f.aus && f.x0; }).map(function(f){
+      var x = f.x0;
+      return { id:'erw|' + f.key, erw:1, d:OFFEN.m + '-' + pad(Math.min(tage, Math.max(1, f.tag || 1))), m:OFFEN.m, b:f.ein ? f.betrag : -f.betrag,
+        p:x.p, t:x.t, k:x.k, h:x.h, u:x.u, a:x.a, v:x.v, vt:x.vt };
+    });
+  }
   function vorabEin(m){ return OFFEN.ein && m === OFFEN.m ? OFFEN.ein : 0; }
   function rhText(rh){ return rh === 1 ? 'monatlich' : rh === 3 ? 'vierteljährlich' : rh === 6 ? 'halbjährlich' : rh === 12 ? 'jährlich' : 'alle ' + rh + ' Monate'; }
   /* Schalter unter dem Satz: nur, wenn der laufende Monat gerade zu sehen ist und etwas erwartet wird. */
