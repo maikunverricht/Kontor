@@ -296,6 +296,8 @@ html[data-theme="light"]{
   .karte{padding:12px 12px 10px}
   .blick{grid-template-columns:repeat(2,minmax(0,1fr))}
   .blick b{font-size:17px}
+  .blick span{white-space:normal;overflow:visible}
+  #dBudget tr.auf td:first-child{white-space:nowrap}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi b{font-size:20px}
   details.gruppe>summary .gt{font-size:17px}
@@ -2937,6 +2939,8 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   function tabZeigen(){
     GRUPPEN.forEach(function(g){ $('#g-' + g[0]).hidden = g[0] !== S.tab; });
     document.querySelectorAll('#sprung [data-g]').forEach(function(b){ var an = b.dataset.g === S.tab; b.setAttribute('aria-selected', an ? 'true' : 'false'); b.tabIndex = an ? 0 : -1; });
+    var sp = $('#sprung'), akt = $('#t-' + S.tab);
+    if (sp && akt && sp.scrollWidth > sp.clientWidth) sp.scrollLeft = Math.max(0, akt.offsetLeft - sp.offsetLeft - (sp.clientWidth - akt.offsetWidth) / 2);
     var V = { kum:'#dKum', saldo:'#dSaldo', quote:'#dQuote' };
     Object.keys(V).forEach(function(k){ $(V[k]).closest('section').classList.toggle('vlAus', k !== S.verlauf); });
     document.querySelectorAll('.umsch [data-vl]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.vl === S.verlauf ? 'true' : 'false'); });
