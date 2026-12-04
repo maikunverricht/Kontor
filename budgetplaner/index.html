@@ -315,7 +315,7 @@ section.karte.weg{display:none!important}
 @media (max-width:640px){.monFilter span:not(.punkt){display:none}}
 /* Schubladen (04.12.2026): Laschen fest am linken und rechten Rand, gut sichtbar in der Akzentfarbe.
    Ein Klick lässt die Seitenleiste vom jeweiligen Rand hereinfahren. */
-.lasche{position:fixed;top:50%;transform:translateY(-50%);z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;border:none;background:var(--geld);color:var(--void);box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;font:700 14px var(--display,inherit);letter-spacing:.02em;transition:padding .18s ease,box-shadow .18s ease}
+.lasche{position:fixed;top:50%;transform:translateY(-50%);z-index:56;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;border:none;background:var(--geld);color:var(--void);box-shadow:0 8px 28px rgba(0,0,0,.28);cursor:pointer;font:700 14px var(--display,inherit);letter-spacing:.02em;transition:padding .18s ease,box-shadow .18s ease,left .3s cubic-bezier(.2,.7,.2,1),right .3s cubic-bezier(.2,.7,.2,1)}
 .lasche[hidden]{display:none}
 .lasche svg{width:18px;height:18px;flex:none}
 .lasche span{writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -326,12 +326,19 @@ section.karte.weg{display:none!important}
 .lasche.links:hover,.lasche.links:focus-visible{padding-left:14px}
 .lasche.rechts{right:0;border-radius:14px 0 0 14px}
 .lasche.rechts:hover,.lasche.rechts:focus-visible{padding-right:14px}
+/* Offen (04.12.2026): Die Lasche fährt an der Kante der Schublade mit, liegt über der Abdunklung und klappt sie per Klick wieder ein */
+.lasche .zu{display:none}
+.lasche[aria-expanded="true"] .auf{display:none}
+.lasche[aria-expanded="true"] .zu{display:block}
+.lasche[aria-expanded="true"]{z-index:71}
+body.filterOffen .lasche.links{left:var(--fpBreite)}
+body.buchOffen .lasche.rechts{right:var(--bpBreite)}
+:root{--fpBreite:min(320px,calc(100vw - 44px));--bpBreite:min(480px,calc(100vw - 44px))}
 @media (max-width:640px){.lasche{padding:12px 6px;font-size:13px;gap:6px}.lasche svg{width:16px;height:16px}}
-.buchPanel{position:fixed;top:0;right:0;bottom:0;width:min(480px,92vw);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.buchPanel{position:fixed;top:0;right:0;bottom:0;width:var(--bpBreite);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .buchPanel[hidden]{display:none}
 .buchPanel>.karte{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;border:none;border-radius:0;box-shadow:none;background:none;padding:16px 16px 10px}
 .buchPanel h2{margin-bottom:10px}
-.buchPanel .buchZu{padding:2px 11px;font-size:16px;line-height:1.3}
 .buchPanel #suche{width:100%;box-sizing:border-box;margin-bottom:8px}
 .buchPanel #dBuch{flex:1;min-height:0;max-height:none;overflow:auto}
 .buchPanel #dBuch .tab{width:100%;table-layout:fixed}
@@ -344,8 +351,7 @@ section.karte.weg{display:none!important}
 .buchSort{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--text-2)}
 .buchSort .pill{padding:3px 11px;font-size:12px}
 .buchSort .pill.an{background:var(--text);color:var(--surface);border-color:var(--text)}
-.buchPanel h2 .buchZu{order:9;margin-left:6px}
-.filterPanel{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);z-index:70;overflow:auto;padding:16px 16px 24px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-right:1px solid var(--glass-edge);box-shadow:var(--shadow)}
+.filterPanel{position:fixed;top:0;left:0;bottom:0;width:var(--fpBreite);z-index:70;overflow:auto;padding:16px 16px 24px;box-sizing:border-box;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-right:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .filterPanel[hidden]{display:none}
 .fpKopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fpKopf h2{margin:0;font-size:16px}
@@ -750,10 +756,10 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   </div>
   <div id="einstInhalt"></div>
 </aside>
-<button type="button" class="lasche links" id="filterLasche" hidden aria-controls="filterPanel" aria-expanded="false" title="Konten und Filter von links hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><b id="filterLascheN" hidden></b></button>
-<button type="button" class="lasche rechts" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen von rechts hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Buchungen</span><b id="buchLascheN"></b></button>
+<button type="button" class="lasche links" id="filterLasche" hidden aria-controls="filterPanel" aria-expanded="false" title="Konten und Filter ein- und ausklappen"><svg class="auf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><svg class="zu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Filter</span><b id="filterLascheN" hidden></b></button>
+<button type="button" class="lasche rechts" id="buchLasche" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen ein- und ausklappen"><svg class="auf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><svg class="zu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>Buchungen</span><b id="buchLascheN"></b></button>
 <aside class="filterPanel" id="filterPanel" aria-label="Konten und Filter" hidden>
-  <div class="fpKopf"><h2>Konten &amp; Filter</h2><button type="button" class="pill" id="filterZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></div>
+  <div class="fpKopf"><h2>Konten &amp; Filter</h2></div>
   <h3>Konto</h3>
   <nav class="reiter" id="reiter" aria-label="Konto wählen" hidden></nav>
   <label id="kontoFeld" hidden><span>Konto</span><select id="konto"></select></label>
@@ -770,7 +776,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 <div class="schleier" id="schleier" hidden></div>
 <aside class="buchPanel" id="buchPanel" aria-label="Buchungen" hidden>
   <section class="karte">
-    <h2 id="buchTitel">Buchungen<span class="sp"></span><button type="button" class="pill buchZu" id="buchZu" title="Seitenleiste schließen" aria-label="Seitenleiste schließen">×</button></h2>
+    <h2 id="buchTitel">Buchungen<span class="sp"></span></h2>
     <input type="search" id="suche" placeholder="Text, Datum (15.11.) oder Betrag (43,10 · >100)" title="Suche nach Text, Datum (15.11.2026, 15.11., 11.2026) oder Betrag (43,10 · >100 · <50 · 50-200). Mehrere Wörter müssen alle passen." aria-label="Buchungen durchsuchen">
     <div class="buchSort" role="group" aria-label="Sortieren"><span>Sortieren:</span><button type="button" class="pill" data-sort="d">Datum</button><button type="button" class="pill" data-sort="b">Betrag</button></div>
     <p class="sub" id="buchSub"></p>
@@ -2626,12 +2632,13 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   function nf2(v){ return v.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
   /* Schubladen (04.12.2026): Filter fährt von links, Buchungen von rechts herein, auf jedem Bildschirm als Überlagerung.
-     Öffnen per Lasche am Rand oder Knopf im Kopf; schließen per ×, Esc oder Klick daneben. Immer nur eine Schublade offen. */
+     Lasche am Rand klappt auf und zu (sie fährt an der Kante mit), dazu Knopf im Kopf, Esc oder Klick daneben. Immer nur eine Schublade offen. */
   function schleierSetzen(){ $('#schleier').hidden = $('#filterPanel').hidden && $('#buchPanel').hidden && $('#einstPanel').hidden; }
   function laschen(){
     var da = !$('#auswertung').hidden;
-    $('#filterLasche').hidden = !da || !$('#filterPanel').hidden;
-    $('#buchLasche').hidden = !da || !ALLE.length || !$('#buchPanel').hidden;
+    /* die Lasche der anderen Seite verschwindet, solange eine Schublade offen ist */
+    $('#filterLasche').hidden = !da || !$('#buchPanel').hidden;
+    $('#buchLasche').hidden = !da || !ALLE.length || !$('#filterPanel').hidden;
   }
   function andereZu(ausser){
     if (ausser !== 'filter' && !$('#filterPanel').hidden) filterPanel(false);
@@ -2643,7 +2650,6 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     $('#filterPanel').hidden = !auf; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('#filterLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
     document.body.classList.toggle('filterOffen', !!auf);
     schleierSetzen(); laschen();
-    if (auf) setTimeout(function(){ $('#filterZu').focus({ preventScroll:true }); }, 0);
   }
   function buchPanel(auf){
     if (auf) andereZu('buch');
@@ -2942,8 +2948,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       else if (!$('#buchPanel').hidden) buchPanel(false);
     });
     $('#filterAuf').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
-    $('#filterLasche').addEventListener('click', function(){ filterPanel(true); });
-    $('#filterZu').addEventListener('click', function(){ filterPanel(false); });
+    $('#filterLasche').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
   [['ein','#dEin'],['saldo','#dSaldo'],['quote','#dQuote'],['kat','#dKat'],['kum','#dKum'],['kontoseite','#ksInhalt'],['detail','#dDetail'],['gruppen','#dGruppen'],['konten','#dKonten'],['vertrag','#dVertrag'],['heat','#dHeat'],['trend','#dTrend'],
@@ -3108,8 +3113,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   $('#detailKat').addEventListener('change', function(e){ S.detailKat = e.target.value; KAT_AKTIV = e.target.value; speichern(); zeichnen(); });
   $('#dKat').addEventListener('click', katKlick); $('#dKat').addEventListener('keydown', katKlick);
-  $('#buchLasche').addEventListener('click', function(){ buchPanel(true); });
-  $('#buchZu').addEventListener('click', function(){ buchPanel(false); });
+  $('#buchLasche').addEventListener('click', function(){ buchPanel($('#buchPanel').hidden); });
   document.querySelector('.buchSort').addEventListener('click', function(e){
     var k = e.target.closest('[data-sort]'); if (!k) return;
     var so = S.buchSort || 'd-';
