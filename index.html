@@ -2004,6 +2004,11 @@ setInterval(staendeZeigen, 30000);
 
 function setState(t, s, txt){ t.state.dataset.s = s; $('.s-txt', t.state).textContent = txt; }
 
+/* Frische Fassung (04.12.2026): GitHub Pages lässt Browser Seiten bis zu 10 Minuten aus dem Cache zeigen.
+   Ein Zeitstempel in der Adresse holt die Werkzeuge des Kontors (Budgetplaner usw.) beim Öffnen neu vom Server – Updates sind sofort da.
+   Gespeicherte Daten hängen nur an der Herkunft, nicht an der Adresse, und bleiben erhalten. */
+const frisch = url => { if (!url.includes('/Kontor/')) return url; const [ohne, h] = url.split('#'); return ohne + (ohne.includes('?') ? '&' : '?') + 'v=' + Date.now() + (h != null ? '#' + h : ''); };
+
 function ensureLoaded(t){
   if (t.loaded) return;
   t.loaded = true;
@@ -2017,7 +2022,7 @@ function ensureLoaded(t){
     setState(t, 'slow', 'offline');
     t.veil.classList.remove('gone');
     t.veil.innerHTML = `<span>${esc(txt)}</span>`
-      + `<a class="pill primary" href="${esc(t.app.url)}" target="_blank" rel="noopener" style="pointer-events:auto">Im neuen Tab öffnen ↗</a>`;
+      + `<a class="pill primary" href="${esc(frisch(t.app.url))}" target="_blank" rel="noopener" style="pointer-events:auto">Im neuen Tab öffnen ↗</a>`;
   };
   const slow = setTimeout(() => ausweichen('Das dauert länger als gewohnt.'), 8000);
   f.addEventListener('load', () => {
@@ -2037,7 +2042,7 @@ function ensureLoaded(t){
     }, 700);
   }, { once:true });
   /* Sprungziel (z. B. Anforderungsbuch #auftraege/system) beim ersten Laden mitgeben */
-  f.src = t.app.url + (t.startHash ? '#' + t.startHash : ''); t.startHash = null;
+  f.src = frisch(t.app.url) + (t.startHash ? '#' + t.startHash : ''); t.startHash = null;
   t.vp.appendChild(f);
   t.iframe = f;
 }
@@ -2639,7 +2644,7 @@ function setBar(t){
   $('#barIdx').textContent = pad2(t.i+1);
   $('#barName').textContent = t.app.name;
   $('#barTag').textContent = t.app.tag;
-  $('#openBtn').href = t.app.url;
+  $('#openBtn').href = frisch(t.app.url);
   const einzeln = (t.liste || tiles).filter(x => !x.gesperrt).length < 2;
   ['#prevBtn','#nextBtn'].forEach(q => { $(q).style.display = einzeln ? 'none' : ''; });
   document.title = t.app.name + ' · Kontor';
