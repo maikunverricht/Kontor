@@ -204,8 +204,6 @@ html[data-theme="light"]{
 .kopfDaten[hidden]{display:none}
 .kopf select{background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .pill.rund{padding:7px 9px}
-#bBuch b{font:600 11px var(--mono);color:var(--text-3)}
-body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
 .monLeiste{margin:16px 0 0;padding:12px 12px 8px;display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin}
 .mo{flex:1 0 54px;border:1px solid transparent;background:none;border-radius:12px;padding:6px 2px;cursor:pointer;display:grid;grid-template-rows:56px 1px 44px auto auto;justify-items:center;color:var(--text-2)}
 .mo:hover{background:var(--line)}
@@ -283,8 +281,6 @@ body.buchOffen #bBuch{border-color:var(--geld);color:var(--geld-text)}
   .kopf h1{flex:1}
   .kopf .sp{display:none}
   .kopfDaten select{order:5;flex:1;min-width:0}
-  .kopfDaten .filterAuf{order:5}
-  #bBuch .lang{display:none}
   .monLeiste{padding:8px 6px 6px}
   .mo{flex:0 0 48px}
   .mo.alle{flex-basis:56px}
@@ -358,7 +354,8 @@ section.karte.weg{display:none!important}
 body.filterOffen .lasche.links{left:calc(var(--fpBreite) + var(--glasRand))}
 body.buchOffen .lasche.rechts{right:calc(var(--bpBreite) + var(--glasRand))}
 :root{--glasRand:10px;--fpBreite:min(320px,calc(100vw - 64px));--bpBreite:min(480px,calc(100vw - 64px))}
-@media (max-width:640px){.lasche{padding:12px 6px;font-size:13px;gap:6px}.lasche svg{width:16px;height:16px}}
+/* Handy: Laschen im unteren Drittel, wo der Daumen hinkommt (04.12.2026) */
+@media (max-width:640px){.lasche{padding:12px 6px;font-size:13px;gap:6px;top:auto;bottom:max(96px,calc(env(safe-area-inset-bottom) + 96px));transform:none}.lasche svg{width:16px;height:16px}}
 .buchPanel{position:fixed;top:0;right:0;bottom:0;width:var(--bpBreite);z-index:70;display:flex;background:linear-gradient(var(--surface),var(--surface)),var(--void);border-left:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .buchPanel[hidden]{display:none}
 .buchPanel>.karte{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;border:none;border-radius:0;box-shadow:none;background:none;padding:16px 16px 10px}
@@ -403,11 +400,6 @@ body.buchOffen .lasche.rechts{right:calc(var(--bpBreite) + var(--glasRand))}
 .filterPanel .bwegInfo{font-size:12.5px;margin:0 0 10px}
 .schleier{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.32)}
 .schleier[hidden]{display:none}
-.filterAuf{display:inline-flex;align-items:center;gap:6px;padding:5px 12px}
-.filterAuf svg{width:15px;height:15px}
-.filterAuf b{background:var(--geld);color:var(--void);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
-.filterAuf b[hidden]{display:none}
-body.filterOffen .filterAuf{border-color:var(--geld);color:var(--geld-text)}
 .aktAuswahl{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 [data-bid]{cursor:pointer}
 .bdDialog{border:1px solid var(--glass-edge);border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:linear-gradient(var(--surface),var(--surface)),var(--void);color:var(--text);box-shadow:var(--shadow)}
@@ -616,11 +608,9 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   <header class="kopf">
     <h1>Budget<em>planer.</em></h1>
     <span class="kopfDaten" id="kopfDaten" hidden>
-      <button type="button" class="pill filterAuf" id="filterAuf" aria-controls="filterPanel" aria-expanded="false" title="Konten wählen, ausblenden und Kategorien filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="kontoT">Konten &amp; Filter</span><b id="filterN" hidden></b></button>
       <select id="zeitraum" aria-label="Zeitraum für alle Karten"></select>
     </span>
     <span class="sp"></span>
-    <button class="pill" type="button" id="bBuch" hidden aria-controls="buchPanel" aria-expanded="false" title="Buchungen von rechts hereinholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span class="lang">Buchungen</span></button>
     <button class="pill rund" type="button" id="bEinst" hidden aria-controls="einstPanel" aria-expanded="false" aria-label="Einstellungen" title="Datei, Spalten, Regeln, Gruppen und Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <label class="pill haupt" for="datei" id="ladenKopf" title="Excel- oder CSV-Datei einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Excel laden</label>
     <input type="file" id="datei" accept=".xlsx,.xlsm,.xls,.ods,.csv,.txt" hidden>
@@ -2667,7 +2657,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   }
   function nf2(v){ return v.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
   /* Schubladen (04.12.2026): Filter fährt von links, Buchungen von rechts herein, auf jedem Bildschirm als Überlagerung.
-     Lasche am Rand klappt auf und zu (sie fährt an der Kante mit), dazu Knopf im Kopf, Esc oder Klick daneben. Immer nur eine Schublade offen. */
+     Lasche am Rand klappt auf und zu (sie fährt an der Kante mit), dazu Esc oder Klick daneben. Knöpfe im Kopf gibt es dafür nicht mehr (04.12.2026). Immer nur eine Schublade offen. */
   function schleierSetzen(){ $('#schleier').hidden = $('#filterPanel').hidden && $('#buchPanel').hidden && $('#einstPanel').hidden; }
   function laschen(){
     var da = !$('#auswertung').hidden;
@@ -2682,13 +2672,13 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   }
   function filterPanel(auf){
     if (auf) andereZu('filter');
-    $('#filterPanel').hidden = !auf; $('#filterAuf').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('#filterLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    $('#filterPanel').hidden = !auf; $('#filterLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
     document.body.classList.toggle('filterOffen', !!auf);
     schleierSetzen(); laschen();
   }
   function buchPanel(auf){
     if (auf) andereZu('buch');
-    $('#buchPanel').hidden = !auf; $('#buchLasche').setAttribute('aria-expanded', auf ? 'true' : 'false'); $('#bBuch').setAttribute('aria-expanded', auf ? 'true' : 'false');
+    $('#buchPanel').hidden = !auf; $('#buchLasche').setAttribute('aria-expanded', auf ? 'true' : 'false');
     document.body.classList.toggle('buchOffen', !!auf);
     schleierSetzen(); laschen();
     if (auf) setTimeout(function(){ $('#suche').focus({ preventScroll:true }); }, 0);
@@ -2760,7 +2750,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var n = Object.keys(S.aus).length + Object.keys(S.kAus).filter(function(k){ return ALLEKONTEN.indexOf(k) >= 0; }).length + (S.ebene === 'unter' ? 1 : 0) + BWEG.length;
     $('#bwegInfo').hidden = !BWEG.length;
     $('#bwegInfo').innerHTML = BWEG.length + (BWEG.length === 1 ? ' Buchung' : ' Buchungen') + ' ausgeblendet · <a href="#" id="bwegZu">ansehen und zurückholen</a>';
-    $('#filterN').hidden = $('#filterLascheN').hidden = !n; $('#filterN').textContent = $('#filterLascheN').textContent = n;
+    $('#filterLascheN').hidden = !n; $('#filterLascheN').textContent = n;
   }
 
   /* Lesekopie fürs Kontor: Kennzahlen des letzten Monats. */
@@ -2823,7 +2813,6 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     TIPS = []; CACHE = {};
     laschen();
     var zrT = $('#zeitraum').selectedOptions[0];
-    $('#kontoT').textContent = S.konto || (KONTEN.length > 1 ? 'Alle Konten' : 'Filter');
     if (!ALLE.length && !$('#buchPanel').hidden) buchPanel(false);
     if (MON_AKTIV && fuer('monate').monate.indexOf(MON_AKTIV) < 0) MON_AKTIV = null;
     $('#monFilter').hidden = true;
@@ -2868,7 +2857,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     bilden();
     var da = !!S.roh;
     $('#start').hidden = da; $('#zuord').hidden = !da; $('#auswertung').hidden = !(ALLE.length || (da && (S.konto || UMB))); $('#bExport').hidden = !ALLE.length; $('#bVorlage').hidden = !!ALLE.length; $('.unter').hidden = !!ALLE.length;
-    $('#kopfDaten').hidden = $('#bBuch').hidden = $('#bEinst').hidden = $('#auswertung').hidden; $('#ladenKopf').hidden = !$('#auswertung').hidden;
+    $('#kopfDaten').hidden = $('#bEinst').hidden = $('#auswertung').hidden; $('#ladenKopf').hidden = !$('#auswertung').hidden;
     /* Datei und Spalten: hinter ⚙, solange die Auswertung steht; sonst auf der Seite, damit die Zuordnung erreichbar bleibt */
     if ($('#auswertung').hidden) { if ($('#zuord').parentNode !== $('main.wrap')) $('main.wrap').insertBefore($('#zuord'), $('#auswertung')); }
     else if ($('#zuord').parentNode !== $('#einstInhalt')) $('#einstInhalt').insertBefore($('#zuord'), $('#einstInhalt').firstChild);
@@ -2965,7 +2954,6 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       zeichnen();
     });
     /* Buchungen und Einstellungen im Kopf */
-    $('#bBuch').addEventListener('click', function(){ buchPanel($('#buchPanel').hidden); });
     var einst = function(auf){
       if (auf) { if (!$('#filterPanel').hidden) filterPanel(false); if (!$('#buchPanel').hidden) buchPanel(false); }
       $('#einstPanel').hidden = !auf; $('#bEinst').setAttribute('aria-expanded', auf ? 'true' : 'false');
@@ -2982,7 +2970,6 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       else if (!$('#filterPanel').hidden) filterPanel(false);
       else if (!$('#buchPanel').hidden) buchPanel(false);
     });
-    $('#filterAuf').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
     $('#filterLasche').addEventListener('click', function(){ filterPanel($('#filterPanel').hidden); });
   })();
   /* Zeitraum-Auswahl je Karte: in die Überschrift jeder Karte gesetzt. */
