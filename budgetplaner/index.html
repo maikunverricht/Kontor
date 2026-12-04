@@ -802,6 +802,29 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
      Mehrdeutig ist nur „1.234“ bzw. „1,234“ – das entscheidet das Format der übrigen Werte derselben Datei.
      ZF: 'de' = 1.234,56 · 'en' = 1,234.56 · '' = wie früher (deutsch). DF: 'dmy' = 31.12.2026 · 'mdy' = 12/31/2026. */
   var ZF = '', DF = '', FMT = null;
+  /* Betragseinheit (04.12.2026): Manche CSV-Exporte schreiben Beträge ohne jedes Trennzeichen, in Cent („-1299“ = -12,99 €).
+     ZE: 'cent' teilt solche ganzen Zahlen durch 100, 'euro' nimmt sie wie sie sind. Automatisch: Cent, wenn kein Betrag
+     ein Trennzeichen hat; gibt es einen Kontostand, entscheidet, womit Stand vorher + Betrag = Stand nachher aufgeht. */
+  var ZE = '';
+  function kstProbe(){
+    var m = S.map, je = {}, paare = 0, passt = 0;
+    if (!(m.kontostand >= 0 && m.betrag >= 0)) return { paare:0, passt:0 };
+    S.roh.slice(S.kopfZeile + 1).forEach(function(r){
+      if (!r || /^(orig|teil|rest)/.test(feld(r, m.split).toLowerCase())) return;
+      var b = zahl(r[m.betrag]), k = zahl(r[m.kontostand]);
+      if (b == null || k == null) return;
+      (je[feld(r, m.konto)] = je[feld(r, m.konto)] || []).push({ b:b, k:k });
+    });
+    Object.keys(je).forEach(function(a){
+      var L = je[a];
+      for (var i = 1; i < L.length; i++) {
+        paare++;
+        var x = L[i - 1], y = L[i];
+        if ([y.b, -y.b].some(function(b){ return Math.abs(x.k + b - y.k) < .015; }) || [x.b, -x.b].some(function(b){ return Math.abs(y.k + b - x.k) < .015; })) passt++;
+      }
+    });
+    return { paare:paare, passt:passt };
+  }
   function zahlArt(v){
     if (typeof v !== 'string') return '';
     var s = v.replace(/[\s  '€]|EUR/gi, '').replace(/^[(+-]|[-)]$|[sShH]$/g, '');
@@ -823,8 +846,15 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var m = S.map, rows = S.roh ? S.roh.slice(S.kopfZeile + 1) : [];
     var z = { de:0, en:0, '?':0, bsp:{ de:[], en:[] }, zahlen:0 }, d = { dmy:0, mdy:0, '?':0 };
     var sp = ['betrag', 'einnahme', 'ausgabe', 'kontostand'].map(function(k){ return m[k]; }).filter(function(i){ return i >= 0; });
+    var bsp = sp.filter(function(i){ return i !== m.kontostand; }), ganz = 0, getrennt = 0, ganzBsp = [];
     rows.forEach(function(r){
       if (!r) return;
+      bsp.forEach(function(i){
+        var v = r[i];
+        if (typeof v !== 'string' || !v) return;
+        if (/^[(+-]?\d+[-)]?$/.test(v.replace(/[\s€]|EUR/gi, ''))) { ganz++; if (ganzBsp.length < 3) ganzBsp.push(v); }
+        else if (zahlArt(v)) getrennt++;
+      });
       sp.forEach(function(i){
         var v = r[i];
         if (typeof v === 'number') { z.zahlen++; return; }
@@ -835,7 +865,15 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     });
     ZF = S.zf === 'de' || S.zf === 'en' ? S.zf : z.en > z.de ? 'en' : z.de ? 'de' : '';
     DF = S.df === 'dmy' || S.df === 'mdy' ? S.df : d.mdy > d.dmy ? 'mdy' : d.dmy ? 'dmy' : '';
-    FMT = { z:z, d:d };
+    /* Betragseinheit */
+    var ze = { ganz:ganz, getrennt:getrennt, bsp:ganzBsp, probe:null };
+    if (S.ze === 'cent' || S.ze === 'euro') ZE = S.ze;
+    else if (ganz >= 3 && !getrennt) {
+      ZE = 'cent'; var pc = kstProbe(); ZE = 'euro'; var pe = kstProbe();
+      if (pc.paare >= 5 && pc.passt !== pe.passt) { ZE = pe.passt > pc.passt ? 'euro' : 'cent'; ze.probe = ZE === 'cent' ? pc : pe; }
+      else ZE = 'cent';
+    } else ZE = '';
+    FMT = { z:z, d:d, e:ze };
   }
   function zahl(v){
     if (typeof v === 'number') return isFinite(v) ? v : null;
@@ -847,12 +885,14 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     if (/[sS]$/.test(s)) { neg = true; s = s.slice(0, -1); } else if (/[hH]$/.test(s)) s = s.slice(0, -1);   /* Soll/Haben */
     if (/^[+-]/.test(s)) { if (s[0] === '-') neg = !neg; s = s.slice(1); }
     if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+    var cent = ZE === 'cent' && /^\d+$/.test(s);   /* Betrag ganz ohne Trennzeichen, in Cent */
     var k = s.lastIndexOf(','), p = s.lastIndexOf('.');
     if (k >= 0 && p >= 0) s = k > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     else if (k >= 0) s = (s.split(',').length > 2 || (ZF === 'en' && /^\d{1,3},\d{3}$/.test(s)) ? s.replace(/,/g, '') : s.replace(',', '.'));
     else if (p >= 0 && (s.split('.').length > 2 || (ZF !== 'en' && /^\d{1,3}\.\d{3}$/.test(s)))) s = s.replace(/\./g, '');
     if (s.split('.').length > 2) return null;
     var n = parseFloat(s);
+    if (cent) n = n / 100;
     return isFinite(n) ? (neg ? -n : n) : null;
   }
   function datum(v){
@@ -1213,7 +1253,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     S.roh = rows;
     S.kopfZeile = kopfFinden(rows);
     autoZuordnen();
-    if (neu) { S.vz = 'auto'; S.zf = 'auto'; S.df = 'auto'; }
+    if (neu) { S.vz = 'auto'; S.zf = 'auto'; S.df = 'auto'; S.ze = 'auto'; }
     S.zeitraum = 'alles'; S.monat = null; S.kz = {};
     allesNeu();
     var warn = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
@@ -1302,23 +1342,18 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       if (alt.length) plus('warn', alt.length + (alt.length === 1 ? ' Buchung ist' : ' Buchungen sind') + ' älter als das Jahr 2000 (z. B. ' + datDe(alt[0].d) + ') – stimmt die Datumsspalte?');
       plus('ok', ALLE.length + ' Buchungen von ' + datDe(ALLE[0].d) + ' bis ' + datDe(ALLE[ALLE.length - 1].d) + '.');
     }
+    /* Betragseinheit */
+    var e = FMT && FMT.e;
+    if (e && e.ganz) {
+      var bs = '„' + e.bsp.join('“, „') + '“';
+      if (S.ze === 'cent' || S.ze === 'euro') plus('info', 'Beträge ohne Trennzeichen (z. B. ' + bs + ') werden als ' + (ZE === 'cent' ? 'Cent' : 'ganze Euro') + ' gelesen (fest eingestellt).');
+      else if (ZE === 'cent' && e.probe) plus('ok', 'Beträge stehen ohne Trennzeichen in Cent (z. B. ' + bs + ') – der Kontostand bestätigt das.');
+      else if (ZE === 'euro' && e.probe) plus('ok', 'Beträge ohne Trennzeichen (z. B. ' + bs + ') sind ganze Euro – der Kontostand bestätigt das.');
+      else if (ZE === 'cent') plus('warn', 'Die Beträge haben kein Trennzeichen (z. B. ' + bs + ') – gelesen als Cent, also „' + e.bsp[0] + '“ = ' + (zahl(e.bsp[0]) || 0).toLocaleString('de-DE', { minimumFractionDigits:2 }) + ' €. Falls es ganze Euro sind: unter „Betragseinheit“ umstellen.');
+    }
     /* Beträge gegen den Kontostand: Stand vorher + Betrag = Stand nachher (Datei auf- oder absteigend sortiert). */
     if (m.kontostand >= 0 && m.betrag >= 0) {
-      var je = {}, paare = 0, passt = 0;
-      rows.forEach(function(r){
-        if (!r || /^(orig|teil|rest)/.test(feld(r, m.split).toLowerCase())) return;
-        var b = zahl(r[m.betrag]), k = zahl(r[m.kontostand]);
-        if (b == null || k == null) return;
-        (je[feld(r, m.konto)] = je[feld(r, m.konto)] || []).push({ b:b, k:k });
-      });
-      Object.keys(je).forEach(function(a){
-        var L = je[a];
-        for (var i = 1; i < L.length; i++) {
-          paare++;
-          var x = L[i - 1], y = L[i];
-          if ([y.b, -y.b].some(function(b){ return Math.abs(x.k + b - y.k) < .015; }) || [x.b, -x.b].some(function(b){ return Math.abs(y.k + b - x.k) < .015; })) passt++;
-        }
-      });
+      var kp = kstProbe(), paare = kp.paare, passt = kp.passt;
       if (paare >= 5) {
         if (passt / paare >= .9) plus('ok', 'Beträge und Kontostand passen zusammen (' + pct(passt, paare) + ' der Zeilen) – die Beträge sind richtig gelesen.');
         else if (passt / paare < .5) plus('warn', 'Beträge und Kontostand passen nur bei ' + pct(passt, paare) + ' der Zeilen zusammen. Stimmen die Spalten für Betrag und Kontostand und das Zahlenformat?');
@@ -1355,6 +1390,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     var zfE = { de:'deutsch', en:'englisch' }[ZF] || 'deutsch', dfE = DF === 'mdy' ? 'Monat/Tag' : 'Tag/Monat';
     z.push('<label><b>Zahlenformat</b><select data-z="zf">' + [['auto','automatisch (' + zfE + ')'],['de','deutsch: 1.234,56'],['en','englisch: 1,234.56']].map(function(o){ return '<option value="' + o[0] + '"' + ((S.zf || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
     z.push('<label><b>Datumsformat</b><select data-z="df">' + [['auto','automatisch (' + dfE + ')'],['dmy','Tag/Monat/Jahr: 31.12.2026'],['mdy','Monat/Tag/Jahr: 12/31/2026']].map(function(o){ return '<option value="' + o[0] + '"' + ((S.df || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
+    z.push('<label><b>Betragseinheit</b><select data-z="ze">' + [['auto','automatisch (' + (ZE === 'cent' ? 'Cent' : 'Euro') + ')'],['euro','Euro: 12,99 bzw. 13'],['cent','Cent ohne Trennzeichen: 1299']].map(function(o){ return '<option value="' + o[0] + '"' + ((S.ze || 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>');
     $('#zGrid').innerHTML = z.join('');
     var nw = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
     $('#zPruef').innerHTML = '<b>Prüfung der Tabelle' + (nw ? ' · ' + nw + (nw === 1 ? ' Hinweis' : ' Hinweise') : ' · alles plausibel') + '</b>'
@@ -1408,6 +1444,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
     else if (el.dataset.z === 'vz') S.vz = el.value;
     else if (el.dataset.z === 'zf') S.zf = el.value;
     else if (el.dataset.z === 'df') S.df = el.value;
+    else if (el.dataset.z === 'ze') S.ze = el.value;
     else if (el.dataset.z === 'blatt' && MAPPE) { blattLaden(el.value, false); return; }
     allesNeu();
   });
