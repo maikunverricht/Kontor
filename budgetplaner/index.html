@@ -345,6 +345,18 @@ section.karte.weg{display:none!important}
 .filterPanel h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin:18px 0 8px}
 .filterPanel .reiter{flex-direction:column;overflow:visible;margin:0 0 8px;gap:5px}
 .filterPanel .reiter button{width:100%;align-items:flex-start;text-align:left;padding:7px 12px}
+.filterPanel .kZeile{display:flex;align-items:stretch;gap:4px}
+.filterPanel .reiter .kZeile>button{width:auto}
+.filterPanel .reiter .kZeile>button[data-k],.filterPanel .reiter .kZeile>.kName{flex:1;min-width:0}
+.filterPanel .kName{border:1px dashed var(--line-strong);border-radius:12px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--text-3);display:flex;flex-direction:column;line-height:1.25;background:none;text-align:left;cursor:pointer}
+.filterPanel .kName small{font-weight:500;font-size:11px;display:block}
+.filterPanel .reiter .kAuge{flex:none;width:38px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line-strong);background:var(--glass);border-radius:12px;cursor:pointer;color:var(--text-2);display:grid;place-items:center;padding:0}
+.filterPanel .reiter .kAuge svg{width:17px;height:17px}
+.filterPanel .reiter .kAuge:hover,.filterPanel .reiter .kAuge:focus-visible{color:var(--text);border-color:var(--text-2)}
+.filterPanel .reiter .kAuge.aus{color:var(--geld-text);border-color:var(--geld);border-style:dashed}
+.filterPanel .reiter .kAuge:disabled{opacity:.35;cursor:not-allowed}
+.kHinweis{font-size:12px;color:var(--text-3);margin:2px 0 8px;line-height:1.4}
+.kHinweis button{border:none;background:none;padding:0;color:var(--geld-text);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
 .filterPanel label{display:grid;gap:4px;font-size:12px;color:var(--text-2);margin:0 0 10px}
 .filterPanel label.check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.35}
 .filterPanel select{width:100%}
@@ -711,8 +723,7 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   <h3>Konto</h3>
   <nav class="reiter" id="reiter" aria-label="Konto wählen" hidden></nav>
   <label id="kontoFeld" hidden><span>Konto</span><select id="konto"></select></label>
-            <label id="kAusFeld" hidden><span>Konten ausblenden</span><select id="kAus" title="Konten ganz aus der Auswertung nehmen"></select></label>
-            <span class="chips" id="kAusChips"></span>
+  <p class="kHinweis" id="kHinweis" hidden></p>
   <h3>Filter</h3>
             <label><span>Zeigen</span><select id="art" title="Sporadische oder zyklische Buchungen überall ausblenden"><option value="">Alle Buchungen</option><option value="z">Nur zyklische (Einnahmen und Ausgaben)</option><option value="s">Nur sporadische (Einnahmen und Ausgaben)</option></select></label>
             <label><span>Kategorien ausnehmen</span><select id="katAus" title="Kategorien aus der Auswertung nehmen, z. B. Umbuchungen"></select></label>
@@ -2334,7 +2345,16 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
       el.querySelector('#ksInhalt').innerHTML = H; zeichneMonate($('#ksD1'), M);
     }
   }
-  $('#reiter').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); if (!breit()) filterPanel(false); $('#auswertung').scrollIntoView({ block:'start' }); });
+  function kontoAus(k, aus){
+    if (aus) { S.kAus[k] = 1; if (S.konto === k) S.konto = ''; } else delete S.kAus[k];
+    KAT_AKTIV = null; allesNeu();
+  }
+  $('#kHinweis').addEventListener('click', function(e){ if (e.target.closest('[data-kalle]')) { S.kAus = {}; KAT_AKTIV = null; allesNeu(); } });
+  $('#reiter').addEventListener('click', function(e){
+    var a = e.target.closest('[data-kaus]'), ein = e.target.closest('[data-kein]');
+    if (a) { if (!a.disabled) kontoAus(a.dataset.kaus, true); return; }
+    if (ein) { kontoAus(ein.dataset.kein, false); return; }
+    var b = e.target.closest('[data-k]'); if (!b) return; S.konto = b.dataset.k; KAT_AKTIV = null; $('#zuord').open = false; allesNeu(); if (!breit()) filterPanel(false); $('#auswertung').scrollIntoView({ block:'start' }); });
   $('#ksTyp').addEventListener('change', function(e){ S.kontoTyp[KS_K] = e.target.value; speichern(); leisteFelder(); kontoSeite(); });
   /* Konten im Vergleich – nur bei mehreren Konten in der Datei. */
   function konten(L){
@@ -2537,15 +2557,25 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   }
   function leisteFelder(){
     var m = S.map;
-    var tabs = KONTEN.length > 1;
+    /* Konten in der Seitenleiste (04.12.2026): jedes Konto mit Auge zum Aus- und Einblenden (S.kAus, gespeichert).
+       Ausgeblendete Konten bleiben durchgestrichen in der Liste stehen, ein Klick blendet sie wieder ein.
+       Das letzte sichtbare Konto lässt sich nicht ausblenden. */
+    var tabs = ALLEKONTEN.length > 1, ausK = ALLEKONTEN.filter(function(k){ return S.kAus[k]; });
+    var AUGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>';
     $('#reiter').hidden = !tabs;
-    if (tabs) $('#reiter').innerHTML = '<button type="button" data-k=""' + (!S.konto ? ' aria-current="page"' : '') + '>Übersicht<small>alle Konten</small></button>'
-      + KONTEN.map(function(k){ return '<button type="button" data-k="' + esc(k) + '"' + (k === S.konto ? ' aria-current="page"' : '') + '>' + esc(k) + '<small>' + esc(KTYP[kontoTyp(k)].n) + '</small></button>'; }).join('');
+    if (tabs) $('#reiter').innerHTML = (KONTEN.length > 1 ? '<button type="button" data-k=""' + (!S.konto ? ' aria-current="page"' : '') + '>Übersicht<small>alle sichtbaren Konten</small></button>' : '')
+      + ALLEKONTEN.map(function(k){
+        if (S.kAus[k]) return '<div class="kZeile"><button type="button" class="kName" data-kein="' + esc(k) + '" title="Konto wieder einblenden"><s>' + esc(k) + '</s><small>ausgeblendet – zählt nicht mit</small></button>'
+          + '<button type="button" class="kAuge aus" data-kein="' + esc(k) + '" title="Konto wieder einblenden" aria-label="' + esc(k) + ' wieder einblenden">' + AUGE + '<path d="M4 20L20 4"/></svg></button></div>';
+        var letztes = KONTEN.length < 2;
+        return '<div class="kZeile"><button type="button" data-k="' + esc(k) + '"' + (k === S.konto ? ' aria-current="page"' : '') + '>' + esc(k) + '<small>' + esc(KTYP[kontoTyp(k)].n) + '</small></button>'
+          + '<button type="button" class="kAuge" data-kaus="' + esc(k) + '"' + (letztes ? ' disabled title="Mindestens ein Konto bleibt sichtbar"' : ' title="Konto ausblenden – zählt dann nirgends mehr mit"') + ' aria-label="' + esc(k) + ' ausblenden">' + AUGE + '</svg></button></div>';
+      }).join('');
+    $('#kHinweis').hidden = !tabs;
+    $('#kHinweis').innerHTML = ausK.length
+      ? ausK.length + (ausK.length === 1 ? ' Konto ausgeblendet' : ' Konten ausgeblendet') + ' – zählt nirgends mit. <button type="button" data-kalle>Alle einblenden</button>'
+      : 'Mit dem Auge blendest du ein Konto aus. Es zählt dann nirgends mehr mit.';
     $('#kontoFeld').hidden = tabs || (KONTEN.length < 2 && !S.konto);   /* mit Reitern ist die Auswahl doppelt */
-    var ausK = ALLEKONTEN.filter(function(k){ return S.kAus[k]; });
-    $('#kAusFeld').hidden = ALLEKONTEN.length < 2;
-    $('#kAus').innerHTML = '<option value="">ausblenden …</option>' + (KONTEN.length > 1 ? KONTEN.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') : '');
-    $('#kAusChips').innerHTML = ausK.map(function(k){ return '<button type="button" class="pill" data-kein="' + esc(k) + '" title="Konto wieder einblenden" style="padding:3px 10px;font-size:12px">' + esc(k) + ' ×</button>'; }).join('');
     $('#konto').innerHTML = '<option value="">Alle Konten</option>' + KONTEN.map(function(k){ return '<option' + (k === S.konto ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
     $('#ebeneFeld').hidden = !(m.unterkategorie >= 0);
     $('#ebene').value = S.ebene;
@@ -2694,8 +2724,6 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
   document.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) dateiLesen(f); });
   $('#konto').addEventListener('change', function(e){ S.konto = e.target.value; KAT_AKTIV = null; allesNeu(); });
   $('#ebene').addEventListener('change', function(e){ S.ebene = e.target.value; KAT_AKTIV = null; allesNeu(); });
-  $('#kAus').addEventListener('change', function(e){ var k = e.target.value; if (!k) return; S.kAus[k] = 1; if (S.konto === k) S.konto = ''; KAT_AKTIV = null; allesNeu(); });
-  $('#kAusChips').addEventListener('click', function(e){ var b = e.target.closest('[data-kein]'); if (b) { delete S.kAus[b.dataset.kein]; allesNeu(); } });
   $('#ohneUmb').addEventListener('change', function(e){ S.ohneUmb = e.target.checked; allesNeu(); });
   $('#art').addEventListener('change', function(e){ S.art = e.target.value; KAT_AKTIV = null; speichern(); zeichnen(); });
   $('#artWahl').addEventListener('click', function(e){ var b = e.target.closest('[data-art]'); if (!b) return; S.art = b.dataset.art; $('#art').value = S.art; KAT_AKTIV = null; speichern(); zeichnen(); });
