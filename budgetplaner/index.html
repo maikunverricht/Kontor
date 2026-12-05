@@ -492,7 +492,7 @@ body.buchOffen .lasche.rechts{right:calc(var(--bpBreite) + var(--glasRand))}
 .mdArt:first-of-type{margin-top:4px}
 .mdArt b{font:600 12.5px var(--mono);text-transform:none;letter-spacing:0;color:var(--text)}
 .mdArt b small{color:var(--text-3);margin-left:6px;font-weight:500}
-.mdArtLeer{padding:4px 0 6px;font-size:12.5px}
+.leer.mdArtLeer{padding:4px 0 6px;font-size:12.5px;text-align:left}
 .mdZeile{display:grid;grid-template-columns:14px minmax(80px,150px) 1fr auto;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:8px;padding:3px 4px;margin:0 -4px}
 .mdZeile:hover,.mdZeile.offen{background:var(--line)}
 .mdZeile .pfeil{color:var(--text-3);transition:transform .15s;display:inline-block}
@@ -2109,7 +2109,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   function budget(){
     /* Auch Monate mit nur Umbuchungen (z. B. Zuführung auf ein Lebensmittelkonto) zählen, sonst springt der Monat beim Kontowechsel. */
     var monate = ALLE.map(function(x){ return x.m; }).concat(UMBL.map(function(x){ return x.m; })).sort();
-    monate = monate.filter(function(m, i, a){ return a.indexOf(m) === i; });
+    monate = monate.length ? monateZwischen(monate[0], monate[monate.length - 1]) : [];   /* auch Monate ohne Buchung (Prüfung 05.12.2026) */
     if (!monate.length) { $('#dBudget').innerHTML = '<div class="leer">Keine Daten.</div>'; return; }
     if (MON_AKTIV && monate.indexOf(MON_AKTIV) >= 0) S.monat = MON_AKTIV;   /* oben markierter Monat gilt auch hier */
     if (!S.monat || monate.indexOf(S.monat) < 0) S.monat = monate[monate.length - 1];
@@ -2260,7 +2260,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var a = D.a, geb = 0, offen = 0;
     D.fixL = [];
     ALLE.forEach(function(x){ if (x.m === D.monat && x.b < 0 && (a === '' || x.a === a) && !eigenUmb(x) && !S.aus[x.k] && zyklisch(x)) geb -= x.b; });
-    if (D.monat === OFFEN.m) OFFEN.L.forEach(function(f){ if (!f.aus && (a === '' || f.x0.a === a) && !S.aus[f.kat]) { offen += f.betrag; D.fixL.push(f); } });
+    if (D.monat === OFFEN.m) OFFEN.L.forEach(function(f){ if (!f.aus && (a === '' || f.x0.a === a) && !S.aus[f.kat] && !eigenUmb(f.x0)) { offen += f.betrag; D.fixL.push(f); } });
     D.fixGeb = geb; D.fixOffen = offen; D.fix = geb + offen;
     D.frei = Math.max(0, D.grenze - D.fix);
   }
@@ -2283,7 +2283,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       var ueberK = D.K.filter(function(d){ return d.n && bKontoSumme(d.a) > d.frei + .005; });
       mitte = '<table class="dkTab"><thead><tr><th>Konto</th><th class="z">Ø 12 Monate</th><th class="z">Erwartet ' + MON[+D.monat.slice(5) - 1] + '</th><th class="z">Faktor</th><th class="z">Obergrenze</th><th class="z">− Fixkosten</th><th class="z">Frei planbar</th><th class="z">Budgets</th><th></th></tr></thead><tbody>'
         + D.K.map(function(d){ var b = bKontoSumme(d.a), ue = d.n && b > d.frei + .005;
-          return '<tr><td><button type="button" class="lnk" data-bplan="' + esc(d.a) + '">' + esc(d.a || 'Konto') + '</button></td><td class="z' + (d.n && d.mass === 'schnitt' ? ' mass' : '') + '">' + (d.n ? eur0(d.verf) : '–') + '</td><td class="z' + (d.n && d.mass === 'erw' ? ' mass' : '') + '"' + (d.erwL && d.erwL.length ? ' title="' + esc(erwTitel(d)) + '"' : '') + '>' + (d.n && d.erw != null ? eur0(d.erw) : '–') + '</td><td class="z' + (d.faktor < 1 ? ' fk' : '') + '">' + (d.n ? nf2(d.faktor) : '–') + '</td><td class="z">' + (d.n ? eur0(d.grenze) : '–') + '</td><td class="z"' + (fixTitel(d) ? ' title="' + esc(fixTitel(d)) + '"' : '') + '>' + (d.n ? '−' + eur0(d.fix) : '–') + '</td><td class="z" style="font-weight:800">' + (d.n ? eur0(d.frei) : '–') + '</td><td class="z' + (ue ? ' drueber' : '') + '">' + eur0(b) + '</td><td>' + (ue ? '<span class="marke ueber">▲ ' + eur0(b - d.frei) + ' drüber</span>' : '') + '</td></tr>'; }).join('')
+          return '<tr><td><button type="button" class="lnk" data-bplan="' + esc(d.a) + '">' + esc(d.a || 'Konto') + '</button></td><td class="z' + (d.n && d.mass === 'schnitt' ? ' mass' : '') + '">' + (d.n ? eur0(d.verf) : '–') + '</td><td class="z' + (d.n && d.mass === 'erw' ? ' mass' : '') + '"' + (d.erwL && d.erwL.length ? ' title="' + esc(erwTitel(d)) + '"' : '') + '>' + (d.n && d.erw != null ? eur0(d.erw) : '–') + '</td><td class="z' + (d.faktor < 1 ? ' fk' : '') + '">' + (d.n ? nf2(d.faktor) : '–') + '</td><td class="z">' + (d.n ? eur0(d.grenze) : '–') + '</td><td class="z"' + (fixTitel(d) ? ' title="' + esc(fixTitel(d)) + '"' : '') + '>' + (d.n ? (Math.round(d.fix) ? '−' : '') + eur0(d.fix) : '–') + '</td><td class="z" style="font-weight:800">' + (d.n ? eur0(d.frei) : '–') + '</td><td class="z' + (ue ? ' drueber' : '') + '">' + eur0(b) + '</td><td>' + (ue ? '<span class="marke ueber">▲ ' + eur0(b - d.frei) + ' drüber</span>' : '') + '</td></tr>'; }).join('')
         + '</tbody></table>';
       stand = ueberK.length ? '<span class="warn">' + (ueberK.length === 1 ? 'Ein Konto liegt' : ueberK.length + ' Konten liegen') + ' über dem frei planbaren Betrag.</span><button type="button" class="pill haupt" id="bKuerzen">Diese Konten anteilig kürzen</button>'
         : sb ? '<span class="ok">✓ Jedes Konto bleibt im frei planbaren Rahmen. Zusammen noch ' + eur0(D.frei - sb) + ' Luft.</span>' : '<span style="color:var(--text-2)">Noch keine Budgets eingetragen.</span>';
@@ -3120,6 +3120,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     el.hidden = false;
     if (!MON_AKTIV) { el.className = 'bMon tipp'; el.innerHTML = '🎯 Monat oben anklicken – dann steht hier, wie die Budgets in diesem Monat eingehalten wurden.'; return; }
     var m = MON_AKTIV, mH = isoAus(new Date()).slice(0, 7), laufend = m >= mH;
+    if (!ALLE.some(function(x){ return x.m === m; })) { el.className = 'bMon tipp'; el.innerHTML = 'Im ' + monL(m) + ' gibt es keine Buchungen – nichts zu vergleichen.'; return; }
     var R = budgetZeilen(m).filter(function(r){ return !r.fix; }).map(function(r){
       var ang = !r.budget, plan = r.budget || Math.round(r.schnitt);
       return { k:r.k, ist:r.ist, plan:plan, ang:ang, neu:ang && !plan };
@@ -3164,7 +3165,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     $('#satzZahlen').innerHTML = '<div><dt><i style="background:var(--ein)"></i>Rein' + (ve ? ' inkl. erwartet' : '') + '</dt><dd>' + eur0(ein) + '</dd></div>'
       + '<div><dt><i style="background:var(--aus)"></i>Raus' + (vb ? ' inkl. erwartet' : '') + '</dt><dd>' + eur0(aus) + '</dd></div>'
       + '<div><dt>Davon fest</dt><dd>' + eur0(zyk) + '</dd></div>'
-      + '<div><dt>Sparquote</dt><dd>' + proz(ein > 0 ? saldo / ein : NaN) + '</dd></div>';
+      + '<div><dt>Sparquote</dt><dd' + (S.art === 's' ? ' title="Bei „Nur sporadisch“ fehlen die regelmäßigen Einnahmen – eine Sparquote wäre irreführend"' : '') + '>' + proz(ein > 0 && S.art !== 's' ? saldo / ein : NaN) + '</dd></div>';
   }
   /* Handy (04.12.2026): „Mehr“ im Kopf und Tabellen als Karten. Läuft nach jedem Zeichnen. */
   function nachZeichnen(){
@@ -3584,6 +3585,8 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     TIP.style.left = Math.max(8, x) + 'px'; TIP.style.top = Math.max(8, y) + 'px';
   });
   document.addEventListener('pointerleave', function(){ TIP.hidden = true; });
+  /* Touch (Prüfung 05.12.2026): Nach dem Tippen blieb der Tooltip über dem Satz stehen – kurz zeigen, dann ausblenden. */
+  var tipZeit; document.addEventListener('pointerup', function(e){ if (e.pointerType !== 'mouse') { clearTimeout(tipZeit); tipZeit = setTimeout(function(){ TIP.hidden = true; }, 2500); } });
   addEventListener('scroll', function(){ TIP.hidden = true; }, { passive:true });
   var rw, altW = innerWidth; addEventListener('resize', function(){ if (innerWidth === altW || !ALLE.length) return; altW = innerWidth; clearTimeout(rw); rw = setTimeout(zeichnen, 150); });
 
