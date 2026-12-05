@@ -2053,9 +2053,9 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       .map(function(k){ return { k:k, ist:ist[k] || 0, budget:+S.budget[k] || 0, schnitt:(vor[k] || 0) / n }; });
   }
   /* Budget-Obergrenze (05.12.2026, Wunsch von Maik): Die Budgets zusammen sollen nicht höher sein als die Einnahmen,
-     die im Schnitt der letzten 12 Monate hereinkamen. Dazu ein Monatsfaktor: Blieb im Vormonat weniger übrig als im
-     Schnitt dieser 12 Monate, sinkt die Grenze um genau diese Lücke (Faktor = 1 − Lücke / Ø Einnahmen, höchstens 1,
-     mindestens 0,5). Blieb mehr übrig, bleibt der Faktor bei 1. Gezählt werden die vollen Monate vor dem Budgetmonat,
+     die im Schnitt der letzten 12 Monate hereinkamen. Dazu ein Monatsfaktor (milde Variante, von Maik gewählt):
+     Endete der Vormonat im Minus, sinkt die Grenze um genau dieses Minus (Faktor = 1 − Minus / Ø Einnahmen,
+     mindestens 0,5). Blieb etwas übrig, bleibt der Faktor bei 1. Gezählt werden die vollen Monate vor dem Budgetmonat,
      alle sichtbaren Konten, ohne Umbuchungen und ausgeblendete Kategorien – unabhängig vom Filter zyklisch/sporadisch. */
   function deckel(monat){
     var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
@@ -2070,7 +2070,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     D.ueb = V.reduce(function(a, r){ return a + r.saldo; }, 0) / D.n;
     var rv = V.filter(function(r){ return r.m === D.vm; })[0];
     if (rv && D.n > 1) {
-      D.uebV = rv.saldo; D.luecke = Math.max(0, D.ueb - rv.saldo);
+      D.uebV = rv.saldo; D.luecke = Math.max(0, -rv.saldo);
       D.faktor = D.ein > 0 ? Math.max(.5, 1 - D.luecke / D.ein) : 1;
     }
     D.grenze = Math.max(0, D.ein * D.faktor);
@@ -2081,8 +2081,8 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var p = D.grenze > 0 ? sb / D.grenze : (sb ? 2 : 0), ueber = sb > D.grenze + .005, cls = ueber ? 'ueber' : p >= .9 ? 'knapp' : '';
     var fTxt = nf2(D.faktor), vmN = MON_L[+D.vm.slice(5) - 1];
     var fWarum = D.uebV === null ? 'Vormonat fehlt in der Datei – Faktor 1'
-      : D.luecke > 0 ? 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, üblich sind ' + eur0(D.ueb) + ' → Grenze ' + eur0(D.ein - D.grenze) + ' niedriger'
-      : 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, mindestens so viel wie üblich (' + eur0(D.ueb) + ')';
+      : D.luecke > 0 ? 'der ' + vmN + ' endete mit ' + eur0(-D.uebV) + ' im Minus → Grenze ' + eur0(D.ein - D.grenze) + ' niedriger'
+      : 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, kein Minus – Faktor 1';
     return '<div class="deckel ' + cls + '">'
       + '<div class="dk"><span>' + (ueber ? '▲ Obergrenze überschritten' : 'Obergrenze für Budgets · ' + monL(D.monat)) + '</span><b>' + eur0(D.grenze) + '</b><i>Budgets zusammen: <b style="font:800 15px var(--mono)">' + eur0(sb) + '</b></i></div>'
       + '<div class="rech"><em>Ø Einnahmen ' + eur0(D.ein) + ' · ' + D.n + (D.n === 1 ? ' Monat' : ' Monate') + ' (' + monK(D.von) + (D.n > 1 ? ' – ' + monK(D.bis) : '') + ')</em><em>×</em>'
