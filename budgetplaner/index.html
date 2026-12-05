@@ -1976,15 +1976,16 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       };
       var kopf = '<div class="mdSeite" style="--erwF:' + farbe + '"><h3><span><i style="background:' + farbe + '"></i>' + (ein ? 'Einnahmen' : 'Ausgaben') + '</span><b>' + erwT(erwS(A0)) + ' ' + eur(ges) + '</b></h3>';
       if (!A0.length) return kopf + '<div class="leer" style="padding:10px">Keine ' + (ein ? 'Einnahmen' : 'Ausgaben') + '.</div></div>';
-      if (ein) return kopf + block(A0, 'e|') + '</div>';
       var Z = A0.filter(function(x){ return x.erw || zyklisch(x); }), Sp = A0.filter(function(x){ return !x.erw && !zyklisch(x); });
       var teil = function(T, name, hilfe, vk){
         var s = T.reduce(function(a, x){ return a + Math.abs(x.b); }, 0);
         return '<h4 class="mdArt" title="' + esc(hilfe) + '"><span>' + name + '</span><b>' + eur(s) + '<small>' + nf0.format(ges ? s / ges * 100 : 0) + ' %</small></b></h4>'
           + (T.length ? block(T, vk) : '<div class="leer mdArtLeer">Keine.</div>');
       };
-      return kopf + teil(Z, 'Zyklisch', 'Mindestens 3× in 12 Monaten mit ähnlichem Betrag, als Vertrag oder Dauerauftrag ausgeschrieben oder von Hand markiert', 'az|')
-        + teil(Sp, 'Sporadisch', 'Einmalige und unregelmäßige Ausgaben', 'as|') + '</div>';
+      /* seit 05.12.2026 auch Einnahmen zyklisch/sporadisch geteilt */
+      var p = ein ? 'e' : 'a';
+      return kopf + teil(Z, 'Zyklisch', 'Mindestens 3× in 12 Monaten mit ähnlichem Betrag' + (ein ? ' (z. B. Gehalt)' : ', als Vertrag oder Dauerauftrag ausgeschrieben') + ' oder von Hand markiert', p + 'z|')
+        + teil(Sp, 'Sporadisch', ein ? 'Einmalige und unregelmäßige Einnahmen' : 'Einmalige und unregelmäßige Ausgaben', p + 's|') + '</div>';
     };
     var ein = L.filter(function(x){ return x.b > 0; }).reduce(function(a, x){ return a + x.b; }, 0), aus = -L.filter(function(x){ return x.b < 0; }).reduce(function(a, x){ return a + x.b; }, 0);
     var titel = MON_AKTIV ? monL(MON_AKTIV) : (G.monate.length === 1 ? monL(G.monate[0]) : monK(G.monate[0]) + ' – ' + monK(G.monate[G.monate.length - 1]));
