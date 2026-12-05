@@ -571,6 +571,18 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 .marke.knapp{color:var(--amber-text)}
 .budget tfoot td{font-weight:800;border-bottom:none}
 .budget tfoot td.drueber{color:var(--red-ink)}
+.bKonto{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:2px solid var(--ein);background:linear-gradient(135deg,color-mix(in srgb,var(--ein) 14%,transparent),transparent 70%)}
+.bKonto span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ein)}
+.bKonto b{font-size:18px;font-weight:800}
+.bKonto i{font-style:normal;font-size:13px;color:var(--text-2)}
+.bKonto.mehr{border-style:dashed}
+.budget .bSum{display:inline-block;min-width:96px;padding:4px 8px;border-radius:8px;background:var(--line);cursor:help}
+.deckel .dkTab{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:13px}
+.deckel .dkTab th,.deckel .dkTab td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+.deckel .dkTab .z{text-align:right;font-family:var(--mono)}
+.deckel .dkTab .fk{color:var(--amber-text);font-weight:700}
+.deckel .dkTab .drueber{color:var(--red-ink);font-weight:800}
+.deckel .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ein);cursor:pointer;text-decoration:underline}
 /* Obergrenze (05.12.2026): Summe der Budgets ≤ Ø Einnahmen der letzten 12 Monate × Monatsfaktor */
 .deckel{border:2px solid var(--geld);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--geld) 14%,transparent),transparent 70%)}
 .deckel.ueber{border-color:var(--neg);background:linear-gradient(135deg,color-mix(in srgb,var(--neg) 16%,transparent),transparent 70%)}
@@ -923,7 +935,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   var S = null;
   try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
   if (!S || S.v !== 1) S = { v:1 };
-  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.gruppen = S.gruppen || []; S.budget = S.budget || {}; S.regeln = S.regeln || [];
+  S.map = S.map || {}; S.aus = S.aus || {}; S.kAus = S.kAus || {}; S.bWeg = S.bWeg || {}; S.gruppen = S.gruppen || []; S.budget = S.budget || {}; S.budgetK = S.budgetK || {}; S.regeln = S.regeln || [];
   S.kz = S.kz || {}; S.kontoTyp = S.kontoTyp || {}; S.sparziel = S.sparziel || {}; S.zyk = S.zyk || {};   /* eigener Zeitraum je Karte (seit 01.12.2026), leer = wie oben */
   S.vz = S.vz || 'auto'; S.zeitraum = S.zeitraum || 'alles'; S.konto = S.konto || ''; S.ebene = S.ebene || 'haupt';
   if (S.ohneUmb == null) S.ohneUmb = true;
@@ -2054,19 +2066,21 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     }).join('') : '<div class="leer">Keine Ausgaben im Zeitraum.</div>';
   }
   function budget(){
-    var monate = []; ALLE.forEach(function(x){ if (monate[monate.length - 1] !== x.m) monate.push(x.m); });
+    /* Auch Monate mit nur Umbuchungen (z. B. Zuführung auf ein Lebensmittelkonto) zählen, sonst springt der Monat beim Kontowechsel. */
+    var monate = ALLE.map(function(x){ return x.m; }).concat(UMBL.map(function(x){ return x.m; })).sort();
     monate = monate.filter(function(m, i, a){ return a.indexOf(m) === i; });
     if (!monate.length) { $('#dBudget').innerHTML = '<div class="leer">Keine Daten.</div>'; return; }
     if (!S.monat || monate.indexOf(S.monat) < 0) S.monat = monate[monate.length - 1];
     $('#bMonat').innerHTML = monate.slice().reverse().map(function(m){ return '<option value="' + m + '"' + (m === S.monat ? ' selected' : '') + '>' + monL(m) + '</option>'; }).join('');
-    var R = budgetZeilen(S.monat);
+    var R = budgetZeilen(S.monat), plan = bPlanKonto(), K = bKonten();
     var sb = R.reduce(function(a, r){ return a + (r.budget || 0); }, 0), si = 0, D = deckel(S.monat);
-    var deckelHtml = deckelKarte(D, sb);
+    var deckelHtml = bKopf(plan) + deckelKarte(D, sb);
     sb = 0;
     var rows = R.map(function(r){
       sb += r.budget || 0; si += r.ist;
       var p = r.budget ? r.ist / r.budget : 0, cls = !r.budget ? '' : p > 1 ? 'ueber' : p >= .8 ? 'knapp' : '';
-      return '<tr class="auf' + (BUD_AUF[r.k] ? ' offen' : '') + '" data-auf="' + esc(r.k) + '"><td><span class="pfeil">▸</span>' + esc(r.k) + '</td><td class="z"><input type="number" min="0" step="10" inputmode="decimal" data-budget="' + esc(r.k) + '" value="' + (r.budget || '') + '" placeholder="–" aria-label="Budget ' + esc(r.k) + '"></td>'
+      return '<tr class="auf' + (BUD_AUF[r.k] ? ' offen' : '') + '" data-auf="' + esc(r.k) + '"><td><span class="pfeil">▸</span>' + esc(r.k) + '</td><td class="z">' + (plan !== null ? '<input type="number" min="0" step="10" inputmode="decimal" data-budget="' + esc(r.k) + '" value="' + (r.budget || '') + '" placeholder="–" aria-label="Budget ' + esc(r.k) + '">'
+          : '<span class="bSum" title="' + esc(K.map(function(k){ return k + ': ' + (bWert(k, r.k) ? eur0(bWert(k, r.k)) : '–'); }).join('\n')) + '">' + (r.budget ? eur0(r.budget) : '–') + '</span>') + '</td>'
         + '<td class="z">' + eur(r.ist) + '</td><td style="width:32%"><div class="spur"><em class="' + cls + '" style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></em></div></td>'
         + '<td class="z">' + (r.budget ? (r.ist <= r.budget ? eur(r.budget - r.ist) : '−' + eur(r.ist - r.budget).replace('-', '')) : '') + '</td>'
         + '<td>' + (cls === 'ueber' ? '<span class="marke ueber">▲ über Budget</span>' : cls === 'knapp' ? '<span class="marke knapp">● knapp</span>' : '') + '</td>'
@@ -2103,50 +2117,110 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
       if (x.m === monat) ist[x.k] = (ist[x.k] || 0) - x.b;
       if (vorher.indexOf(x.m) >= 0) vor[x.k] = (vor[x.k] || 0) - x.b;
     });
-    Object.keys(S.budget).forEach(function(k){ if (S.budget[k] && !S.aus[k] && !(k in kats)) kats[k] = 0; });
+    bUmzug();
+    bKonten().forEach(function(a){ var o = S.budgetK[a] || {}; Object.keys(o).forEach(function(k){ if (o[k] && !S.aus[k] && !(k in kats)) kats[k] = 0; }); });
     var n = vorher.filter(function(v){ return ALLE.length && v >= ALLE[0].m; }).length || 1;
     return Object.keys(kats).sort(function(a, b){ return kats[b] - kats[a]; })
-      .map(function(k){ return { k:k, ist:ist[k] || 0, budget:+S.budget[k] || 0, schnitt:(vor[k] || 0) / n }; });
+      .map(function(k){ return { k:k, ist:ist[k] || 0, budget:bSumme(k), schnitt:(vor[k] || 0) / n }; });
   }
-  /* Budget-Obergrenze (05.12.2026, Wunsch von Maik): Die Budgets zusammen sollen nicht höher sein als die Einnahmen,
-     die im Schnitt der letzten 12 Monate hereinkamen. Dazu ein Monatsfaktor (milde Variante, von Maik gewählt):
-     Endete der Vormonat im Minus, sinkt die Grenze um genau dieses Minus (Faktor = 1 − Minus / Ø Einnahmen,
-     mindestens 0,5). Blieb etwas übrig, bleibt der Faktor bei 1. Gezählt werden die vollen Monate vor dem Budgetmonat,
-     alle sichtbaren Konten, ohne Umbuchungen und ausgeblendete Kategorien – unabhängig vom Filter zyklisch/sporadisch. */
-  function deckel(monat){
-    var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
-    var D = { n:0, monat:monat, vm:monatZurueck(monat, 1), ein:0, ueb:0, uebV:null, luecke:0, faktor:1, grenze:0 };
+  /* Budgets je Konto (05.12.2026, Wunsch von Maik): S.budgetK[konto][kategorie]. Ist genau ein Konto im Blick
+     (Kontoseite gewählt oder alle anderen ausgeblendet), wird für dieses Konto geplant. Sonst zeigt die Tabelle
+     die Summe der sichtbaren Konten und lässt sich nicht bearbeiten. Ohne Kontospalte gilt der Schlüssel ''. */
+  function bKonten(){ return S.konto ? [S.konto] : KONTEN.length ? KONTEN.slice() : ['']; }
+  function bPlanKonto(){ var K = bKonten(); return K.length === 1 ? K[0] : null; }
+  function bWert(a, kat){ var o = S.budgetK[a]; return o && +o[kat] || 0; }
+  function bSumme(kat){ return bKonten().reduce(function(s, a){ return s + bWert(a, kat); }, 0); }
+  function bSetzen(a, kat, v){ var o = S.budgetK[a] || (S.budgetK[a] = {}); if (v > 0) o[kat] = v; else delete o[kat]; }
+  /* Alte Budgets (vor 05.12.2026, ohne Konto) einmalig dem Eingangskonto zuordnen. */
+  function bUmzug(){
+    if (!Object.keys(S.budget).length || !(ALLE.length || UMBL.length)) return;
+    var ziel = ALLEKONTEN.filter(function(k){ return kontoTyp(k) === 'giro'; })[0] || ALLEKONTEN[0] || '';
+    var o = S.budgetK[ziel] || (S.budgetK[ziel] = {});
+    Object.keys(S.budget).forEach(function(k){ if (!(k in o)) o[k] = S.budget[k]; });
+    S.budget = {}; speichern();
+    if (ziel) setTimeout(function(){ toast('Deine bisherigen Budgets gehören jetzt zum Konto „' + ziel + '“.'); }, 50);
+  }
+  function bKopf(plan){
+    if (!KONTEN.length || ALLEKONTEN.length < 2) return '';
+    if (plan !== null) return '<div class="bKonto"><span>Budget für Konto</span><b>' + esc(plan) + '</b>' + (KONTEN.length > 1 ? '<button type="button" class="pill" data-bplan="">Σ Summe aller Konten</button>' + KONTEN.filter(function(k){ return k !== plan; }).map(function(k){ return '<button type="button" class="pill" data-bplan="' + esc(k) + '">✎ ' + esc(k) + '</button>'; }).join('') : '') + '</div>';
+    return '<div class="bKonto mehr"><span>Summe aller sichtbaren Konten</span><i>Budgets werden je Konto geplant. Zum Eintragen ein Konto wählen:</i>'
+      + KONTEN.map(function(k){ return '<button type="button" class="pill haupt" data-bplan="' + esc(k) + '">✎ ' + esc(k) + '</button>'; }).join('') + '</div>';
+  }
+  /* Budget-Obergrenze (05.12.2026, Wunsch von Maik): Die Budgets eines Kontos sollen nicht höher sein als das, was
+     im Schnitt der letzten 12 vollen Monate auf dieses Konto floss: Einnahmen plus Umbuchungen von eigenen Konten
+     minus Umbuchungen an eigene Konten. So hat z. B. ein Lebensmittelkonto die Zuführung vom Girokonto als Grenze,
+     und dem Girokonto fehlt genau dieser Betrag. Über alle Konten gilt die Summe; Umbuchungen heben sich dort auf.
+     Monatsfaktor (milde Variante, von Maik gewählt): Endete der Vormonat auf dem Konto im Minus, sinkt die Grenze um
+     genau dieses Minus (Faktor = 1 − Minus / Ø verfügbar, mindestens 0,5). Ohne ausgeblendete Kategorien,
+     unabhängig vom Filter zyklisch/sporadisch. */
+  function deckelKonto(monat, a){
+    var D = { a:a, n:0, monat:monat, vm:monatZurueck(monat, 1), ein:0, zu:0, verf:0, uebV:null, luecke:0, faktor:1, grenze:0 };
+    var L = ALLE.filter(function(x){ return (a === '' || x.a === a) && (x.ub || !S.aus[x.k]); })
+      .map(function(x){ return { d:x.d, m:x.m, b:x.b, u:!!x.ub }; })
+      .concat(S.ohneUmb ? UMBL.filter(function(x){ return a === '' || x.a === a; }).map(function(x){ return { d:x.d, m:x.m, b:x.b, u:true }; }) : []);
     if (!L.length) return D;
     var erstD = L[0].d; L.forEach(function(x){ if (x.d < erstD) erstD = x.d; });
     var vonM = erstD.slice(0, 7); if (+erstD.slice(8) > 7) vonM = naechsterMonat(vonM);
     var vor = []; for (var i = 12; i >= 1; i--) { var m = monatZurueck(monat, i); if (m >= vonM) vor.push(m); }
     if (!vor.length) return D;
-    var V = proMonat(L, vor); D.n = V.length; D.von = vor[0]; D.bis = vor[vor.length - 1];
-    D.ein = V.reduce(function(a, r){ return a + r.ein; }, 0) / D.n;
-    D.ueb = V.reduce(function(a, r){ return a + r.saldo; }, 0) / D.n;
-    var rv = V.filter(function(r){ return r.m === D.vm; })[0];
+    var o = {}; vor.forEach(function(m){ o[m] = { ein:0, zu:0, aus:0 }; });
+    L.forEach(function(x){ var r = o[x.m]; if (!r) return; if (x.u) r.zu += x.b; else if (x.b > 0) r.ein += x.b; else r.aus -= x.b; });
+    D.n = vor.length; D.von = vor[0]; D.bis = vor[vor.length - 1];
+    vor.forEach(function(m){ D.ein += o[m].ein / D.n; D.zu += o[m].zu / D.n; });
+    D.verf = D.ein + D.zu;
+    var rv = o[D.vm];
     if (rv && D.n > 1) {
-      D.uebV = rv.saldo; D.luecke = Math.max(0, -rv.saldo);
-      D.faktor = D.ein > 0 ? Math.max(.5, 1 - D.luecke / D.ein) : 1;
+      D.uebV = rv.ein + rv.zu - rv.aus; D.luecke = Math.max(0, -D.uebV);
+      D.faktor = D.verf > 0 ? Math.max(.5, 1 - D.luecke / D.verf) : 1;
     }
-    D.grenze = Math.max(0, D.ein * D.faktor);
+    D.grenze = Math.max(0, D.verf * D.faktor);
+    return D;
+  }
+  function deckel(monat){
+    var K = bKonten().map(function(a){ return deckelKonto(monat, a); });
+    if (K.length === 1) return K[0];
+    var D = { mehr:true, K:K, monat:monat, n:0, grenze:0, verf:0 };
+    K.forEach(function(d){ if (d.n) { D.n = Math.max(D.n, d.n); D.grenze += d.grenze; D.verf += d.verf; } });
     return D;
   }
   function deckelKarte(D, sb){
     if (!D.n) return '<div class="deckel"><div class="dk"><span>Obergrenze für Budgets</span><i>Noch kein voller Monat vor ' + monL(D.monat) + ' in der Datei – die Obergrenze aus den Einnahmen lässt sich erst danach berechnen.</i></div></div>';
-    var p = D.grenze > 0 ? sb / D.grenze : (sb ? 2 : 0), ueber = sb > D.grenze + .005, cls = ueber ? 'ueber' : p >= .9 ? 'knapp' : '';
-    var fTxt = nf2(D.faktor), vmN = MON_L[+D.vm.slice(5) - 1];
-    var fWarum = D.uebV === null ? 'Vormonat fehlt in der Datei – Faktor 1'
-      : D.luecke > 0 ? 'der ' + vmN + ' endete mit ' + eur0(-D.uebV) + ' im Minus → Grenze ' + eur0(D.ein - D.grenze) + ' niedriger'
-      : 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, kein Minus – Faktor 1';
-    return '<div class="deckel ' + cls + '">'
-      + '<div class="dk"><span>' + (ueber ? '▲ Obergrenze überschritten' : 'Obergrenze für Budgets · ' + monL(D.monat)) + '</span><b>' + eur0(D.grenze) + '</b><i>Budgets zusammen: <b style="font:800 15px var(--mono)">' + eur0(sb) + '</b></i></div>'
-      + '<div class="rech"><em>Ø Einnahmen ' + eur0(D.ein) + ' · ' + D.n + (D.n === 1 ? ' Monat' : ' Monate') + ' (' + monK(D.von) + (D.n > 1 ? ' – ' + monK(D.bis) : '') + ')</em><em>×</em>'
-      + '<em class="f' + (D.faktor >= 1 ? ' voll' : '') + '">Monatsfaktor ' + fTxt + '</em><em>= ' + eur0(D.grenze) + '</em></div>'
-      + '<div class="mess"><em class="' + cls + '" style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></em></div>'
-      + '<div class="stand">' + (ueber ? '<span class="warn">Die Budgets liegen ' + eur0(sb - D.grenze) + ' über der Obergrenze.</span><button type="button" class="pill haupt" id="bKuerzen">Budgets anteilig auf ' + eur0(D.grenze) + ' kürzen</button>'
-        : sb ? '<span class="ok">✓ Noch ' + eur0(D.grenze - sb) + ' Luft bis zur Obergrenze (' + nf0.format(p * 100) + ' % verplant).</span>' : '<span style="color:var(--text-2)">Noch keine Budgets eingetragen.</span>') + '</div>'
-      + '<p class="warum">Monatsfaktor: ' + fWarum + '.</p></div>';
+    var kUeber = !!D.mehr && D.K.some(function(d){ return d.n && bKontoSumme(d.a) > d.grenze + .005; });
+    var p = D.grenze > 0 ? sb / D.grenze : (sb ? 2 : 0), ueber = sb > D.grenze + .005 || kUeber, cls = ueber ? 'ueber' : p >= .9 ? 'knapp' : '';
+    var kopf = '<div class="dk"><span>' + (ueber ? '▲ Obergrenze überschritten' : 'Obergrenze für Budgets · ' + monL(D.monat)) + '</span><b>' + eur0(D.grenze) + '</b><i>Budgets zusammen: <b style="font:800 15px var(--mono)">' + eur0(sb) + '</b></i></div>';
+    var mess = '<div class="mess"><em class="' + cls + '" style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></em></div>';
+    var stand, mitte, warum;
+    if (D.mehr) {
+      var ueberK = D.K.filter(function(d){ return d.n && bKontoSumme(d.a) > d.grenze + .005; });
+      mitte = '<table class="dkTab"><thead><tr><th>Konto</th><th class="z">Ø verfügbar</th><th class="z">Faktor</th><th class="z">Obergrenze</th><th class="z">Budgets</th><th></th></tr></thead><tbody>'
+        + D.K.map(function(d){ var b = bKontoSumme(d.a), ue = d.n && b > d.grenze + .005;
+          return '<tr><td><button type="button" class="lnk" data-bplan="' + esc(d.a) + '">' + esc(d.a || 'Konto') + '</button></td><td class="z">' + (d.n ? eur0(d.verf) : '–') + '</td><td class="z' + (d.faktor < 1 ? ' fk' : '') + '">' + (d.n ? nf2(d.faktor) : '–') + '</td><td class="z">' + (d.n ? eur0(d.grenze) : '–') + '</td><td class="z' + (ue ? ' drueber' : '') + '">' + eur0(b) + '</td><td>' + (ue ? '<span class="marke ueber">▲ ' + eur0(b - d.grenze) + ' drüber</span>' : '') + '</td></tr>'; }).join('')
+        + '</tbody></table>';
+      stand = ueberK.length ? '<span class="warn">' + (ueberK.length === 1 ? 'Ein Konto liegt' : ueberK.length + ' Konten liegen') + ' über seiner Obergrenze.</span><button type="button" class="pill haupt" id="bKuerzen">Diese Konten anteilig kürzen</button>'
+        : sb ? '<span class="ok">✓ Jedes Konto bleibt unter seiner Obergrenze. Zusammen noch ' + eur0(D.grenze - sb) + ' Luft.</span>' : '<span style="color:var(--text-2)">Noch keine Budgets eingetragen.</span>';
+      if (sb > D.grenze + .005 && !ueberK.length) stand = '<span class="warn">Die Budgets liegen zusammen ' + eur0(sb - D.grenze) + ' über der Obergrenze.</span>';
+      warum = 'Die Obergrenze aller Konten ist die Summe der Konten. Je Konto zählen Einnahmen plus Umbuchungen von eigenen Konten minus Umbuchungen an eigene Konten; der Monatsfaktor senkt die Grenze eines Kontos, wenn es den Vormonat im Minus beendet hat.';
+    } else {
+      var vmN = MON_L[+D.vm.slice(5) - 1];
+      mitte = '<div class="rech"><em>Ø Einnahmen ' + eur0(D.ein) + '</em>' + (Math.abs(D.zu) >= .5 ? '<em>' + (D.zu > 0 ? '+ Umbuchungen herein ' + eur0(D.zu) : '− Umbuchungen hinaus ' + eur0(-D.zu)) + '</em><em>= Ø verfügbar ' + eur0(D.verf) + '</em>' : '')
+        + '<em>' + D.n + (D.n === 1 ? ' Monat' : ' Monate') + ' (' + monK(D.von) + (D.n > 1 ? ' – ' + monK(D.bis) : '') + ')</em><em>×</em>'
+        + '<em class="f' + (D.faktor >= 1 ? ' voll' : '') + '">Monatsfaktor ' + nf2(D.faktor) + '</em><em>= ' + eur0(D.grenze) + '</em></div>';
+      stand = ueber ? '<span class="warn">Die Budgets liegen ' + eur0(sb - D.grenze) + ' über der Obergrenze.</span><button type="button" class="pill haupt" id="bKuerzen">Budgets anteilig auf ' + eur0(D.grenze) + ' kürzen</button>'
+        : sb ? '<span class="ok">✓ Noch ' + eur0(D.grenze - sb) + ' Luft bis zur Obergrenze (' + nf0.format(p * 100) + ' % verplant).</span>' : '<span style="color:var(--text-2)">Noch keine Budgets eingetragen.</span>';
+      warum = 'Monatsfaktor: ' + (D.uebV === null ? 'Vormonat fehlt in der Datei – Faktor 1'
+        : D.luecke > 0 ? 'der ' + vmN + ' endete mit ' + eur0(D.luecke) + ' im Minus → Grenze ' + eur0(D.verf - D.grenze) + ' niedriger'
+        : 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, kein Minus – Faktor 1') + '.';
+    }
+    return '<div class="deckel ' + cls + '">' + kopf + mitte + mess + '<div class="stand">' + stand + '</div><p class="warum">' + warum + '</p></div>';
+  }
+  function bKontoSumme(a){ var o = S.budgetK[a] || {}; return Object.keys(o).reduce(function(s, k){ return s + (S.aus[k] ? 0 : +o[k] || 0); }, 0); }
+  /* Vorschlag je Konto: Ø der Ausgaben der letzten drei Monate dieses Kontos, nur für leere Felder. */
+  function bVorschlagen(a, monat){
+    var vorher = [1, 2, 3].map(function(i){ return monatZurueck(monat, i); }), erst = ALLE.length ? ALLE[0].m : monat;
+    var n = vorher.filter(function(v){ return v >= erst; }).length || 1, s = {}, z = 0;
+    ALLE.forEach(function(x){ if (x.b < 0 && (a === '' || x.a === a) && !S.aus[x.k] && !x.ub && artPasst(x) && vorher.indexOf(x.m) >= 0) s[x.k] = (s[x.k] || 0) - x.b; });
+    Object.keys(s).forEach(function(k){ if (!bWert(a, k) && s[k] > 0) { bSetzen(a, k, Math.ceil(s[k] / n / 10) * 10); z++; } });
+    return z;
   }
   function heatmap(L, monate){
     var K = jeKategorie(L).slice(0, 14).map(function(x){ return x.k; });
@@ -3311,22 +3385,30 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   /* Anteilig kürzen: jedes Budget im gleichen Verhältnis, auf volle 10 € abgerundet, damit die Summe sicher unter der Grenze bleibt. */
   $('#dBudget').addEventListener('click', function(e){
     if (!e.target.closest('#bKuerzen')) return;
-    var R = budgetZeilen(S.monat).filter(function(r){ return r.budget; }), D = deckel(S.monat);
-    var sb = R.reduce(function(a, r){ return a + r.budget; }, 0); if (!sb || sb <= D.grenze) return;
-    var f = D.grenze / sb;
-    R.forEach(function(r){ var v = Math.floor(r.budget * f / 10) * 10; if (v > 0) S.budget[r.k] = v; else delete S.budget[r.k]; });
+    var n = 0;
+    bKonten().forEach(function(a){
+      var d = deckelKonto(S.monat, a), sb = bKontoSumme(a); if (!d.n || !sb || sb <= d.grenze + .005) return;
+      var f = d.grenze / sb, o = S.budgetK[a];
+      Object.keys(o).forEach(function(k){ if (S.aus[k]) return; bSetzen(a, k, Math.floor(o[k] * f / 10) * 10); n++; });
+    });
     speichern(); budget(); lesekopie();
-    toast(R.length + ' Budgets um ' + nf0.format((1 - f) * 100) + ' % gekürzt.');
+    toast(n + ' Budgets anteilig gekürzt.');
+  });
+  /* Konto zum Planen wählen (oder zurück zur Summe) */
+  $('#dBudget').addEventListener('click', function(e){
+    var b = e.target.closest('[data-bplan]'); if (!b) return;
+    S.konto = b.dataset.bplan; KAT_AKTIV = null; allesNeu();
   });
   $('#dBudget').addEventListener('change', function(e){
     var el = e.target; if (!el.dataset.budget) return;
-    var v = zahl(el.value); if (v && v > 0) S.budget[el.dataset.budget] = Math.round(v * 100) / 100; else delete S.budget[el.dataset.budget];
+    var a = bPlanKonto(); if (a === null) return;
+    var v = zahl(el.value); bSetzen(a, el.dataset.budget, v && v > 0 ? Math.round(v * 100) / 100 : 0);
     /* erst nach dem laufenden Ereignis neu zeichnen: die Änderung kommt oft beim Verlassen des Felds, während die Tabelle gerade ersetzt wird */
     speichern(); setTimeout(function(){ budget(); lesekopie(); }, 0);
   });
   $('#bVorschlag').addEventListener('click', function(){
     var n = 0;
-    budgetZeilen(S.monat).forEach(function(r){ if (!S.budget[r.k] && r.schnitt > 0) { S.budget[r.k] = Math.ceil(r.schnitt / 10) * 10; n++; } });
+    bUmzug(); bKonten().forEach(function(a){ n += bVorschlagen(a, S.monat); });
     speichern(); budget(); lesekopie();
     toast(n ? n + ' Budgets aus dem Durchschnitt vorgeschlagen (auf 10 € aufgerundet).' : 'Alle Kategorien mit Ausgaben haben schon ein Budget.');
   });
@@ -3369,7 +3451,7 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var G = gefiltert(), M = proMonat(G.L, G.monate), K = jeKategorie(G.L), sum = K.reduce(function(s, x){ return s + x.s; }, 0), n = Math.max(1, M.length);
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Monat', 'Einnahmen', 'Ausgaben', 'Saldo', 'Sparquote']].concat(M.map(function(r){ return [r.m, r.ein, r.aus, r.saldo, isFinite(r.quote) ? Math.round(r.quote * 1000) / 1000 : '']; }))), 'Monate');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Kategorie', 'Ausgaben', 'Anteil', 'Ø je Monat', 'Budget je Monat']].concat(K.map(function(x){ return [x.k, Math.round(x.s * 100) / 100, Math.round(x.s / sum * 1000) / 1000, Math.round(x.s / n * 100) / 100, S.budget[x.k] || '']; }))), 'Kategorien');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Kategorie', 'Ausgaben', 'Anteil', 'Ø je Monat', 'Budget je Monat']].concat(K.map(function(x){ return [x.k, Math.round(x.s * 100) / 100, Math.round(x.s / sum * 1000) / 1000, Math.round(x.s / n * 100) / 100, bSumme(x.k) || '']; }))), 'Kategorien');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Zahlung', 'Kategorie', 'Betrag', 'Rhythmus (Monate)']].concat(festeKosten(G.L).map(function(x){ return [x.n, x.k, x.betrag, x.rhythmus]; }))), 'Feste Kosten');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Datum', 'Betrag', 'Kategorie', 'Beschreibung', 'Empfänger']].concat(G.L.map(function(x){ return [x.d, x.b, x.k, x.t, x.p]; }))), 'Buchungen');
     XLSX.writeFile(wb, 'Budget-Auswertung-' + isoAus(new Date()) + '.xlsx');
