@@ -568,6 +568,27 @@ tr:hover .kweg.bw,.kweg.bw:focus-visible{opacity:.8}
 .marke.ueber{color:var(--red-ink)}
 .marke.knapp{color:var(--amber-text)}
 .budget tfoot td{font-weight:800;border-bottom:none}
+.budget tfoot td.drueber{color:var(--red-ink)}
+/* Obergrenze (05.12.2026): Summe der Budgets ≤ Ø Einnahmen der letzten 12 Monate × Monatsfaktor */
+.deckel{border:2px solid var(--geld);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--geld) 14%,transparent),transparent 70%)}
+.deckel.ueber{border-color:var(--neg);background:linear-gradient(135deg,color-mix(in srgb,var(--neg) 16%,transparent),transparent 70%)}
+.deckel .dk{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.deckel .dk span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--geld-text)}
+.deckel.ueber .dk span{color:var(--red-ink)}
+.deckel .dk b{font:800 24px var(--mono)}
+.deckel .dk i{font-style:normal;font-size:13px;color:var(--text-2)}
+.deckel .rech{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;font-size:12.5px}
+.deckel .rech em{font-style:normal;border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px;background:var(--glass);white-space:nowrap}
+.deckel .rech em.f{border-color:var(--amber);color:var(--amber-text);font-weight:700}
+.deckel .rech em.f.voll{border-color:var(--gut);color:var(--gut)}
+.deckel .mess{height:14px;border-radius:7px;background:var(--line);position:relative;overflow:hidden}
+.deckel .mess em{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ein)}
+.deckel .mess em.knapp{background:var(--amber)}
+.deckel .mess em.ueber{background:var(--neg)}
+.deckel .stand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;font-size:13px}
+.deckel .warn{font-weight:800;color:var(--red-ink)}
+.deckel .ok{font-weight:700;color:var(--gut)}
+.deckel .warum{font-size:12px;color:var(--text-2);margin:8px 0 0}
 
 /* Heatmap */
 .heat{overflow:auto}
@@ -1983,7 +2004,9 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     if (!S.monat || monate.indexOf(S.monat) < 0) S.monat = monate[monate.length - 1];
     $('#bMonat').innerHTML = monate.slice().reverse().map(function(m){ return '<option value="' + m + '"' + (m === S.monat ? ' selected' : '') + '>' + monL(m) + '</option>'; }).join('');
     var R = budgetZeilen(S.monat);
-    var sb = 0, si = 0;
+    var sb = R.reduce(function(a, r){ return a + (r.budget || 0); }, 0), si = 0, D = deckel(S.monat);
+    var deckelHtml = deckelKarte(D, sb);
+    sb = 0;
     var rows = R.map(function(r){
       sb += r.budget || 0; si += r.ist;
       var p = r.budget ? r.ist / r.budget : 0, cls = !r.budget ? '' : p > 1 ? 'ueber' : p >= .8 ? 'knapp' : '';
@@ -1994,8 +2017,8 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
         + '<td class="z" style="color:var(--text-3)">' + eur0(r.schnitt) + '</td></tr>'
         + (BUD_AUF[r.k] ? budgetFirmen(r.k) : '');
     }).join('');
-    $('#dBudget').innerHTML = '<div class="scroll" style="max-height:none"><table class="btab"><thead><tr><th>Kategorie <small style="font-weight:500;color:var(--text-3)">· aufklappen für Firmen und Buchungen</small></th><th class="z">Budget / Monat</th><th class="z">Ist ' + MON[+S.monat.slice(5) - 1] + '</th><th>Verbrauch</th><th class="z">Rest</th><th></th><th class="z">Ø 3 Monate</th></tr></thead><tbody>' + rows + '</tbody>'
-      + '<tfoot><tr><td>Gesamt</td><td class="z">' + (sb ? eur(sb) : '') + '</td><td class="z">' + eur(si) + '</td><td></td><td class="z">' + (sb ? eur(sb - si) : '') + '</td><td></td><td></td></tr></tfoot></table></div>';
+    $('#dBudget').innerHTML = deckelHtml + '<div class="scroll" style="max-height:none"><table class="btab"><thead><tr><th>Kategorie <small style="font-weight:500;color:var(--text-3)">· aufklappen für Firmen und Buchungen</small></th><th class="z">Budget / Monat</th><th class="z">Ist ' + MON[+S.monat.slice(5) - 1] + '</th><th>Verbrauch</th><th class="z">Rest</th><th></th><th class="z">Ø 3 Monate</th></tr></thead><tbody>' + rows + '</tbody>'
+      + '<tfoot><tr><td>Gesamt' + (D.n ? ' <small style="font-weight:500;color:var(--text-3)">· Obergrenze ' + eur0(D.grenze) + '</small>' : '') + '</td><td class="z' + (D.n && sb > D.grenze + .005 ? ' drueber' : '') + '">' + (sb ? eur(sb) : '') + '</td><td class="z">' + eur(si) + '</td><td></td><td class="z">' + (sb ? eur(sb - si) : '') + '</td><td></td><td></td></tr></tfoot></table></div>';
   }
   /* Budget aufklappen (01.12.2026): Kategorie → je Firma/Empfänger → einzelne Buchungen des gewählten Monats. */
   var BUD_AUF = {};
@@ -2028,6 +2051,46 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var n = vorher.filter(function(v){ return ALLE.length && v >= ALLE[0].m; }).length || 1;
     return Object.keys(kats).sort(function(a, b){ return kats[b] - kats[a]; })
       .map(function(k){ return { k:k, ist:ist[k] || 0, budget:+S.budget[k] || 0, schnitt:(vor[k] || 0) / n }; });
+  }
+  /* Budget-Obergrenze (05.12.2026, Wunsch von Maik): Die Budgets zusammen sollen nicht höher sein als die Einnahmen,
+     die im Schnitt der letzten 12 Monate hereinkamen. Dazu ein Monatsfaktor (milde Variante, von Maik gewählt):
+     Endete der Vormonat im Minus, sinkt die Grenze um genau dieses Minus (Faktor = 1 − Minus / Ø Einnahmen,
+     mindestens 0,5). Blieb etwas übrig, bleibt der Faktor bei 1. Gezählt werden die vollen Monate vor dem Budgetmonat,
+     alle sichtbaren Konten, ohne Umbuchungen und ausgeblendete Kategorien – unabhängig vom Filter zyklisch/sporadisch. */
+  function deckel(monat){
+    var L = ALLE.filter(function(x){ return !S.aus[x.k]; });
+    var D = { n:0, monat:monat, vm:monatZurueck(monat, 1), ein:0, ueb:0, uebV:null, luecke:0, faktor:1, grenze:0 };
+    if (!L.length) return D;
+    var erstD = L[0].d; L.forEach(function(x){ if (x.d < erstD) erstD = x.d; });
+    var vonM = erstD.slice(0, 7); if (+erstD.slice(8) > 7) vonM = naechsterMonat(vonM);
+    var vor = []; for (var i = 12; i >= 1; i--) { var m = monatZurueck(monat, i); if (m >= vonM) vor.push(m); }
+    if (!vor.length) return D;
+    var V = proMonat(L, vor); D.n = V.length; D.von = vor[0]; D.bis = vor[vor.length - 1];
+    D.ein = V.reduce(function(a, r){ return a + r.ein; }, 0) / D.n;
+    D.ueb = V.reduce(function(a, r){ return a + r.saldo; }, 0) / D.n;
+    var rv = V.filter(function(r){ return r.m === D.vm; })[0];
+    if (rv && D.n > 1) {
+      D.uebV = rv.saldo; D.luecke = Math.max(0, -rv.saldo);
+      D.faktor = D.ein > 0 ? Math.max(.5, 1 - D.luecke / D.ein) : 1;
+    }
+    D.grenze = Math.max(0, D.ein * D.faktor);
+    return D;
+  }
+  function deckelKarte(D, sb){
+    if (!D.n) return '<div class="deckel"><div class="dk"><span>Obergrenze für Budgets</span><i>Noch kein voller Monat vor ' + monL(D.monat) + ' in der Datei – die Obergrenze aus den Einnahmen lässt sich erst danach berechnen.</i></div></div>';
+    var p = D.grenze > 0 ? sb / D.grenze : (sb ? 2 : 0), ueber = sb > D.grenze + .005, cls = ueber ? 'ueber' : p >= .9 ? 'knapp' : '';
+    var fTxt = nf2(D.faktor), vmN = MON_L[+D.vm.slice(5) - 1];
+    var fWarum = D.uebV === null ? 'Vormonat fehlt in der Datei – Faktor 1'
+      : D.luecke > 0 ? 'der ' + vmN + ' endete mit ' + eur0(-D.uebV) + ' im Minus → Grenze ' + eur0(D.ein - D.grenze) + ' niedriger'
+      : 'im ' + vmN + ' blieben ' + eur0(D.uebV) + ' übrig, kein Minus – Faktor 1';
+    return '<div class="deckel ' + cls + '">'
+      + '<div class="dk"><span>' + (ueber ? '▲ Obergrenze überschritten' : 'Obergrenze für Budgets · ' + monL(D.monat)) + '</span><b>' + eur0(D.grenze) + '</b><i>Budgets zusammen: <b style="font:800 15px var(--mono)">' + eur0(sb) + '</b></i></div>'
+      + '<div class="rech"><em>Ø Einnahmen ' + eur0(D.ein) + ' · ' + D.n + (D.n === 1 ? ' Monat' : ' Monate') + ' (' + monK(D.von) + (D.n > 1 ? ' – ' + monK(D.bis) : '') + ')</em><em>×</em>'
+      + '<em class="f' + (D.faktor >= 1 ? ' voll' : '') + '">Monatsfaktor ' + fTxt + '</em><em>= ' + eur0(D.grenze) + '</em></div>'
+      + '<div class="mess"><em class="' + cls + '" style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></em></div>'
+      + '<div class="stand">' + (ueber ? '<span class="warn">Die Budgets liegen ' + eur0(sb - D.grenze) + ' über der Obergrenze.</span><button type="button" class="pill haupt" id="bKuerzen">Budgets anteilig auf ' + eur0(D.grenze) + ' kürzen</button>'
+        : sb ? '<span class="ok">✓ Noch ' + eur0(D.grenze - sb) + ' Luft bis zur Obergrenze (' + nf0.format(p * 100) + ' % verplant).</span>' : '<span style="color:var(--text-2)">Noch keine Budgets eingetragen.</span>') + '</div>'
+      + '<p class="warum">Monatsfaktor: ' + fWarum + '.</p></div>';
   }
   function heatmap(L, monate){
     var K = jeKategorie(L).slice(0, 14).map(function(x){ return x.k; });
@@ -3147,6 +3210,16 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
     var k = tr.dataset.auf;
     if (BUD_AUF[k]) { delete BUD_AUF[k]; Object.keys(BUD_AUF).forEach(function(x){ if (x.indexOf(k + '|') === 0) delete BUD_AUF[x]; }); } else BUD_AUF[k] = 1;
     budget();
+  });
+  /* Anteilig kürzen: jedes Budget im gleichen Verhältnis, auf volle 10 € abgerundet, damit die Summe sicher unter der Grenze bleibt. */
+  $('#dBudget').addEventListener('click', function(e){
+    if (!e.target.closest('#bKuerzen')) return;
+    var R = budgetZeilen(S.monat).filter(function(r){ return r.budget; }), D = deckel(S.monat);
+    var sb = R.reduce(function(a, r){ return a + r.budget; }, 0); if (!sb || sb <= D.grenze) return;
+    var f = D.grenze / sb;
+    R.forEach(function(r){ var v = Math.floor(r.budget * f / 10) * 10; if (v > 0) S.budget[r.k] = v; else delete S.budget[r.k]; });
+    speichern(); budget(); lesekopie();
+    toast(R.length + ' Budgets um ' + nf0.format((1 - f) * 100) + ' % gekürzt.');
   });
   $('#dBudget').addEventListener('change', function(e){
     var el = e.target; if (!el.dataset.budget) return;
