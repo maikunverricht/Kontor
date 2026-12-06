@@ -4987,8 +4987,9 @@ function faBauen(){
   }
   if (faDa('rechnungsbuch')) {
     const ges = re.bezahlt + re.offen + re.spaet;
-    const gross = nfE.format(re.unber != null ? re.unber : re.offen + re.spaet);
-    const unter = (re.unber != null ? 'nicht abgerechnet' : 'offen') + (re.nSpaet ? ' · ' + re.nSpaet + ' überfällig' : '');
+    /* Seit 06.12.2026: groß die offenen Rechnungen (wie der Balken), darunter die Stunden ohne Rechnung. */
+    const gross = nfE.format(re.offen + re.spaet);
+    const unter = 'offen' + (re.nSpaet ? ' · ' + re.nSpaet + ' überfällig' : '') + (re.unber > 0.005 ? ' · ' + nfE.format(re.unber) + ' nicht abgerechnet' : '');
     k.push({ id:'rechnungsbuch', w:'w4', c:'var(--geld)', html: faKopf('rechnungsbuch', 0, 'Abrechnung', 'Rechnungsbuch', re.nSpaet ? { n:re.nSpaet, rot:true } : null)
       + (re.daten ? '<div class="fa-gross">' + gross + '</div><div class="fa-unter">' + unter + '</div>'
         + (ges > 0 ? '<div class="fa-stapel"><i style="width:' + (re.bezahlt / ges * 100) + '%;background:var(--teal)"></i><i style="width:' + (re.offen / ges * 100) + '%;background:var(--amber)"></i><i style="width:' + (re.spaet / ges * 100) + '%;background:var(--red-ink)"></i></div>'
