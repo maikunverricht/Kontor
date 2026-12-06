@@ -999,10 +999,11 @@ button.vf-b:hover::after{opacity:1}
 .vf-b.stand{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 55%,transparent),0 20px 44px -20px color-mix(in srgb,var(--amber) 60%,transparent)}
 .vf-k.fluss{opacity:.75}
 /* Zwei Uhren und Widgets im Reiter Produktiv (06.12.2026) */
-.pv-uhren{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.pv-uhren{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;justify-items:center}
 .pv-uhren .fa-orb-wrap[hidden]{display:none}
+.pv-uhren > #pvOrbWrap{display:none}
 .pv-uhren:has(.fa-orb-wrap[hidden]){grid-template-columns:1fr}
-.pv-uhren .pv-orb{width:min(250px,38vw)}
+.pv-uhren .pv-orb{width:min(290px,70vw)}
 .pv-uhren .fa-zeit{font-size:clamp(28px,3.2vw,40px)}
 .pv-uhren .fa-orb-in{padding:0 26px}
 .pv-uhren .fa-seit{font-size:12px;margin-bottom:10px;max-width:150px;margin-inline:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1011,7 +1012,7 @@ button.vf-b:hover::after{opacity:1}
 .pv-uhren .fa-soll b{font-size:17px}
 .pv-zeit .fa-ring{--amber:var(--teal)}
 #s-produktiv .fa-buehne{grid-template-columns:1fr 1.15fr}
-.pv-widgets{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:0;margin-bottom:18px}
+.pv-widgets{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:0;margin-bottom:18px}
 #s-produktiv.v-an .pv-widgets{display:grid}
 .pv-widgets:empty{display:none!important}
 .pv-w{min-height:176px;grid-row:auto}
@@ -1031,7 +1032,7 @@ button.vf-b:hover::after{opacity:1}
   #s-produktiv .fa-buehne{grid-template-columns:1fr}
   .pv-uhren{order:-1}
   .pv-uhren{gap:8px}
-  .pv-uhren .pv-orb{width:min(210px,43vw)}
+  .pv-uhren .pv-orb{width:min(250px,64vw)}
   .pv-uhren .fa-orb-in{padding:0 14px}
   .pv-uhren .fa-zeit{font-size:clamp(22px,6.4vw,32px)}
   .pv-uhren .fa-seit{font-size:10.5px;max-width:96px;margin-bottom:6px}
@@ -1043,6 +1044,42 @@ button.vf-b:hover::after{opacity:1}
   .pv-widgets::-webkit-scrollbar{display:none}
   .pv-w{min-height:0;scroll-snap-align:start}
 }
+/* Status-Uhr im Ablauf, Impact-Analyse, Schnellbuchung (07.12.2026) */
+.vf-ecke{position:absolute;z-index:3;display:grid;place-items:center}
+.vf-ecke .fa-orb-wrap{display:grid!important}
+.vf-ecke .pv-orb{width:200px}
+.vf-ecke .fa-zeit{font-size:34px}
+.vf-ecke .fa-orb-in{padding:0 22px}
+.vf-ecke .fa-seit{font-size:11.5px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;margin-inline:auto}
+.vf-ecke .fa-orb-knopf{height:32px;padding:0 14px;font-size:13px}
+.vf-ecke .fa-soll{position:static;margin-top:4px;text-align:center;font-size:11px}
+.vf-ecke .fa-soll b{font-size:15px}
+.vf-b.konzept{border-style:dashed;background:color-mix(in srgb,var(--amber) 5%,var(--glass-2))}
+.vf-konzept{position:absolute;right:8px;bottom:6px;z-index:1;font:600 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber-text,var(--amber))}
+.pv-ungebucht{color:var(--red-ink,#E8697D)!important}
+.pv-uhren .fa-orb-wrap{position:relative}
+.pv-sb{position:absolute;z-index:20;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:min(380px,92vw);padding:14px;border-radius:20px;
+  border:1px solid var(--glass-edge);background:color-mix(in srgb,var(--void) 55%,var(--glass-2));backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 70px -30px rgba(0,0,0,.7);text-align:left}
+.pv-sb::before{content:'';position:absolute;top:-7px;left:50%;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:inherit;border-left:1px solid var(--glass-edge);border-top:1px solid var(--glass-edge)}
+.pv-sb[hidden]{display:none}
+.pv-sb-kopf{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.pv-sb-kopf b{font-size:15px}.pv-sb-kopf small{margin-left:auto;font:500 11px var(--mono);color:var(--teal)}
+.pv-sb-art{display:flex;gap:4px;margin-bottom:10px}
+.pv-sb button{height:30px;min-width:34px;padding:0 9px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font:600 12.5px var(--mono);cursor:pointer}
+.pv-sb button:hover{border-color:var(--teal)}
+.pv-sb-art button{font-family:inherit;font-weight:500}
+.pv-sb-art button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#06221d}
+.pv-sb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pv-sb li{display:flex;align-items:center;gap:4px;padding:7px 7px 7px 10px;border-radius:14px;background:var(--glass);border:1px solid var(--line);transition:background .3s}
+.pv-sb li span{flex:1;min-width:0;display:flex;flex-direction:column}
+.pv-sb li b{font:600 12.5px var(--mono)}
+.pv-sb li small{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-sb li .los{color:var(--teal)}
+.pv-sb li.ok{background:color-mix(in srgb,var(--teal) 16%,var(--glass))}
+.pv-sb li.ok small{color:var(--teal)}
+.pv-sb-fuss{margin:10px 2px 0;font-size:11.5px;color:var(--text-3)}
+@media (max-width:900px){.vf-ecke .pv-orb{width:180px}}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1640,7 +1677,7 @@ button.vf-b:hover::after{opacity:1}
               <div class="fa-zustand"><i></i><span id="pvZustand"></span></div>
               <div class="fa-zeit" id="pvSchritt"></div>
               <p class="fa-seit" id="pvSeit"></p>
-              <button type="button" class="fa-orb-knopf" id="pvOrbKnopf">Zum Ablauf</button>
+              <button type="button" class="fa-orb-knopf" id="pvOrbKnopf">Im Planer</button>
             </div>
           </div>
           <div class="fa-soll" id="pvSoll"></div>
@@ -1656,6 +1693,7 @@ button.vf-b:hover::after{opacity:1}
             </div>
           </div>
           <div class="fa-soll" id="pvZeitSoll"></div>
+          <div class="pv-sb" id="pvSb" hidden role="dialog" aria-label="Schnell buchen"></div>
         </div>
         </div>
       </section>
@@ -3257,6 +3295,9 @@ function vModellBauen(){
    was auf dich wartet, rechts der Ring – Fortschritt durch die Schritte, innen der Stand. */
 const PV_FARBE = { auswertung:'var(--info)', notizbuch:'var(--teal)', ideahub:'var(--amber)', zeiterfassung:'var(--teal)', kapazitaetenplaner:'var(--amber)', anforderungsbuch:'var(--teal)', schaltplan:'var(--info)', funktionsentwurf:'var(--em-1)',
   codecompare:'var(--lila,#B79CF2)', testcasemanager:'var(--geld)' };
+/* Status-Uhr: einmal gegriffen, wandert beim Neuzeichnen des Ablaufs mit (seit 07.12.2026) */
+let PV_ORB_WRAP = null;
+const pvOrbWrap = () => PV_ORB_WRAP || (PV_ORB_WRAP = document.getElementById('pvOrbWrap'));
 function pvBuehne(){
   const dEl = $('#pvDatum'); if (!dEl) return;
   const jetzt = new Date();
@@ -3297,7 +3338,8 @@ function pvBuehne(){
   /* Ring: Anteil erledigter Schritte (Arbeit und Review) */
   try { pvZeitUhr(); } catch (e) {}
   try { pvWidgets(); } catch (e) {}
-  const wrap = $('#pvOrbWrap');
+  const wrap = pvOrbWrap(); if (!wrap) return;
+  const q = sel => wrap.querySelector(sel);
   wrap.hidden = !a;
   if (!a) return;
   let n = 0, ok = 0;
@@ -3305,17 +3347,17 @@ function pvBuehne(){
     n++; if ((z.arbeit || z.status) === 'closed') ok += z.review ? .5 : 1;
     if (z.review) { n += 0; if (z.review.status === 'closed') ok += .5; } });
   const p = n ? ok / n : 0;
-  const orb = $('#pvOrb');
+  const orb = q('#pvOrb');
   orb.style.setProperty('--p', p.toFixed(3));
   orb.classList.toggle('laeuft', !!(st && st.status === 'started'));
   orb.classList.toggle('pause', !!(st && st.status === 'blocked'));
-  $('#pvZustand').textContent = !st ? 'kein Stand' : st.phase === 'fertig' ? 'abgeschlossen' : st.phase === 'review' ? 'Review' : 'in Arbeit';
-  $('#pvSchritt').innerHTML = !st ? '–' : st.phase === 'fertig' ? '✓' : esc(st.k === 'EIN' ? 'Start' : st.k === 'ABS' ? 'Ende' : st.k);
-  $('#pvSeit').textContent = a.id + (st && st.ma ? ' · ' + (st.ma === ich ? 'du' : st.ma) : '');
-  $('#pvSoll').innerHTML = 'Fortschritt<b>' + Math.round(p * 100) + ' %</b>';
+  q('#pvZustand').textContent = !st ? 'kein Stand' : st.phase === 'fertig' ? 'abgeschlossen' : st.phase === 'review' ? 'Review' : 'in Arbeit';
+  q('#pvSchritt').innerHTML = !st ? '–' : st.phase === 'fertig' ? '✓' : esc(st.k === 'EIN' ? 'Start' : st.k === 'ABS' ? 'Ende' : st.k);
+  q('#pvSeit').textContent = a.id + (st && st.ma ? ' · ' + (st.ma === ich ? 'du' : st.ma) : '');
+  q('#pvSoll').innerHTML = 'Fortschritt<b>' + Math.round(p * 100) + ' %</b>';
   if (!pvBuehne.gebunden) { pvBuehne.gebunden = true;
     const auf = () => { const s = $('#s-produktiv [data-pv="ablauf"]'); if (s) s.click(); };
-    $('#pvOrbKnopf').addEventListener('click', e => { e.stopPropagation(); auf(); });
+    q('#pvOrbKnopf').addEventListener('click', e => { e.stopPropagation(); vmOeffnen('kapazitaetenplaner', orb); });
     orb.addEventListener('click', () => vmOeffnen('kapazitaetenplaner', orb));
     orb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vmOeffnen('kapazitaetenplaner', orb); } }); }
 }
@@ -3325,6 +3367,15 @@ function pvBuehne(){
    Herkunft): ptool_time_entries [{date,seconds,wiId}] und den laufenden Timer
    ptool_time_active {wiId,segments:[{from,to}]}. Ring = heute gegen 8 h. */
 const PV_SOLL_H = 8;
+/* Seit 07.12.2026: Stunden je Tag des Angemeldeten aus dem KapazitätenPlaner (v3.37.0: mitarbeiter[].std),
+   ältere Lesekopien: Wochenstunden / 5 aus dem Planer-Bestand, sonst 8 h */
+function pvSollH(){
+  const d = kpLesen(), ich = d && d.angemeldet;
+  const m = ich && (d.mitarbeiter || []).find(x => x.name === ich);
+  if (m && +m.std) return +m.std;
+  try { const e = JSON.parse(localStorage.getItem('ptool_employees') || '[]').find(x => x && x.name === ich); if (e && +e.weeklyHours) return +e.weeklyHours / 5; } catch (x) {}
+  return PV_SOLL_H;
+}
 function pvZeit(){
   let e = [], act = null;
   try { e = JSON.parse(localStorage.getItem('ptool_time_entries') || '[]'); if (!Array.isArray(e)) e = []; } catch (x) {}
@@ -3351,19 +3402,81 @@ function pvZeitUhr(){
   if (wrap.hidden) return;
   const z = pvZeit(), a = vmAuftrag(), ai = pvAufIst(a, z);
   const orb = $('#pvZeitOrb');
-  orb.style.setProperty('--p', Math.min(1, z.heuteSek / 3600 / PV_SOLL_H).toFixed(3));
+  const soll = pvSollH();
+  orb.style.setProperty('--p', Math.min(1, z.heuteSek / 3600 / soll).toFixed(3));
   orb.classList.toggle('laeuft', z.laeuft); orb.classList.toggle('pause', z.pause);
   $('#pvZeitZustand').textContent = z.laeuft ? 'läuft' : z.pause ? 'Pause' : 'Uhr steht';
   $('#pvZeitZeit').innerHTML = pvHM(z.heuteSek) + '<small> h</small>';
   $('#pvZeitSeit').textContent = z.act ? String(z.act.wiId) : 'heute gebucht';
-  $('#pvZeitKnopf').textContent = z.act ? 'Zur Uhr' : 'Buchen';
-  $('#pvZeitSoll').innerHTML = a && ai ? 'Auf ' + esc(a.id) + '<b>' + pvHM(ai.sek) + ' h</b>' : 'Heute<b>' + pvHM(z.heuteSek) + ' / ' + PV_SOLL_H + ' h</b>';
+  $('#pvZeitKnopf').textContent = 'Buchen';
+  try { pvSbBinden(); } catch (e) {}
+  /* Ungebucht: anwesend laut Stempeluhr minus gebucht – das Ziel ist ein voll gebuchter Tag */
+  let anw = 0; try { const u = faUhr(); anw = u && u.daten ? u.heute : 0; } catch (x) {}
+  const offen = Math.max(0, anw - z.heuteSek);
+  $('#pvZeitSoll').innerHTML = offen >= 300 ? `<span class="pv-ungebucht">noch ungebucht</span><b class="pv-ungebucht">${pvHM(offen)} h</b>`
+    : 'Heute<b>' + pvHM(z.heuteSek) + ' / ' + nf1.format(soll) + ' h</b>';
+  $('#pvZeitSeit').textContent = z.act ? String(z.act.wiId) : a && ai && ai.sek ? 'auf ' + a.id + ' ' + pvHM(ai.sek) + ' h' : 'heute gebucht';
   if (!pvZeitUhr.gebunden) { pvZeitUhr.gebunden = true;
     const auf = () => vmOeffnen('zeiterfassung', orb);
     orb.addEventListener('click', auf);
     orb.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); auf(); } });
     setInterval(() => { if (!document.hidden && !current && pvZeit().laeuft) pvZeitUhr(); }, 30000);
     addEventListener('storage', ev => { if (ev.key === 'ptool_time_entries' || ev.key === 'ptool_time_active') pvZeitUhr(); }); }
+}
+
+/* ───────── Schnellbuchung an der Zeit-Uhr (Prototyp 07.12.2026) ─────────
+   Anrufe, kurze Teams- und Mail-Checks mit einem Klick auf einen Auftrag buchen.
+   Mauszeiger auf die Uhr (oder „Buchen“ antippen) → Karte mit den Aufträgen, an
+   denen du beteiligt bist; je Zeile 5 · 15 · 30 min oder ▶ (Timer darauf).
+   Gebucht wird über den Eingang 'wb-zeit-eingang' – die Zeiterfassung übernimmt
+   ihn beim nächsten Öffnen (wie die Schnellnotiz das Notizbuch). */
+const PV_SB_LS = 'wb-zeit-eingang';
+const pvSbEingang = () => { try { const a = JSON.parse(localStorage.getItem(PV_SB_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const UI_SB = { art:'Anruf' };
+/* Workitem, auf das gebucht wird: meins im aktuellen Schritt, sonst mein nächstes offenes, sonst nur der Auftrag */
+function pvSbWi(a, ich){
+  const st = a.stand && a.stand.k, z = st && a.schritte && a.schritte[st];
+  const w1 = z && Array.isArray(z.wis) ? z.wis.find(w => w.ma === ich && w.lcs !== 'closed') : null;
+  if (w1) return w1.id;
+  for (const k of Object.keys(a.schritte || {})) { const x = a.schritte[k];
+    const w = Array.isArray(x.wis) ? x.wis.find(v => v.ma === ich && v.lcs !== 'closed') : null; if (w) return w.id; }
+  return '';
+}
+function pvSbBauen(){
+  const box = $('#pvSb'); if (!box) return;
+  const d = kpLesen(), ich = d && d.angemeldet, a0 = vmAuftrag();
+  let liste = d && ich ? kpMeine(d) : [];
+  if (a0) liste = [a0].concat(liste.filter(x => x.id !== a0.id));
+  const ein = pvSbEingang(), offen = ein.filter(x => !x.uebernommen);
+  box.innerHTML = `<div class="pv-sb-kopf"><b>Schnell buchen</b>${offen.length ? `<small>${offen.length} vorgemerkt</small>` : ''}</div>
+    <div class="pv-sb-art" role="group" aria-label="Art">${['Anruf','Teams','Mail','Sonstiges'].map(t => `<button type="button" data-sb-art="${t}" aria-pressed="${UI_SB.art === t}">${t}</button>`).join('')}</div>
+    ${liste.length ? `<ul>${liste.slice(0, 6).map(a => `<li data-sb-auf="${esc(a.id)}"><span><b>${esc(a.id)}</b><small>${esc(a.titel || '')}</small></span>
+      ${[5, 15, 30].map(m => `<button type="button" data-sb-min="${m}">${m}</button>`).join('')}<button type="button" class="los" data-sb-start title="Timer auf diesen Auftrag">▶</button></li>`).join('')}</ul>`
+      : '<p class="fa-leer">Keine Aufträge – im KapazitätenPlaner anmelden.</p>'}
+    <p class="pv-sb-fuss">Landet als ${esc(UI_SB.art)} im Eingang der Zeiterfassung.</p>`;
+  box.querySelectorAll('[data-sb-art]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); UI_SB.art = b.dataset.sbArt; pvSbBauen(); }));
+  box.querySelectorAll('[data-sb-min],[data-sb-start]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const li = b.closest('[data-sb-auf]'), a = liste.find(x => x.id === li.dataset.sbAuf); if (!a) return;
+    const e = { id:'zb' + Date.now().toString(36), auftrag:a.id, wiId:pvSbWi(a, ich), art:UI_SB.art, zeit:new Date().toISOString(), von:'Kontor' };
+    if (b.dataset.sbStart != null) e.start = true; else e.min = +b.dataset.sbMin;
+    const all = pvSbEingang(); all.push(e);
+    try { localStorage.setItem(PV_SB_LS, JSON.stringify(all)); } catch (x) {}
+    li.classList.add('ok'); li.querySelector('span small').textContent = e.start ? 'Timer vorgemerkt' : e.min + ' min ' + e.art + ' vorgemerkt';
+    setTimeout(pvSbBauen, 1400);
+  }));
+}
+function pvSbBinden(){
+  const wrap = $('#pvZeitWrap'), box = $('#pvSb'); if (!wrap || !box || pvSbBinden.ok) return; pvSbBinden.ok = true;
+  let t = null;
+  const auf = () => { clearTimeout(t); if (box.hidden) { pvSbBauen(); box.hidden = false; } };
+  const zu = (ms) => { clearTimeout(t); t = setTimeout(() => { box.hidden = true; }, ms); };
+  const fein = matchMedia('(hover:hover) and (pointer:fine)');
+  wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && fein.matches) { clearTimeout(t); t = setTimeout(auf, 220); } });
+  wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') zu(380); });
+  $('#pvZeitKnopf').addEventListener('click', e => { e.stopPropagation(); box.hidden ? auf() : zu(0); });
+  document.addEventListener('click', e => { if (!box.hidden && !wrap.contains(e.target)) zu(0); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(0); });
 }
 
 /* ───────── Widgets: Auswertung, Notizbuch, IdeaHub (seit 06.12.2026) ─────────
@@ -3387,6 +3500,8 @@ function pvWidgets(){
   const schnell = window.WBSchnell ? '<button type="button" class="fa-sp" data-pv-schnell title="Schnellnotiz (Alt+M)">+ Notiz</button>' : '';
   box.innerHTML = kachel('auswertung', 'Ist', 'Aufwand', 'Auswertung', ausw)
     + kachel('notizbuch', 'Wissen', 'Notizen', 'Notizbuch', n ? `<div class="fa-gross">${esc(n.gross)}<span>${esc(n.sub)}</span></div>${n.extra || ''}` : '<p class="fa-leer">Noch keine Notizen.</p>', `<span class="fa-spr">${schnell}</span>`)
+    + (() => { const k = live('kapazitaetenplaner'); return kachel('kapazitaetenplaner', 'Plan', 'KapazitätenPlaner', 'Kapazität',
+        k ? `<div class="fa-gross">${esc(k.gross || '')}<span>${esc(k.sub || '')}</span></div>${k.extra || ''}` : '<p class="fa-leer">Noch keine Planung.</p>'); })()
     + kachel('ideahub', 'Ideen', 'Sammeln', 'IdeaHub', i ? `<div class="pv-w-ideen">${i.extra || ''}</div>${i.gross ? `<div class="fa-gross">${esc(i.gross)}<span>${esc(i.sub || '')}</span></div>` : ''}` : '<p class="fa-leer">Noch keine Ideen.</p>');
   box.querySelectorAll('[data-pv-w]').forEach(k => {
     const auf = ev => { if (ev.target.closest('[data-pv-schnell]')) return; vmOeffnen(k.dataset.pvW, k.querySelector('.fa-ic') || k); };
@@ -3409,22 +3524,29 @@ function pvWidgets(){
    Spalte der Rolle dessen, dem der Schritt gehört (Entwickler oder Kodierer). */
 const VF_ROLLEN = [['po','Product Owner'],['entw','Entwickler'],['kod','Kodierer'],['test','Tester']];
 const VF_SP = 268, VF_BW = 190, VF_BH = 84, VF_G = 34, VF_Z = 104, VF_Y0 = 58;
-const VF_W = 16 + VF_ROLLEN.length * VF_SP, VF_H = VF_Y0 + 11 * VF_Z + 4;
+const VF_W = 16 + VF_ROLLEN.length * VF_SP, VF_H = VF_Y0 + 13 * VF_Z + 4;
 const vfSpX = r => 16 + r * VF_SP, vfZY = z => VF_Y0 + z * VF_Z;
+/* Seit 07.12.2026: Impact-Analyse und Aufwandsabschätzung je Schritt nach dem Eingang –
+   Aufgabe des Product Owners oder des zuständigen Entwicklers. Inhalt noch zu erarbeiten
+   (im Planer noch kein eigener Schritt, daher ohne Status). */
 const VF_SCHRITTE = [
   { k:'ein', z:0, r:'po', id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
-  { k:'doors', z:1, r:'po', ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
-  { k:'sdom', z:2, r:'po', ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
-  { k:'s1', z:1, r:'entw', id:'anforderungsbuch', nr:'1', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch', rev:true },
-  { k:'s2', z:2, r:'entw', id:'schaltplan', nr:'2', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan', rev:true },
-  { k:'s3', z:3, r:'entw', id:'anforderungsbuch', nr:'3', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch', rev:true },
-  { k:'s4', z:4, r:'entw', id:'schaltplan', nr:'4', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
-  { k:'s5', z:5, r:'swe3', id:'funktionsentwurf', nr:'5', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf', rev:{ id:'codecompare', name:'CodeCompare' } },
-  { k:'code', z:6, r:'kod', nr:'6', name:'C-Code', art:'Stand', form:'tor' },
-  { k:'t4', z:7, r:'kod', id:'testcasemanager', nr:'7', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager', rev:true },
-  { k:'t5', z:8, r:'test', id:'testcasemanager', nr:'8', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager', rev:true },
-  { k:'t6', z:9, r:'test', id:'testcasemanager', nr:'9', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager', rev:true },
-  { k:'abs', z:10, r:'po', id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' }
+  { k:'ia', z:1, r:'po', id:'kapazitaetenplaner', nr:'1', name:'Impact-Analyse', art:'PO / Entwickler', konzept:true, rev:true,
+    titel:'Was ist betroffen: Anforderungen, Cluster, Funktionen, Tests, Releases. Inhalt noch zu erarbeiten.' },
+  { k:'aw', z:2, r:'po', id:'kapazitaetenplaner', nr:'2', name:'Aufwand je Schritt', art:'PO / Entwickler', konzept:true, rev:true,
+    titel:'Abschätzung je Prozessschritt – Grundlage für die Workitems im Planer. Inhalt noch zu erarbeiten.' },
+  { k:'doors', z:3, r:'po', ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
+  { k:'sdom', z:4, r:'po', ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
+  { k:'s1', z:3, r:'entw', id:'anforderungsbuch', nr:'3', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch', rev:true },
+  { k:'s2', z:4, r:'entw', id:'schaltplan', nr:'4', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan', rev:true },
+  { k:'s3', z:5, r:'entw', id:'anforderungsbuch', nr:'5', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch', rev:true },
+  { k:'s4', z:6, r:'entw', id:'schaltplan', nr:'6', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
+  { k:'s5', z:7, r:'swe3', id:'funktionsentwurf', nr:'7', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf', rev:{ id:'codecompare', name:'CodeCompare' } },
+  { k:'code', z:8, r:'kod', nr:'8', name:'C-Code', art:'Stand', form:'tor' },
+  { k:'t4', z:9, r:'kod', id:'testcasemanager', nr:'9', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager', rev:true },
+  { k:'t5', z:10, r:'test', id:'testcasemanager', nr:'10', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager', rev:true },
+  { k:'t6', z:11, r:'test', id:'testcasemanager', nr:'11', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager', rev:true },
+  { k:'abs', z:12, r:'po', id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' }
 ];
 /* SWE.3 gehört dem Kodierer, wenn der Bearbeiter im Planer die Rolle Kodierer (und nicht Entwickler) hat */
 function vfSwe3Rolle(d, a){
@@ -3442,7 +3564,7 @@ function vfBloecke(swe3){
   });
   return out;
 }
-const VF_KETTE = ['ein','s1','s2','s3','s4','s5','code','t4','t5','t6','abs'];
+const VF_KETTE = ['ein','ia','aw','s1','s2','s3','s4','s5','code','t4','t5','t6','abs'];
 const VF_KANTEN = (() => {
   const by = Object.fromEntries(VF_SCHRITTE.map(b => [b.k, b])), k = [];
   VF_KETTE.forEach((n, i) => { const nx = VF_KETTE[i + 1]; if (!nx) return;
@@ -3451,7 +3573,8 @@ const VF_KANTEN = (() => {
   return k.concat([
     ['t5','s5','rueck','Fehler'],
     ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
-    ['doors','s1','ext'],['sdom','s2','ext']]);
+    ['doors','s1','ext'],['sdom','s2','ext'],
+    ['ia','s1','nachweis','betroffen'],['aw','abs','nachweis','Plan ↔ Ist']]);
 })();
 const VF_FARBE = { fluss:'var(--amber)', schleife:'#F07067', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
 function vfPunkt(b, seite){ const { x, y, w, h } = b;
@@ -3532,7 +3655,8 @@ function vpFluss(feld){
         <b>${esc(b.name)}</b>
         ${(b.key && /^SWE/.test(b.key)) || (am && sx && sx.start) ? `<span class="vf-fuss">${b.key && /^SWE/.test(b.key) ? `<em class="vp-swe">${b.key}</em>` : ''}${am && sx && sx.start ? `<em class="vf-dat">${kpDatum(sx.start)}–${kpDatum(sx.ende)}</em>` : ''}${am ? `<i class="vf-amp" title="${KP_TEXT[am.a]}"></i>` : ''}</span>` : ''}
       </span>`;
-    kn.title = (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
+    kn.title = (b.titel ? b.titel + '\n' : '') + (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
+    if (b.konzept) { kn.classList.add('konzept'); kn.insertAdjacentHTML('beforeend', '<span class="vf-konzept">Details offen</span>'); }
     if (b.ext) { kn.type = 'button'; kn.dataset.ltg = b.ext; }
     else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
     fl.appendChild(kn);
@@ -3545,6 +3669,11 @@ function vpFluss(feld){
   feld.querySelectorAll('[data-z]').forEach(k => k.addEventListener('click', () => {
     const d = +k.dataset.z, akt = +(fl.parentElement.dataset.z || 1);
     UI_VF.zoom = d === 0 ? null : Math.min(1.4, Math.max(.4, akt + d * .15)); passen(); }));
+  /* Seit 07.12.2026: Status-Uhr sitzt im freien Eck oben in der Spalte Tester */
+  const so = pvOrbWrap();
+  if (so) { const ecke = document.createElement('div'); ecke.className = 'vf-ecke';
+    ecke.style.left = (vfSpX(VF_ROLLEN.length - 1) + 6) + 'px'; ecke.style.top = (VF_Y0 + 4) + 'px'; ecke.style.width = (VF_SP - 30) + 'px';
+    ecke.appendChild(so); fl.appendChild(ecke); }
   requestAnimationFrame(passen);
   if (!vpFluss.rs) { vpFluss.rs = true; window.addEventListener('resize', () => { const f = $('#vModell .vf'); if (f) { const r = $('.vf-rahmen', f), fl2 = $('.vf-flaeche', f);
     const fit = Math.min(1, r.clientWidth / VF_W), z = UI_VF.zoom == null ? Math.max(fit, .6) : UI_VF.zoom; fl2.style.transform = `scale(${z})`; r.style.height = Math.ceil(VF_H * z) + 'px'; r.dataset.z = z; } }); }
