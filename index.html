@@ -879,6 +879,8 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .vf-leg i{width:22px;height:0;border-top:2px solid var(--amber)}
 .vf-leg i.rueck{border-top:2px dashed var(--lila,#9b7bf0)}
 .vf-leg i.nachweis{border-top:2px dotted var(--info)}
+.vf-leg i.review{border-top:2px dashed #F07067}
+.vf-leg i.rueck{border-top:2px dashed var(--lila,#9b7bf0)}
 .vf-zoom{margin-left:auto;display:inline-flex;gap:4px}
 .vf-zoom button{height:28px;min-width:28px;padding:0 10px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font-size:12.5px;cursor:pointer}
 .vf-rahmen{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:22px;background:var(--glass);
@@ -887,13 +889,22 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .vf-bahn{position:absolute;left:0;right:0;border-bottom:1px dashed var(--line);padding:10px 14px;box-sizing:border-box;font:600 11px/1.3 var(--mono);color:var(--text-2);pointer-events:none}
 .vf-bahn:last-of-type{border-bottom:0}
 .vf-bahn{width:110px;right:auto;border-bottom:0}
-.vf-bahn::after{content:'';position:absolute;left:0;bottom:0;width:1300px;border-bottom:1px dashed var(--line)}
+.vf-bahn::after{content:'';position:absolute;left:0;bottom:0;width:1320px;border-bottom:1px dashed var(--line)}
 .vf-bahn:last-of-type::after{display:none}
 .vf-bahn span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
 svg.vf-linien{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .vf-k{fill:none;stroke:var(--kf);stroke-width:1.6;stroke-linecap:round}
 .vf-k.fluss{stroke-dasharray:6 5;animation:vmFluss 1.4s linear infinite}
 .vf-k.rueck{stroke-dasharray:4 5;opacity:.85}
+.vf-k.schleife{stroke-dasharray:3 4;opacity:.7;stroke-width:1.3}
+.vf-t.schleife{fill:#E0655C;font-size:9.5px}
+.vf-b.review{width:34px;height:34px;padding:0;border:0;background:none;box-shadow:none;align-items:center;justify-content:center;overflow:visible}
+.vf-raute{position:absolute;inset:3px;transform:rotate(45deg);border-radius:6px;border:1.5px solid var(--line-hi);background:var(--glass-2);box-shadow:var(--shadow);transition:border-color var(--t-s)}
+.vf-b.review.ok .vf-raute{border-color:#5BD39A;background:color-mix(in srgb,#5BD39A 14%,var(--glass-2))}
+button.vf-b.review:hover .vf-raute{border-color:var(--amber)}
+.vf-b.review .vm-ava{position:relative;transform:none;width:20px;height:20px;font-size:9.5px}
+.vf-r{position:relative;font:700 11px/1 var(--mono);color:var(--text-3)}
+.vf-rt{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 9.5px/1 var(--mono);color:var(--text-3);white-space:nowrap}
 .vf-k.nachweis{stroke-dasharray:1.5 5;opacity:.45}
 .vf-k.nachweis.an{opacity:1;animation:vmFluss 1.4s linear infinite}
 .vf-k.ext{stroke-dasharray:2 5;opacity:.6}
@@ -901,7 +912,7 @@ svg.vf-linien{position:absolute;inset:0;overflow:visible;pointer-events:none}
 svg.vf-linien .vm-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
 .vf-t{font:500 10.5px var(--mono);fill:var(--text-3);paint-order:stroke;stroke:var(--void);stroke-width:3px}
 .vf-t.rueck{fill:var(--lila,#9b7bf0)}.vf-t.nachweis{fill:var(--info)}
-.vf-b{position:absolute;width:158px;height:78px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;justify-content:center;padding:8px 10px 8px 13px;text-align:left;
+.vf-b{position:absolute;width:150px;height:78px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;justify-content:center;padding:8px 10px 8px 13px;text-align:left;
   border:1px solid var(--line);border-left:3px solid var(--kp-c,color-mix(in srgb,var(--info) 60%,transparent));border-radius:12px;background:var(--glass-2);box-shadow:var(--shadow);
   color:var(--text);font:inherit;cursor:pointer;z-index:2;transition:transform var(--t-s) ease,border-color var(--t-s) ease}
 button.vf-b:hover,button.vf-b:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);border-left-color:var(--kp-c,var(--info));outline:none}
@@ -3104,55 +3115,67 @@ function vModellBauen(){
    hier fest und mit den Werkzeugen belegt. Fluss der Arbeit (durchgezogen),
    Rückkopplung (gestrichelt), Nachweis/Verfolgbarkeit (gepunktet, fließt, sobald
    die Lesekopie da ist). Der gewählte Auftrag färbt die Blöcke. */
-const VF_W = 1300, VF_H = 600, VF_BW = 158, VF_BH = 78;
-const vfX = c => 120 + c * 192;
+/* Seit 06.12.2026 (2): hinter jedem Arbeitsschritt ein Review-Tor – i.O. führt zum
+   nächsten Schritt, n.i.O. als Schleife zurück. Reviewer aus dem KapazitätenPlaner
+   (st.reviewer). Das Review des Feinentwurfs macht CodeCompare. */
+const VF_W = 1320, VF_H = 610, VF_BW = 150, VF_BH = 78, VF_G = 34;
+const vfX = i => 120 + i * 228;
 const VF_BAHNEN = [
-  { y:0,   h:130, t:'Auftrag · Planung' },
-  { y:140, h:140, t:'Festlegen' },
-  { y:290, h:140, t:'Umsetzen' },
-  { y:440, h:150, t:'Prüfen' }
+  { y:0,   h:136, t:'Auftrag · Planung' },
+  { y:136, h:160, t:'Festlegen' },
+  { y:296, h:140, t:'Umsetzen' },
+  { y:436, h:174, t:'Prüfen · Abschluss' }
 ];
-const VF_BLOECKE = [
-  { k:'ein', c:0, y:34,  id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
-  { k:'doors', c:1, y:34, ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
-  { k:'sdom', c:2, y:34, ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
-  { k:'abs', c:5, y:34,  id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' },
-  { k:'s1', c:0, y:176, id:'anforderungsbuch', nr:'1', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch' },
-  { k:'s2', c:1, y:176, id:'schaltplan', nr:'2', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan' },
-  { k:'s3', c:2, y:176, id:'anforderungsbuch', nr:'3', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch' },
-  { k:'s4', c:3, y:176, id:'schaltplan', nr:'4', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan' },
-  { k:'s5', c:4, y:176, id:'funktionsentwurf', nr:'5', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf' },
-  { k:'rev', c:4, y:326, id:'codecompare', nr:'6', name:'Review', key:'SWE.3', art:'CodeCompare' },
-  { k:'code', c:5, y:326, nr:'7', name:'C-Code', art:'Stand', form:'tor' },
-  { k:'t4', c:3, y:478, id:'testcasemanager', nr:'8', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager' },
-  { k:'t5', c:4, y:478, id:'testcasemanager', nr:'9', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager' },
-  { k:'t6', c:5, y:478, id:'testcasemanager', nr:'10', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager' }
+const VF_SCHRITTE = [
+  { k:'ein', i:0, y:34,  id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
+  { k:'doors', i:1, y:34, ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
+  { k:'sdom', i:2, y:34, ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
+  { k:'s1', i:0, y:192, id:'anforderungsbuch', nr:'1', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch', rev:true },
+  { k:'s2', i:1, y:192, id:'schaltplan', nr:'2', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan', rev:true },
+  { k:'s3', i:2, y:192, id:'anforderungsbuch', nr:'3', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch', rev:true },
+  { k:'s4', i:3, y:192, id:'schaltplan', nr:'4', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
+  { k:'s5', i:4, y:192, id:'funktionsentwurf', nr:'5', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf', rev:{ id:'codecompare', name:'CodeCompare' } },
+  { k:'code', x:1146, y:330, nr:'6', name:'C-Code', art:'Stand', form:'tor' },
+  { k:'t4', i:1, y:500, id:'testcasemanager', nr:'7', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager', rev:true },
+  { k:'t5', i:2, y:500, id:'testcasemanager', nr:'8', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager', rev:true },
+  { k:'t6', i:3, y:500, id:'testcasemanager', nr:'9', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager', rev:true },
+  { k:'abs', i:4, y:500, id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' }
 ];
-/* [von, nach, art, Beschriftung, Leitung] */
-const VF_KANTEN = [
-  ['ein','s1','fluss'],['s1','s2','fluss'],['s2','s3','fluss'],['s3','s4','fluss'],['s4','s5','fluss'],
-  ['s5','rev','fluss'],['rev','code','fluss'],['code','t4','fluss'],['t4','t5','fluss'],['t5','t6','fluss'],['t6','abs','fluss','Ablieferprodukt'],
-  ['rev','s5','rueck','Befund'],['t4','s4','rueck','Fehler'],
-  ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
-  ['doors','s1','ext'],['sdom','s2','ext']
-];
-const VF_FARBE = { fluss:'var(--amber)', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
-function vfPunkt(b, seite){ const x = vfX(b.c), y = b.y;
-  return seite === 'r' ? [x + VF_BW, y + VF_BH / 2] : seite === 'l' ? [x, y + VF_BH / 2] : seite === 'o' ? [x + VF_BW / 2, y] : [x + VF_BW / 2, y + VF_BH]; }
+/* Blöcke mit Lage und Größe; je Schritt mit Review ein Tor `<k>R` rechts daneben */
+const VF_BLOECKE = [];
+VF_SCHRITTE.forEach(b => {
+  const x = b.x != null ? b.x : vfX(b.i);
+  VF_BLOECKE.push(Object.assign({}, b, { x, w:VF_BW, h:VF_BH }));
+  if (b.rev) VF_BLOECKE.push({ k:b.k + 'R', zu:b.k, form:'review', x:x + VF_BW + 22, y:b.y + (VF_BH - VF_G) / 2, w:VF_G, h:VF_G,
+    id:b.rev.id || b.id, tab:b.rev.id ? '' : b.tab, key:b.key, name:'Review' + (b.rev.name ? ' · ' + b.rev.name : ''), werkzeug:b.rev.name || '' });
+});
+/* Kette des Flusses: Schritt → (Review →) nächster Schritt */
+const VF_KETTE = ['ein','s1','s2','s3','s4','s5','code','t4','t5','t6','abs'];
+const VF_KANTEN = (() => {
+  const by = Object.fromEntries(VF_SCHRITTE.map(b => [b.k, b])), k = [];
+  VF_KETTE.forEach((n, i) => { const nx = VF_KETTE[i + 1]; if (!nx) return;
+    if (by[n].rev) { k.push([n, n + 'R', 'fluss']); k.push([n + 'R', nx, 'fluss', 'i.O.']); k.push([n + 'R', n, 'schleife', 'n.i.O.']); }
+    else k.push([n, nx, 'fluss']); });
+  return k.concat([
+    ['t5','s5','rueck','Fehler'],
+    ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
+    ['doors','s1','ext'],['sdom','s2','ext']]);
+})();
+const VF_FARBE = { fluss:'var(--amber)', schleife:'#F07067', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
+function vfPunkt(b, seite){ const { x, y, w, h } = b;
+  return seite === 'r' ? [x + w, y + h / 2] : seite === 'l' ? [x, y + h / 2] : seite === 'o' ? [x + w / 2, y] : [x + w / 2, y + h]; }
 function vfPfad(a, b, art){
-  const dx = vfX(b.c) - vfX(a.c), dy = b.y - a.y;
-  let p, q, v = 0;
-  if (art === 'rueck') { /* Rückkopplung als Bogen unter bzw. links an den Blöcken vorbei */
-    if (a.c === b.c) { p = vfPunkt(a, b.y < a.y ? 'o' : 'u'); q = vfPunkt(b, b.y < a.y ? 'u' : 'o'); p[0] -= 40; q[0] -= 40; return `M${p} L${q}`; }
-    p = vfPunkt(a, 'o'); q = vfPunkt(b, 'u'); p[0] -= 30; q[0] += 30; return `M${p} C${p[0]},${p[1] - 70} ${q[0]},${q[1] + 70} ${q}`; }
-  if (art === 'nachweis') { p = vfPunkt(a, 'u'); q = vfPunkt(b, 'o'); p[0] += 24; q[0] -= 24;
-    if (b.y < a.y) { p = vfPunkt(a, 'o'); q = vfPunkt(b, 'u'); }
-    return `M${p} C${p[0]},${p[1] + 110} ${q[0]},${q[1] - 110} ${q}`; }
-  if (dy === 0) { p = vfPunkt(a, dx > 0 ? 'r' : 'l'); q = vfPunkt(b, dx > 0 ? 'l' : 'r'); return `M${p} L${q}`; }
-  if (b.k === 'abs') { p = vfPunkt(a, 'r'); q = vfPunkt(b, 'r'); return `M${p} C${p[0] + 70},${p[1]} ${q[0] + 70},${q[1]} ${q}`; }
-  if (dx === 0) { p = vfPunkt(a, dy > 0 ? 'u' : 'o'); q = vfPunkt(b, dy > 0 ? 'o' : 'u'); return `M${p} L${q}`; }
-  p = vfPunkt(a, dy > 0 ? 'u' : 'o'); q = vfPunkt(b, dy > 0 ? 'o' : 'u'); v = dy > 0 ? 1 : -1;
-  return `M${p} C${p[0]},${p[1] + v * 50} ${q[0]},${q[1] - v * 50} ${q}`;
+  let p, q;
+  if (art === 'schleife') { /* vom Tor oben im Bogen zurück auf den Schritt */
+    p = vfPunkt(a, 'o'); q = [b.x + b.w - 26, b.y]; return `M${p} C${p[0]},${p[1] - 46} ${q[0]},${q[1] - 46} ${q}`; }
+  if (art === 'rueck') { p = vfPunkt(a, 'o'); q = vfPunkt(b, 'u'); p[0] += 30; q[0] -= 20; return `M${p} C${p[0]},${p[1] - 120} ${q[0]},${q[1] + 120} ${q}`; }
+  if (art === 'nachweis') { p = vfPunkt(a, 'u'); q = vfPunkt(b, 'o'); p[0] -= 30; q[0] -= 40;
+    return `M${p} C${p[0]},${p[1] + 120} ${q[0]},${q[1] - 120} ${q}`; }
+  const dx = (b.x + b.w / 2) - (a.x + a.w / 2), dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+  if (Math.abs(dy) < 2) { p = vfPunkt(a, dx > 0 ? 'r' : 'l'); q = vfPunkt(b, dx > 0 ? 'l' : 'r'); return `M${p} L${q}`; }
+  p = vfPunkt(a, dy > 0 ? 'u' : 'o'); q = vfPunkt(b, dy > 0 ? 'o' : 'u');
+  if (Math.abs(dx) < 2) return `M${p} L${q}`;
+  const v = dy > 0 ? 1 : -1; return `M${p} C${p[0]},${p[1] + v * 60} ${q[0]},${q[1] - v * 60} ${q}`;
 }
 const UI_VF = { zoom:null };
 /* Ausgeblendete Verbindungsarten; Nachweis anfangs aus, damit der Fluss klar bleibt */
@@ -3163,17 +3186,17 @@ function vpFluss(feld){
   const by = Object.fromEntries(VF_BLOECKE.map(b => [b.k, b]));
   const aus = vfAus();
   const kanten = VF_KANTEN.map(([v, n, art, txt, ltg]) => {
-    const A = by[v], B = by[n]; if (!A || !B || aus.includes(art === 'ext' ? 'nachweis' : art)) return '';
+    const A = by[v], B = by[n]; if (!A || !B || aus.includes(art === 'ext' ? 'nachweis' : art === 'schleife' ? 'review' : art)) return '';
     const l = ltg && VM_LEITUNGEN.find(x => x.k === ltg), belegt = l ? vmLeitung(l).belegt : false;
     const d = vfPfad(A, B, art);
-    let mx, my; { const m = d.match(/-?[\d.]+/g).map(Number), t = art === 'nachweis' ? .78 : .5; mx = m[0] + (m[m.length - 2] - m[0]) * t; my = m[1] + (m[m.length - 1] - m[1]) * t; }
+    let mx, my; { const m = d.match(/-?[\d.]+/g).map(Number), t = art === 'nachweis' ? .78 : .5; mx = m[0] + (m[m.length - 2] - m[0]) * t; my = m[1] + (m[m.length - 1] - m[1]) * t; if (art === 'schleife') { mx = (m[0] + m[m.length - 2]) / 2; my = Math.min(m[1], m[m.length - 1]) - 30; } if (txt === 'i.O.') { my -= 1; } }
     return `<path class="vf-k ${art}${belegt ? ' an' : ''}${l && UI_VM.wahl === l.k ? ' gewaehlt' : ''}" d="${d}" style="--kf:${VF_FARBE[art]}" marker-end="url(#vfPf-${art})"/>`
       + (l ? `<path class="vm-hit" data-ltg="${l.k}" d="${d}"><title>${esc(l.titel)}</title></path>` : '')
       + (txt ? `<text class="vf-t ${art}" x="${mx + (art === 'nachweis' ? 6 : 0)}" y="${my - 5}" ${art === 'nachweis' ? '' : 'text-anchor="middle"'}>${esc(txt)}</text>` : '');
   }).join('');
   const marker = Object.entries(VF_FARBE).map(([k, f]) => `<marker id="vfPf-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" style="fill:${f}"/></marker>`).join('');
   feld.innerHTML = `<div class="vf-leiste">
-      ${[['fluss','Fluss der Arbeit'],['rueck','Rückkopplung'],['nachweis','Nachweis · Verfolgbarkeit']].map(([k, t]) => `<button type="button" class="vf-leg" data-vf-art="${k}" aria-pressed="${!vfAus().includes(k)}"><i class="${k}"></i>${t}</button>`).join('')}
+      ${[['fluss','Fluss der Arbeit'],['review','Review · n.i.O.-Schleife'],['rueck','Fehler aus Test'],['nachweis','Nachweis · Verfolgbarkeit']].map(([k, t]) => `<button type="button" class="vf-leg" data-vf-art="${k}" aria-pressed="${!vfAus().includes(k)}"><i class="${k}"></i>${t}</button>`).join('')}
       <span class="vf-zoom"><button type="button" data-z="-1" aria-label="Verkleinern">−</button><button type="button" data-z="0">Einpassen</button><button type="button" data-z="1" aria-label="Vergrößern">+</button></span></div>
     <div class="vf-rahmen"><div class="vf-flaeche" style="width:${VF_W}px;height:${VF_H}px">
       ${VF_BAHNEN.map((b, i) => `<div class="vf-bahn" style="top:${b.y}px;height:${b.h}px"><span>Bahn ${i + 1}</span>${esc(b.t)}</div>`).join('')}
@@ -3184,12 +3207,21 @@ function vpFluss(feld){
     const w = b.id ? vmApp(b.id) : null, zu = w && vmZu(w.id);
     const kn = document.createElement(w && !zu || b.ext ? 'button' : 'div');
     kn.className = 'vf-b ' + (b.form || 'schritt') + (zu ? ' zu' : '');
-    kn.style.left = vfX(b.c) + 'px'; kn.style.top = b.y + 'px';
+    kn.style.left = b.x + 'px'; kn.style.top = b.y + 'px';
     const sx = a && b.key ? a.schritte && a.schritte[b.key] : null, am = a && b.key ? kpAmpel(sx) : null;
+    if (b.form === 'review') {
+      /* Tor: grün, wenn der Schritt geschlossen ist; sonst neutral. Darin der Reviewer. */
+      const rv = sx && sx.reviewer;
+      if (am && am.a === 'gruen') kn.classList.add('ok');
+      kn.innerHTML = `<span class="vf-raute"></span>${rv ? `<span class="vm-ava${rv === ich ? ' ich' : ''}" style="--ava:${vmAvaFarbe(rv)}">${esc(kpKurz(rv))}</span>` : '<span class="vf-r">R</span>'}<span class="vf-rt">${esc(b.werkzeug || 'Review')}</span>`;
+      kn.title = b.name + (rv ? ' · Reviewer: ' + rv : ' · Reviewer offen') + (am ? ' · Schritt ' + KP_TEXT[am.a] : '') + '\ni.O. → weiter, n.i.O. → zurück in den Schritt';
+      if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
+      fl.appendChild(kn); return;
+    }
     if (am) { kn.classList.add('amp-' + am.a); if (am.a !== 'leer') kn.style.setProperty('--kp-c', KP_FARBE[am.a]); if (am.verzug) kn.classList.add('verzug'); }
-    const leute = sx ? [sx.entwickler || (sx.mitarbeiter || [])[0], sx.reviewer].filter(Boolean) : [];
+    const ent = sx ? sx.entwickler || (sx.mitarbeiter || [])[0] : '';
     kn.innerHTML = `${b.nr ? `<span class="vf-nr">${b.nr}</span>` : ''}
-      <span class="vf-kopf"><span class="vf-art">${esc(b.art)}</span><span class="vf-leute">${leute.map((m, i) => `<span class="vm-ava${m === ich ? ' ich' : ''}${i ? ' rev' : ''}" style="--ava:${vmAvaFarbe(m)}" title="${i ? 'Review' : 'Entwicklung'}: ${esc(m)}">${esc(kpKurz(m))}</span>`).join('')}</span></span>
+      <span class="vf-kopf"><span class="vf-art">${esc(b.art)}</span><span class="vf-leute">${ent ? `<span class="vm-ava${ent === ich ? ' ich' : ''}" style="--ava:${vmAvaFarbe(ent)}" title="Entwicklung: ${esc(ent)}">${esc(kpKurz(ent))}</span>` : ''}</span></span>
       <b>${esc(b.name)}</b>
       ${(b.key && /^SWE/.test(b.key)) || (am && sx && sx.start) ? `<span class="vf-fuss">${b.key && /^SWE/.test(b.key) ? `<em class="vp-swe">${b.key}</em>` : ''}${am && sx && sx.start ? `<em class="vf-dat">${kpDatum(sx.start)}–${kpDatum(sx.ende)}</em>` : ''}</span>` : ''}`;
     kn.title = (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
@@ -3197,7 +3229,6 @@ function vpFluss(feld){
     else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
     fl.appendChild(kn);
   });
-  /* Maßstab: eingepasst auf die Breite, am Telefon nicht kleiner als 60 % (dann seitlich wischen) */
   feld.querySelectorAll('[data-vf-art]').forEach(k => k.addEventListener('click', () => { const aus = vfAus(), i = aus.indexOf(k.dataset.vfArt);
     i >= 0 ? aus.splice(i, 1) : aus.push(k.dataset.vfArt); try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (e) {} vModellBauen(); }));
   const rahmen = $('.vf-rahmen', feld);
