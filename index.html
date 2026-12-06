@@ -868,6 +868,91 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   #grid .a-wo{display:none}
 }
 
+/* ═══ V als Paare und Ablauf (06.12.2026) ═══ */
+.vp-feld{max-width:900px;margin:14px auto 0;position:relative}
+@media (min-width:701px){.vm-kp-wahl{display:inline-flex!important}}
+.vp-paare{padding:30px 0 8px}
+.vp-bahn{position:absolute;inset:30px 0 22px;width:100%;height:calc(100% - 52px);pointer-events:none;overflow:visible}
+.vp-bahn path{fill:none;stroke:color-mix(in srgb,var(--amber) 45%,transparent);stroke-width:1.5;stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
+.vp-seiten{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+.vp-zeile{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 calc(var(--ein) * 7%)}
+.vp-k{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;padding:13px 14px;border-radius:18px;
+  border:1px solid var(--line);background:var(--glass-2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--shadow);color:var(--text);font:inherit;cursor:pointer;
+  border-left:3px solid var(--kp-c,color-mix(in srgb,var(--teal) 55%,transparent));transition:transform var(--t-s) ease,border-color var(--t-s) ease}
+.vp-k.re{border-left-width:1px;border-right:3px solid var(--kp-c,color-mix(in srgb,var(--info) 55%,transparent))}
+.vp-k:hover,.vp-k:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);outline:none}
+.vp-k .shot{position:relative;width:40px;height:40px;border-radius:12px;--sc:var(--teal)}
+.vp-k .shot svg{width:20px;height:20px}
+.vp-k .t-zahl{right:-8px;bottom:-6px}
+.vp-k.zweit .shot{border-style:dashed;background:var(--void);box-shadow:none}
+.vp-k.zu{opacity:.4;cursor:default}
+.vp-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vp-kopf{display:flex;align-items:center;gap:6px;min-width:0}
+.vp-swe{font:600 11px/1 var(--mono);font-style:normal;padding:3px 7px;border-radius:100px;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 40%,transparent);background:color-mix(in srgb,var(--info) 9%,transparent);flex:none}
+.vp-rolle{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-txt b{font-size:15px;font-weight:700;line-height:1.2}
+.vp-teile{display:flex;flex-wrap:wrap;gap:4px}
+.vp-ext{align-self:flex-start;font:500 11.5px/1.3 var(--mono);color:var(--text-3);padding:2px 7px;border-radius:7px;border:1px dashed var(--line-hi);cursor:pointer}
+.vp-ext i{font-style:normal;opacity:.7}
+.vp-leute{display:flex;flex-direction:column;gap:4px;align-items:center}
+.vp-leute:empty{display:none}
+.vp-leute .vm-ava,.vpa-k .vm-ava{position:static;transform:none}
+.vp-k .vm-auf{align-items:flex-start}
+.vp-k .vm-auf em{max-width:100%;background:none;padding:0}
+.vp-k.amp-leer{opacity:.6}
+.vp-k.verzug,.vpa-k.verzug{animation:kpPuls 1.8s ease-in-out infinite}
+.vp-band{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:9px 0;padding:0;border:0;background:none;color:var(--text-3);font:500 11.5px/1.3 var(--mono);letter-spacing:.04em;cursor:default;text-align:center}
+button.vp-band{cursor:pointer}
+.vp-band i{flex:1;height:0;border-top:1.5px dashed var(--line-hi)}
+.vp-band span{flex:none;max-width:78%}
+.vp-band.an{color:var(--lf)}
+.vp-band.an i{border-top-color:var(--lf);border-top-style:dashed;animation:vpFluss 1.2s linear infinite}
+.vp-band.gewaehlt span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@keyframes vpFluss{50%{opacity:.45}}
+.vp-code{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px}
+.vp-code .dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--amber);background:var(--glass-2)}
+.vp-code b{font-size:13px}.vp-code i{font:500 11px/1 var(--mono);font-style:normal;color:var(--text-3)}
+/* Ablauf */
+.vp-ablauf{display:flex;flex-direction:column;gap:0}
+.vpa-phase{border:1px solid var(--line);border-radius:20px;background:var(--glass);padding:12px 14px 14px}
+.vpa-phase h3{margin:0 0 10px;display:flex;align-items:center;gap:8px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+.vpa-phase h3 span{color:var(--amber-text,var(--amber))}
+.vpa-reihe{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px 0}
+.vpa-k{position:relative;flex:1 1 140px;min-width:140px;max-width:330px;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;padding:12px 12px 12px 14px;border-radius:16px;
+  border:1px solid var(--line);border-top:3px solid var(--kp-c,var(--line));background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;cursor:pointer;transition:transform var(--t-s) ease}
+.vpa-k:hover,.vpa-k:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);border-top-color:var(--kp-c,var(--line-hi));outline:none}
+.vpa-k.zu{opacity:.4;cursor:default}
+.vpa-k.amp-leer{opacity:.6}
+.vpa-k.code{cursor:default;box-shadow:none;background:var(--void);border-style:dashed}
+.vpa-k.code .shot{border-radius:50%;width:26px;height:26px;border:1.5px solid var(--amber);background:var(--glass-2)}
+.vpa-nr{position:absolute;top:-9px;left:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;background:var(--amber);color:#1a1206;font:700 11px/1 var(--mono)}
+.vpa-k .shot{position:relative;width:34px;height:34px;border-radius:11px;--sc:var(--teal)}
+.vpa-k .shot svg{width:17px;height:17px}
+.vpa-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.vpa-oben{display:flex;align-items:center;gap:8px}
+.vpa-oben .vp-leute{flex-direction:row;margin-left:auto;gap:3px}
+.vpa-oben .vm-ava{width:22px;height:22px;font-size:11px}
+.vpa-oben .vm-ava.rev{width:20px;height:20px}
+.vpa-st .vm-pkt{flex:none;width:8px;height:8px}
+.vpa-txt b{font-size:14px;font-weight:700;line-height:1.2}
+.vpa-txt small{font-size:12px;line-height:1.35;color:var(--text-2)}
+.vpa-txt .vpa-st{display:flex;align-items:baseline;gap:5px;margin-top:auto;padding-top:4px;font:500 11.5px/1.3 var(--mono);color:var(--text-2)}
+.vpa-pfeil{flex:0 0 22px;align-self:center;height:2px;background:var(--line-hi);position:relative;margin:0 2px}
+.vpa-pfeil::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--line-hi);border-right:0}
+.vpa-wechsel{width:2px;height:22px;margin:0 auto;background:var(--line-hi);position:relative}
+.vpa-wechsel::after{content:'';position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--line-hi);border-bottom:0}
+@media (max-width:700px){
+  .vp-zeile{grid-template-columns:1fr;gap:8px;margin:0}
+  .vp-bahn,.vp-seiten{display:none}
+  .vp-paare{padding-top:0}
+  .vp-k.re{border-left:1px solid var(--line);border-right:3px solid var(--kp-c,color-mix(in srgb,var(--info) 55%,transparent))}
+  .vp-band span{max-width:86%}
+  .vpa-reihe{flex-direction:column;gap:0}
+  .vpa-k{flex:none;min-width:0;max-width:none}
+  .vpa-pfeil{flex:none;align-self:center;width:2px;height:16px;margin:2px 0}
+  .vpa-pfeil::after{right:auto;left:-4px;top:auto;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--line-hi);border-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.vp-band.an i,.vp-k.verzug,.vpa-k.verzug{animation:none}}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1456,6 +1541,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
         <div class="pv-wahl" role="group" aria-label="Ansicht">
           <button type="button" class="lw-knopf an" data-pv="kacheln" aria-pressed="true">Kacheln</button>
           <button type="button" class="lw-knopf" data-pv="v" aria-pressed="false">V-Modell</button>
+          <button type="button" class="lw-knopf" data-pv="ablauf" aria-pressed="false">Ablauf</button>
         </div>
       </section>
       <section class="kp-auf" id="kpAuf" aria-label="Meine Aufträge aus dem KapazitätenPlaner"></section>
@@ -3014,59 +3100,14 @@ const vmOeffnen = (id, shot, tab) => { const t = byId[id]; if (!t || current) re
 
 function vModellBauen(){
   const box = $('#vModell'); if (!box) return;
-  const p = VM_STUFEN;
-  const pfad = p.map((s, i) => (i ? 'L' : 'M') + s.x + ' ' + s.y).join(' ');
-  const paare = [[1,5],[2,4]].map(([a,b]) =>
-    `<line class="vm-paar" x1="${p[a].x + 6}" y1="${p[a].y}" x2="${p[b].x - 6}" y2="${p[b].y}"/>`).join('');
-  const ltg = VM_LEITUNGEN.map(l => { const z = vmLeitung(l);
-    return `<path class="vm-ltg ${z.belegt ? 'an' : 'leer'}${UI_VM.wahl === l.k ? ' gewaehlt' : ''}" style="stroke:${l.farbe}" d="${l.d(p)}"/>` +
-           `<path class="vm-hit" data-ltg="${l.k}" d="${l.d(p)}"><title>${esc(l.titel)}</title></path>`; }).join('');
   box.innerHTML = `
     <div class="vm-oben"></div>
-    <div class="vm-feld">
-      <svg class="vm-linien" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path class="vm-arm" d="${pfad}"/>${paare}${ltg}
-        ${VM_AUSSEN.map(e => `<line class="vm-pfeil vm-ext-ltg" x1="9" y1="${p[e.ziel].y}" x2="${p[e.ziel].x - 6}" y2="${p[e.ziel].y}"/>`).join('')}
-      </svg>
-      <span class="vm-seite" style="left:2%;top:58%">festlegen ↓</span>
-      <span class="vm-seite" style="right:2%;top:58%;text-align:right">↑ prüfen</span>
-      ${VM_LEITUNGEN.map(l => { const z = vmLeitung(l); return `<button type="button" class="vm-ltg-txt${z.belegt ? '' : ' leer'}" data-ltg="${l.k}" style="left:${l.tx}%;top:${l.ty(p)}%;${z.belegt ? 'color:' + l.farbe : ''}">${esc(l.kurz)}</button>`; }).join('')}
-      ${VM_AUSSEN.map(e => `<button type="button" class="vm-ext" data-ltg="${e.k}" aria-pressed="${UI_VM.wahl === e.k}" style="top:${p[e.ziel].y}%" title="${esc(e.titel)}">${esc(e.kurz)}<i>MCP, geplant</i></button>`).join('')}
-    </div>
+    <div class="vp-feld"></div>
     <div class="vm-insp"></div>
-    <div class="vm-baender"></div>
-    <p class="vm-hinweis">Reihenfolge links: ① System-Anforderungen L1/L2 → ② Wirkkette → ③ Interfaces, L3/L4 → ④ Funktionsebene im Cluster → ⑤ Feinentwurf. Jeder Teil öffnet nur seinen Abschnitt.
-      Gestrichelt: weitere Rollen des TestcaseManagers – Unit-/Weakspottest gegen L4 (SWE.4) und Integrationstest gegen die Cluster (L3) aus der Wirkkette (SWE.5). CodeCompare dient dem Review des Funktionsentwurfs auf C-Code-Ebene.
-      Die Systemebene (SYS.1–5) liegt außerhalb dieses V.</p>`;
-  const feld = $('.vm-feld', box);
-  p.forEach(s => {
-    const w = s.id ? vmApp(s.id) : null;
-    const k = document.createElement(w && !vmZu(w.id) ? 'button' : 'div');
-    k.className = 'vm-k' + (s.code ? ' code' : '') + (s.zweit ? ' zweit' : '') + (!w && !s.code ? ' frei' : '');
-    k.style.left = s.x + '%'; k.style.top = s.y + '%';
-    const zu = w && vmZu(w.id);
-    if (zu) { k.classList.add('zu'); k.title = 'Ohne Lizenz'; }
-    else if (w) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + s.stufe); }
-    const zeichen = s.code ? '' : (w ? (w.zeichen || PLUS) : PLUS);
-    k.innerHTML = `<span class="shot">${zeichen}</span><b>${esc(w ? w.name : (s.name || s.stufe.split(' · ')[1]))}</b>`
-      + (s.stufe ? `<i>${s.nr ? `<em class="vm-nr">${s.nr}</em> ` : ''}${esc(w ? s.stufe : (s.stufe.split(' · ')[0] + ' · ' + s.frei))}</i>` : '')
-      + (s.teile && w && !vmZu(w.id) ? `<span class="vm-teile">${s.teile.map((t, i) => t.id && (!vmApp(t.id) || vmZu(t.id)) ? '' : `<span role="button" tabindex="0" class="vm-teil" data-teil="${i}" title="${esc(t.titel)}">${t.nr ? `<em class="vm-nr">${t.nr}</em> ` : ''}${esc(t.name)}</span>`).join('')}</span>` : '');
-    const shot = $('.shot', k);
-    if (w && !s.zweit) VM_SHOT[w.id] = shot;
-    if (w && !zu) {
-      if (w.zahl && !s.zweit) vmZahl(w.zahl, shot);
-      /* Ein Teil kann auch ein anderes Werkzeug öffnen (Funktionsentwurf → Review mit CodeCompare) */
-      const teilAuf = t => vmOeffnen(t.id || w.id, t.id ? (VM_SHOT[t.id] || shot) : shot, t.tab);
-      k.addEventListener('click', e => { const teil = e.target.closest && e.target.closest('[data-teil]');
-        if (teil) teilAuf(s.teile[+teil.dataset.teil]); else vmOeffnen(w.id, shot, s.tab); });
-      k.addEventListener('keydown', e => { const teil = e.target.closest && e.target.closest('[data-teil]');
-        if (teil && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); teilAuf(s.teile[+teil.dataset.teil]); } });
-    }
-    try { vmAuftragKnoten(k, s); } catch (e) {}
-    feld.appendChild(k);
-  });
+    <div class="vm-baender"></div>`;
+  const feld = $('.vp-feld', box);
+  try { if (UI_VM.art === 'ablauf') vpAblauf(feld); else vpPaare(feld); } catch (e) {}
   const baender = $('.vm-baender', box);
-  const oben = $('.vm-oben', box);
   VM_BAENDER.forEach(b => {
     const z = document.createElement('div'); z.className = 'vm-band';
     z.innerHTML = `<span>${esc(b.titel)}</span>`;
@@ -3081,10 +3122,139 @@ function vModellBauen(){
     });
     if (z.children.length > 1) baender.appendChild(z);
   });
-  try { vmObenBauen(oben); } catch (e) {}
-  try { vmMitteBauen(feld); } catch (e) {}
+  try { vmObenBauen($('.vm-oben', box)); } catch (e) {}
   vmInspektor();
   box.querySelectorAll('[data-ltg]').forEach(el => el.addEventListener('click', () => { UI_VM.wahl = UI_VM.wahl === el.dataset.ltg ? null : el.dataset.ltg; vModellBauen(); }));
+}
+
+/* ───────── V als Paare (seit 06.12.2026) ─────────
+   Wie im Prozessbuch: je Zeile links festlegen, rechts prüfen, dazwischen das
+   Band „Verifikation gegen …“ mit der Leitung. Die Zeilen rücken nach unten
+   zusammen und ergeben so das V; ganz unten der C-Code. */
+const VP_ZEILEN = [
+  { l:0, r:6, band:'Qualifikation gegen die Software-Anforderungen (L2)', ltg:'anf' },
+  { l:1, r:5, band:'Integration gegen die Wirkkette (L3)', ltg:'wk' },
+  { l:2, r:4, band:'Unit-/Weakspottest gegen den Feinentwurf (L4)' }
+];
+/* Eine Karte für eine Stufe des V; s aus VM_STUFEN */
+function vpKarte(s, opt){
+  opt = opt || {};
+  const w = s.id ? vmApp(s.id) : null, zu = w && vmZu(w.id);
+  const k = document.createElement(w && !zu ? 'button' : 'div');
+  k.className = 'vp-k' + (s.zweit ? ' zweit' : '') + (zu ? ' zu' : '') + (opt.seite ? ' ' + opt.seite : '');
+  if (w && !zu) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + s.stufe); }
+  if (zu) k.title = 'Ohne Lizenz';
+  const [swe, rolle] = (s.stufe || '').split(' · ');
+  const aussen = VM_AUSSEN.filter(e => VM_STUFEN[e.ziel] === s);
+  const teile = (s.teile && w && !zu) ? s.teile.filter(t => !(t.id && (!vmApp(t.id) || vmZu(t.id)))) : [];
+  k.innerHTML = `<span class="shot">${w ? (w.zeichen || PLUS) : PLUS}</span>
+    <span class="vp-txt">
+      <span class="vp-kopf"><em class="vp-swe">${esc(swe || '')}</em>${s.nr ? `<em class="vm-nr">${s.nr}</em>` : ''}<span class="vp-rolle">${esc(rolle || '')}</span></span>
+      <b>${esc(w ? w.name : (s.name || ''))}</b>
+      ${teile.length ? `<span class="vp-teile">${teile.map(t => `<span role="button" tabindex="0" class="vm-teil" data-teil="${s.teile.indexOf(t)}" title="${esc(t.titel)}">${t.nr ? `<em class="vm-nr">${t.nr}</em> ` : ''}${esc(t.name)}</span>`).join('')}</span>` : ''}
+      ${aussen.map(e => `<span class="vp-ext" data-ltg="${e.k}" title="${esc(e.titel)}">← ${esc(e.kurz)} <i>geplant</i></span>`).join('')}
+    </span>
+    <span class="vp-leute"></span>`;
+  const shot = $('.shot', k);
+  if (w && !s.zweit) VM_SHOT[w.id] = shot;
+  if (w && !zu) {
+    if (w.zahl && !s.zweit) vmZahl(w.zahl, shot);
+    const teilAuf = t => vmOeffnen(t.id || w.id, t.id ? (VM_SHOT[t.id] || shot) : shot, t.tab);
+    k.addEventListener('click', e => {
+      if (e.target.closest('[data-ltg]')) return;
+      const teil = e.target.closest('[data-teil]');
+      if (teil) teilAuf(s.teile[+teil.dataset.teil]); else vmOeffnen(w.id, shot, s.tab); });
+    k.addEventListener('keydown', e => { const teil = e.target.closest('[data-teil]');
+      if (teil && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); teilAuf(s.teile[+teil.dataset.teil]); } });
+  }
+  /* Auftrag darüberlegen: Ampel, Mitarbeiter, Tests – Avatare wandern in die Karte */
+  try { vmAuftragKnoten(k, s); } catch (e) {}
+  const leute = $('.vp-leute', k);
+  k.querySelectorAll('.vm-ava').forEach(v => leute.appendChild(v));
+  const auf = $('.vm-auf', k); if (auf) $('.vp-txt', k).appendChild(auf);
+  return k;
+}
+function vpPaare(feld){
+  const p = VM_STUFEN;
+  feld.className = 'vp-feld vp-paare';
+  feld.innerHTML = `<svg class="vp-bahn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0 L50 100 L99 0"/></svg>
+    <div class="vp-seiten"><span>festlegen ↓</span><span>↑ prüfen</span></div>`;
+  VP_ZEILEN.forEach((z, i) => {
+    const zeile = document.createElement('div'); zeile.className = 'vp-zeile'; zeile.style.setProperty('--ein', i);
+    zeile.append(vpKarte(p[z.l], { seite:'li' }), vpKarte(p[z.r], { seite:'re' }));
+    feld.appendChild(zeile);
+    const band = document.createElement(z.ltg ? 'button' : 'div');
+    band.className = 'vp-band';
+    if (z.ltg) {
+      const l = VM_LEITUNGEN.find(x => x.k === z.ltg), lz = vmLeitung(l);
+      band.type = 'button'; band.dataset.ltg = l.k; band.title = l.titel;
+      band.classList.add(lz.belegt ? 'an' : 'leer'); if (UI_VM.wahl === l.k) band.classList.add('gewaehlt');
+      band.style.setProperty('--lf', l.farbe);
+      band.innerHTML = `<i></i><span>${esc(l.kurz)} ${lz.belegt ? 'fließen' : 'fehlen noch'} · ${esc(z.band)}</span><i></i>`;
+    } else band.innerHTML = `<i></i><span>${esc(z.band)}</span><i></i>`;
+    feld.appendChild(band);
+  });
+  const code = document.createElement('div'); code.className = 'vp-code';
+  code.innerHTML = '<span class="dot"></span><b>C-Code</b><i>Spitze des V</i>';
+  feld.appendChild(code);
+}
+
+/* ───────── Ablauf (seit 06.12.2026) ─────────
+   Wie im Prozessbuch, nur fest: die Reihenfolge, in der ein Auftrag durch
+   die Werkzeuge läuft – vom Eingang über ①–⑤ links, den C-Code, die drei
+   Prüfstufen rechts bis zum Abschluss. Antippen öffnet Werkzeug und Abschnitt. */
+const VP_ABLAUF = [
+  { phase:'Planen', schritte:[ { id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', text:'Issue einlesen, Schritte und Mitarbeiter planen' } ] },
+  { phase:'Festlegen', schritte:[
+    { id:'anforderungsbuch', nr:'①', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', text:'Kundenanforderung übersetzen, Systemanforderung' },
+    { id:'schaltplan', nr:'②', name:'Wirkkette', key:'SWE.2', tab:'arch', text:'Wirkkettenanalyse über die Cluster' },
+    { id:'anforderungsbuch', nr:'③', name:'Interfaces·L3·L4', key:'SWE.1', tab:'auftraege/software', text:'Signale an den Grenzen, Cluster- und Funktionsanforderungen' },
+    { id:'schaltplan', nr:'④', name:'im Cluster', key:'SWE.2', tab:'fn', text:'Funktionsebene innerhalb des Clusters' },
+    { id:'funktionsentwurf', nr:'⑤', name:'Feinentwurf', key:'SWE.3', text:'C-Code und PaVaSt je Funktion in zwei Ständen' } ] },
+  { phase:'Umsetzen', schritte:[
+    { id:'codecompare', name:'Review', key:'SWE.3', text:'Funktionsentwurf auf C-Code-Ebene prüfen' },
+    { code:true, name:'C-Code', text:'Stand für die Prüfstufen' } ] },
+  { phase:'Prüfen', schritte:[
+    { id:'testcasemanager', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', text:'gegen L4' },
+    { id:'testcasemanager', name:'Integrationstest', key:'SWE.5', tab:'cluster', text:'gegen die Cluster (L3)' },
+    { id:'testcasemanager', name:'Qualifikation', key:'SWE.6', tab:'system', text:'gegen L2 – Ablieferprodukt' },
+    { id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', text:'Auftrag schließen' } ] }
+];
+function vpAblauf(feld){
+  feld.className = 'vp-feld vp-ablauf';
+  const a = vmAuftrag(), ich = (kpLesen() || {}).angemeldet || '';
+  let n = 0;
+  VP_ABLAUF.forEach((ph, pi) => {
+    const sek = document.createElement('section'); sek.className = 'vpa-phase';
+    sek.innerHTML = `<h3><span>${String(pi + 1).padStart(2, '0')}</span>${esc(ph.phase)}</h3><div class="vpa-reihe"></div>`;
+    const reihe = $('.vpa-reihe', sek);
+    ph.schritte.forEach((st, si) => {
+      n++;
+      const w = st.id ? vmApp(st.id) : null, zu = w && vmZu(w.id);
+      const k = document.createElement(w && !zu ? 'button' : 'div');
+      k.className = 'vpa-k' + (st.code ? ' code' : '') + (zu ? ' zu' : '');
+      const sx = a && st.key ? a.schritte && a.schritte[st.key] : null, am = a && st.key ? kpAmpel(sx) : null;
+      if (am) { k.classList.add('amp-' + am.a); if (am.a !== 'leer') k.style.setProperty('--kp-c', KP_FARBE[am.a]); if (am.verzug) k.classList.add('verzug'); }
+      const leute = sx ? [sx.entwickler || (sx.mitarbeiter || [])[0], sx.reviewer].filter(Boolean) : [];
+      k.innerHTML = `<span class="vpa-nr">${n}</span>
+        <span class="vpa-oben"><span class="shot">${st.code ? '' : (w ? (w.zeichen || PLUS) : PLUS)}</span>
+          ${st.key && /^SWE/.test(st.key) ? `<em class="vp-swe">${st.key}</em>` : ''}
+          <span class="vp-leute">${leute.map((m, i) => `<span class="vm-ava${m === ich ? ' ich' : ''}${i ? ' rev' : ''}" style="--ava:${vmAvaFarbe(m)}" title="${i ? 'Review' : 'Entwicklung'}: ${esc(m)}">${esc(kpKurz(m))}</span>`).join('')}</span></span>
+        <span class="vpa-txt">
+          ${w ? `<span class="vp-rolle">${esc(w.name)}</span>` : ''}
+          <b>${esc(st.name)}</b>
+          <small>${esc(st.text)}</small>
+          ${am ? `<small class="vpa-st"><i class="vm-pkt" style="${kpFarbeVar(am.a)}"></i><span>${KP_TEXT[am.a]}${sx && sx.start ? ' · ' + kpDatum(sx.start) + '–' + kpDatum(sx.ende) : ''}${am.verzug ? ' · überfällig' : ''}</span></small>` : ''}
+        </span>`;
+      if (zu) k.title = 'Ohne Lizenz';
+      if (w && !zu) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + st.name);
+        const shot = $('.shot', k); k.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || shot, st.tab)); }
+      reihe.appendChild(k);
+      if (si < ph.schritte.length - 1) { const pf = document.createElement('span'); pf.className = 'vpa-pfeil'; pf.setAttribute('aria-hidden', 'true'); reihe.appendChild(pf); }
+    });
+    feld.appendChild(sek);
+    if (pi < VP_ABLAUF.length - 1) { const pf = document.createElement('div'); pf.className = 'vpa-wechsel'; pf.setAttribute('aria-hidden', 'true'); feld.appendChild(pf); }
+  });
 }
 
 /* ───────── Leitungen im V (17.11.2026) ─────────
@@ -3352,7 +3522,8 @@ function vmInspektor(){
   const slide = $('#s-produktiv'); if (!slide) return;
   const knoepfe = [...slide.querySelectorAll('[data-pv]')];
   const setzen = (art, merken) => {
-    const v = art === 'v';
+    const v = art === 'v' || art === 'ablauf';
+    UI_VM.art = art === 'ablauf' ? 'ablauf' : 'v';
     if (v) vModellBauen();
     slide.classList.toggle('v-an', v);
     knoepfe.forEach(b => { const an = b.dataset.pv === art; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
