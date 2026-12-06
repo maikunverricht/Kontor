@@ -868,91 +868,64 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   #grid .a-wo{display:none}
 }
 
-/* ═══ V als Paare und Ablauf (06.12.2026) ═══ */
-.vp-feld{max-width:900px;margin:14px auto 0;position:relative}
+/* ═══ Ablauf statt V (06.12.2026) ═══ */
+.vp-feld{max-width:1100px;margin:14px auto 0;position:relative}
 @media (min-width:701px){.vm-kp-wahl{display:inline-flex!important}}
-.vp-paare{padding:30px 0 8px}
-.vp-bahn{position:absolute;inset:30px 0 22px;width:100%;height:calc(100% - 52px);pointer-events:none;overflow:visible}
-.vp-bahn path{fill:none;stroke:color-mix(in srgb,var(--amber) 45%,transparent);stroke-width:1.5;stroke-dasharray:3 6;vector-effect:non-scaling-stroke}
-.vp-seiten{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
-.vp-zeile{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 calc(var(--ein) * 7%)}
-.vp-k{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;padding:13px 14px;border-radius:18px;
-  border:1px solid var(--line);background:var(--glass-2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--shadow);color:var(--text);font:inherit;cursor:pointer;
-  border-left:3px solid var(--kp-c,color-mix(in srgb,var(--teal) 55%,transparent));transition:transform var(--t-s) ease,border-color var(--t-s) ease}
-.vp-k.re{border-left-width:1px;border-right:3px solid var(--kp-c,color-mix(in srgb,var(--info) 55%,transparent))}
-.vp-k:hover,.vp-k:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);outline:none}
-.vp-k .shot{position:relative;width:40px;height:40px;border-radius:12px;--sc:var(--teal)}
-.vp-k .shot svg{width:20px;height:20px}
-.vp-k .t-zahl{right:-8px;bottom:-6px}
-.vp-k.zweit .shot{border-style:dashed;background:var(--void);box-shadow:none}
-.vp-k.zu{opacity:.4;cursor:default}
-.vp-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.vp-kopf{display:flex;align-items:center;gap:6px;min-width:0}
+.vm-baender,.vm-oben{max-width:1100px}
+.vf-leiste{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;padding:0 4px}
+.vf-leg{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);font:500 11.5px/1 var(--mono);color:var(--text-2);cursor:pointer}
+.vf-leg[aria-pressed="false"]{opacity:.5;background:transparent}
+.vf-leg[aria-pressed="false"] i{opacity:.4}
+.vf-leg i{width:22px;height:0;border-top:2px solid var(--amber)}
+.vf-leg i.rueck{border-top:2px dashed var(--lila,#9b7bf0)}
+.vf-leg i.nachweis{border-top:2px dotted var(--info)}
+.vf-zoom{margin-left:auto;display:inline-flex;gap:4px}
+.vf-zoom button{height:28px;min-width:28px;padding:0 10px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font-size:12.5px;cursor:pointer}
+.vf-rahmen{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:22px;background:var(--glass);
+  background-image:radial-gradient(color-mix(in srgb,var(--text-3) 22%,transparent) 1px,transparent 1px);background-size:18px 18px;-webkit-overflow-scrolling:touch}
+.vf-flaeche{position:relative;transform-origin:0 0}
+.vf-bahn{position:absolute;left:0;right:0;border-bottom:1px dashed var(--line);padding:10px 14px;box-sizing:border-box;font:600 11px/1.3 var(--mono);color:var(--text-2);pointer-events:none}
+.vf-bahn:last-of-type{border-bottom:0}
+.vf-bahn{width:110px;right:auto;border-bottom:0}
+.vf-bahn::after{content:'';position:absolute;left:0;bottom:0;width:1300px;border-bottom:1px dashed var(--line)}
+.vf-bahn:last-of-type::after{display:none}
+.vf-bahn span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+svg.vf-linien{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.vf-k{fill:none;stroke:var(--kf);stroke-width:1.6;stroke-linecap:round}
+.vf-k.fluss{stroke-dasharray:6 5;animation:vmFluss 1.4s linear infinite}
+.vf-k.rueck{stroke-dasharray:4 5;opacity:.85}
+.vf-k.nachweis{stroke-dasharray:1.5 5;opacity:.45}
+.vf-k.nachweis.an{opacity:1;animation:vmFluss 1.4s linear infinite}
+.vf-k.ext{stroke-dasharray:2 5;opacity:.6}
+.vf-k.gewaehlt{stroke-width:3;opacity:1}
+svg.vf-linien .vm-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.vf-t{font:500 10.5px var(--mono);fill:var(--text-3);paint-order:stroke;stroke:var(--void);stroke-width:3px}
+.vf-t.rueck{fill:var(--lila,#9b7bf0)}.vf-t.nachweis{fill:var(--info)}
+.vf-b{position:absolute;width:158px;height:78px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;justify-content:center;padding:8px 10px 8px 13px;text-align:left;
+  border:1px solid var(--line);border-left:3px solid var(--kp-c,color-mix(in srgb,var(--info) 60%,transparent));border-radius:12px;background:var(--glass-2);box-shadow:var(--shadow);
+  color:var(--text);font:inherit;cursor:pointer;z-index:2;transition:transform var(--t-s) ease,border-color var(--t-s) ease}
+button.vf-b:hover,button.vf-b:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);border-left-color:var(--kp-c,var(--info));outline:none}
+.vf-b.ereignis{border-radius:40px;border-left-width:1px;border-color:var(--kp-c,var(--line));padding-left:16px;background:color-mix(in srgb,var(--amber) 7%,var(--glass-2))}
+.vf-b.ereignis.amp-leer,.vf-b.amp-leer{opacity:.62}
+.vf-b.tor{border-style:dashed;border-left:1px dashed var(--line-hi);box-shadow:none;background:var(--void);cursor:default;align-items:center;text-align:center;padding-left:10px}
+.vf-b.ext{border-style:dashed;border-left:1px dashed var(--line-hi);box-shadow:none;background:transparent;opacity:.8}
+.vf-b.zu{opacity:.38;cursor:default}
+.vf-b.verzug{animation:kpPuls 1.8s ease-in-out infinite}
+.vf-kopf{display:flex;align-items:center;gap:4px;min-height:19px}
+.vf-art{flex:1;min-width:0;font:600 9.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vf-b b{font-size:13px;font-weight:700;line-height:1.2}
+.vf-fuss{display:flex;align-items:center;gap:6px;margin-top:3px}
+.vf-fuss .vp-swe{font-size:10px;padding:2px 6px}
 .vp-swe{font:600 11px/1 var(--mono);font-style:normal;padding:3px 7px;border-radius:100px;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 40%,transparent);background:color-mix(in srgb,var(--info) 9%,transparent);flex:none}
-.vp-rolle{font:500 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vp-txt b{font-size:15px;font-weight:700;line-height:1.2}
-.vp-teile{display:flex;flex-wrap:wrap;gap:4px}
-.vp-ext{align-self:flex-start;font:500 11.5px/1.3 var(--mono);color:var(--text-3);padding:2px 7px;border-radius:7px;border:1px dashed var(--line-hi);cursor:pointer}
-.vp-ext i{font-style:normal;opacity:.7}
-.vp-leute{display:flex;flex-direction:column;gap:4px;align-items:center}
-.vp-leute:empty{display:none}
-.vp-leute .vm-ava,.vpa-k .vm-ava{position:static;transform:none}
-.vp-k .vm-auf{align-items:flex-start}
-.vp-k .vm-auf em{max-width:100%;background:none;padding:0}
-.vp-k.amp-leer{opacity:.6}
-.vp-k.verzug,.vpa-k.verzug{animation:kpPuls 1.8s ease-in-out infinite}
-.vp-band{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:9px 0;padding:0;border:0;background:none;color:var(--text-3);font:500 11.5px/1.3 var(--mono);letter-spacing:.04em;cursor:default;text-align:center}
-button.vp-band{cursor:pointer}
-.vp-band i{flex:1;height:0;border-top:1.5px dashed var(--line-hi)}
-.vp-band span{flex:none;max-width:78%}
-.vp-band.an{color:var(--lf)}
-.vp-band.an i{border-top-color:var(--lf);border-top-style:dashed;animation:vpFluss 1.2s linear infinite}
-.vp-band.gewaehlt span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-@keyframes vpFluss{50%{opacity:.45}}
-.vp-code{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px}
-.vp-code .dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--amber);background:var(--glass-2)}
-.vp-code b{font-size:13px}.vp-code i{font:500 11px/1 var(--mono);font-style:normal;color:var(--text-3)}
-/* Ablauf */
-.vp-ablauf{display:flex;flex-direction:column;gap:0}
-.vpa-phase{border:1px solid var(--line);border-radius:20px;background:var(--glass);padding:12px 14px 14px}
-.vpa-phase h3{margin:0 0 10px;display:flex;align-items:center;gap:8px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
-.vpa-phase h3 span{color:var(--amber-text,var(--amber))}
-.vpa-reihe{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px 0}
-.vpa-k{position:relative;flex:1 1 140px;min-width:140px;max-width:330px;display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;padding:12px 12px 12px 14px;border-radius:16px;
-  border:1px solid var(--line);border-top:3px solid var(--kp-c,var(--line));background:var(--glass-2);box-shadow:var(--shadow);color:var(--text);font:inherit;cursor:pointer;transition:transform var(--t-s) ease}
-.vpa-k:hover,.vpa-k:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);border-top-color:var(--kp-c,var(--line-hi));outline:none}
-.vpa-k.zu{opacity:.4;cursor:default}
-.vpa-k.amp-leer{opacity:.6}
-.vpa-k.code{cursor:default;box-shadow:none;background:var(--void);border-style:dashed}
-.vpa-k.code .shot{border-radius:50%;width:26px;height:26px;border:1.5px solid var(--amber);background:var(--glass-2)}
-.vpa-nr{position:absolute;top:-9px;left:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;background:var(--amber);color:#1a1206;font:700 11px/1 var(--mono)}
-.vpa-k .shot{position:relative;width:34px;height:34px;border-radius:11px;--sc:var(--teal)}
-.vpa-k .shot svg{width:17px;height:17px}
-.vpa-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.vpa-oben{display:flex;align-items:center;gap:8px}
-.vpa-oben .vp-leute{flex-direction:row;margin-left:auto;gap:3px}
-.vpa-oben .vm-ava{width:22px;height:22px;font-size:11px}
-.vpa-oben .vm-ava.rev{width:20px;height:20px}
-.vpa-st .vm-pkt{flex:none;width:8px;height:8px}
-.vpa-txt b{font-size:14px;font-weight:700;line-height:1.2}
-.vpa-txt small{font-size:12px;line-height:1.35;color:var(--text-2)}
-.vpa-txt .vpa-st{display:flex;align-items:baseline;gap:5px;margin-top:auto;padding-top:4px;font:500 11.5px/1.3 var(--mono);color:var(--text-2)}
-.vpa-pfeil{flex:0 0 22px;align-self:center;height:2px;background:var(--line-hi);position:relative;margin:0 2px}
-.vpa-pfeil::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--line-hi);border-right:0}
-.vpa-wechsel{width:2px;height:22px;margin:0 auto;background:var(--line-hi);position:relative}
-.vpa-wechsel::after{content:'';position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--line-hi);border-bottom:0}
-@media (max-width:700px){
-  .vp-zeile{grid-template-columns:1fr;gap:8px;margin:0}
-  .vp-bahn,.vp-seiten{display:none}
-  .vp-paare{padding-top:0}
-  .vp-k.re{border-left:1px solid var(--line);border-right:3px solid var(--kp-c,color-mix(in srgb,var(--info) 55%,transparent))}
-  .vp-band span{max-width:86%}
-  .vpa-reihe{flex-direction:column;gap:0}
-  .vpa-k{flex:none;min-width:0;max-width:none}
-  .vpa-pfeil{flex:none;align-self:center;width:2px;height:16px;margin:2px 0}
-  .vpa-pfeil::after{right:auto;left:-4px;top:auto;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--line-hi);border-bottom:0}
-}
-@media (prefers-reduced-motion:reduce){.vp-band.an i,.vp-k.verzug,.vpa-k.verzug{animation:none}}
+.vf-dat{font:500 10px/1 var(--mono);font-style:normal;color:var(--text-2);white-space:nowrap}
+.vf-leute{display:flex;gap:2px;flex:none}
+.vf-leute .vm-ava{position:static;transform:none;width:19px;height:19px;font-size:9.5px}
+.vf-leute .vm-ava.rev{width:17px;height:17px;outline-offset:1px}
+.vf-nr{position:absolute;top:-8px;left:-8px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:var(--amber);color:#1a1206;font:700 10.5px/1 var(--mono)}
+.vf-shot{position:absolute!important;top:7px;right:7px;width:24px;height:24px;border-radius:8px;--sc:var(--teal)}
+.vf-shot svg{width:13px;height:13px}
+.vf-shot .t-zahl{transform:scale(.8);right:-9px;bottom:-8px}
+@media (prefers-reduced-motion:reduce){.vf-k{animation:none!important}.vf-b.verzug{animation:none}}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1540,7 +1513,6 @@ button.vp-band{cursor:pointer}
         <h1><span>Die eigentliche Arbeit</span> <em>produktiv.</em></h1>
         <div class="pv-wahl" role="group" aria-label="Ansicht">
           <button type="button" class="lw-knopf an" data-pv="kacheln" aria-pressed="true">Kacheln</button>
-          <button type="button" class="lw-knopf" data-pv="v" aria-pressed="false">V-Modell</button>
           <button type="button" class="lw-knopf" data-pv="ablauf" aria-pressed="false">Ablauf</button>
         </div>
       </section>
@@ -3106,7 +3078,7 @@ function vModellBauen(){
     <div class="vm-insp"></div>
     <div class="vm-baender"></div>`;
   const feld = $('.vp-feld', box);
-  try { if (UI_VM.art === 'ablauf') vpAblauf(feld); else vpPaare(feld); } catch (e) {}
+  try { vpFluss(feld); } catch (e) {}
   const baender = $('.vm-baender', box);
   VM_BAENDER.forEach(b => {
     const z = document.createElement('div'); z.className = 'vm-band';
@@ -3127,134 +3099,116 @@ function vModellBauen(){
   box.querySelectorAll('[data-ltg]').forEach(el => el.addEventListener('click', () => { UI_VM.wahl = UI_VM.wahl === el.dataset.ltg ? null : el.dataset.ltg; vModellBauen(); }));
 }
 
-/* ───────── V als Paare (seit 06.12.2026) ─────────
-   Wie im Prozessbuch: je Zeile links festlegen, rechts prüfen, dazwischen das
-   Band „Verifikation gegen …“ mit der Leitung. Die Zeilen rücken nach unten
-   zusammen und ergeben so das V; ganz unten der C-Code. */
-const VP_ZEILEN = [
-  { l:0, r:6, band:'Qualifikation gegen die Software-Anforderungen (L2)', ltg:'anf' },
-  { l:1, r:5, band:'Integration gegen die Wirkkette (L3)', ltg:'wk' },
-  { l:2, r:4, band:'Unit-/Weakspottest gegen den Feinentwurf (L4)' }
-];
-/* Eine Karte für eine Stufe des V; s aus VM_STUFEN */
-function vpKarte(s, opt){
-  opt = opt || {};
-  const w = s.id ? vmApp(s.id) : null, zu = w && vmZu(w.id);
-  const k = document.createElement(w && !zu ? 'button' : 'div');
-  k.className = 'vp-k' + (s.zweit ? ' zweit' : '') + (zu ? ' zu' : '') + (opt.seite ? ' ' + opt.seite : '');
-  if (w && !zu) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + s.stufe); }
-  if (zu) k.title = 'Ohne Lizenz';
-  const [swe, rolle] = (s.stufe || '').split(' · ');
-  const aussen = VM_AUSSEN.filter(e => VM_STUFEN[e.ziel] === s);
-  const teile = (s.teile && w && !zu) ? s.teile.filter(t => !(t.id && (!vmApp(t.id) || vmZu(t.id)))) : [];
-  k.innerHTML = `<span class="shot">${w ? (w.zeichen || PLUS) : PLUS}</span>
-    <span class="vp-txt">
-      <span class="vp-kopf"><em class="vp-swe">${esc(swe || '')}</em>${s.nr ? `<em class="vm-nr">${s.nr}</em>` : ''}<span class="vp-rolle">${esc(rolle || '')}</span></span>
-      <b>${esc(w ? w.name : (s.name || ''))}</b>
-      ${teile.length ? `<span class="vp-teile">${teile.map(t => `<span role="button" tabindex="0" class="vm-teil" data-teil="${s.teile.indexOf(t)}" title="${esc(t.titel)}">${t.nr ? `<em class="vm-nr">${t.nr}</em> ` : ''}${esc(t.name)}</span>`).join('')}</span>` : ''}
-      ${aussen.map(e => `<span class="vp-ext" data-ltg="${e.k}" title="${esc(e.titel)}">← ${esc(e.kurz)} <i>geplant</i></span>`).join('')}
-    </span>
-    <span class="vp-leute"></span>`;
-  const shot = $('.shot', k);
-  if (w && !s.zweit) VM_SHOT[w.id] = shot;
-  if (w && !zu) {
-    if (w.zahl && !s.zweit) vmZahl(w.zahl, shot);
-    const teilAuf = t => vmOeffnen(t.id || w.id, t.id ? (VM_SHOT[t.id] || shot) : shot, t.tab);
-    k.addEventListener('click', e => {
-      if (e.target.closest('[data-ltg]')) return;
-      const teil = e.target.closest('[data-teil]');
-      if (teil) teilAuf(s.teile[+teil.dataset.teil]); else vmOeffnen(w.id, shot, s.tab); });
-    k.addEventListener('keydown', e => { const teil = e.target.closest('[data-teil]');
-      if (teil && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); teilAuf(s.teile[+teil.dataset.teil]); } });
-  }
-  /* Auftrag darüberlegen: Ampel, Mitarbeiter, Tests – Avatare wandern in die Karte */
-  try { vmAuftragKnoten(k, s); } catch (e) {}
-  const leute = $('.vp-leute', k);
-  k.querySelectorAll('.vm-ava').forEach(v => leute.appendChild(v));
-  const auf = $('.vm-auf', k); if (auf) $('.vp-txt', k).appendChild(auf);
-  return k;
-}
-function vpPaare(feld){
-  const p = VM_STUFEN;
-  feld.className = 'vp-feld vp-paare';
-  feld.innerHTML = `<svg class="vp-bahn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0 L50 100 L99 0"/></svg>
-    <div class="vp-seiten"><span>festlegen ↓</span><span>↑ prüfen</span></div>`;
-  VP_ZEILEN.forEach((z, i) => {
-    const zeile = document.createElement('div'); zeile.className = 'vp-zeile'; zeile.style.setProperty('--ein', i);
-    zeile.append(vpKarte(p[z.l], { seite:'li' }), vpKarte(p[z.r], { seite:'re' }));
-    feld.appendChild(zeile);
-    const band = document.createElement(z.ltg ? 'button' : 'div');
-    band.className = 'vp-band';
-    if (z.ltg) {
-      const l = VM_LEITUNGEN.find(x => x.k === z.ltg), lz = vmLeitung(l);
-      band.type = 'button'; band.dataset.ltg = l.k; band.title = l.titel;
-      band.classList.add(lz.belegt ? 'an' : 'leer'); if (UI_VM.wahl === l.k) band.classList.add('gewaehlt');
-      band.style.setProperty('--lf', l.farbe);
-      band.innerHTML = `<i></i><span>${esc(l.kurz)} ${lz.belegt ? 'fließen' : 'fehlen noch'} · ${esc(z.band)}</span><i></i>`;
-    } else band.innerHTML = `<i></i><span>${esc(z.band)}</span><i></i>`;
-    feld.appendChild(band);
-  });
-  const code = document.createElement('div'); code.className = 'vp-code';
-  code.innerHTML = '<span class="dot"></span><b>C-Code</b><i>Spitze des V</i>';
-  feld.appendChild(code);
-}
-
 /* ───────── Ablauf (seit 06.12.2026) ─────────
-   Wie im Prozessbuch, nur fest: die Reihenfolge, in der ein Auftrag durch
-   die Werkzeuge läuft – vom Eingang über ①–⑤ links, den C-Code, die drei
-   Prüfstufen rechts bis zum Abschluss. Antippen öffnet Werkzeug und Abschnitt. */
-const VP_ABLAUF = [
-  { phase:'Planen', schritte:[ { id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', text:'Issue einlesen, Schritte und Mitarbeiter planen' } ] },
-  { phase:'Festlegen', schritte:[
-    { id:'anforderungsbuch', nr:'①', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', text:'Kundenanforderung übersetzen, Systemanforderung' },
-    { id:'schaltplan', nr:'②', name:'Wirkkette', key:'SWE.2', tab:'arch', text:'Wirkkettenanalyse über die Cluster' },
-    { id:'anforderungsbuch', nr:'③', name:'Interfaces·L3·L4', key:'SWE.1', tab:'auftraege/software', text:'Signale an den Grenzen, Cluster- und Funktionsanforderungen' },
-    { id:'schaltplan', nr:'④', name:'im Cluster', key:'SWE.2', tab:'fn', text:'Funktionsebene innerhalb des Clusters' },
-    { id:'funktionsentwurf', nr:'⑤', name:'Feinentwurf', key:'SWE.3', text:'C-Code und PaVaSt je Funktion in zwei Ständen' } ] },
-  { phase:'Umsetzen', schritte:[
-    { id:'codecompare', name:'Review', key:'SWE.3', text:'Funktionsentwurf auf C-Code-Ebene prüfen' },
-    { code:true, name:'C-Code', text:'Stand für die Prüfstufen' } ] },
-  { phase:'Prüfen', schritte:[
-    { id:'testcasemanager', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', text:'gegen L4' },
-    { id:'testcasemanager', name:'Integrationstest', key:'SWE.5', tab:'cluster', text:'gegen die Cluster (L3)' },
-    { id:'testcasemanager', name:'Qualifikation', key:'SWE.6', tab:'system', text:'gegen L2 – Ablieferprodukt' },
-    { id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', text:'Auftrag schließen' } ] }
+   Ersetzt das V. Wie der Ablauf im Prozessbuch: Bahnen, Blöcke und Verbindungen –
+   hier fest und mit den Werkzeugen belegt. Fluss der Arbeit (durchgezogen),
+   Rückkopplung (gestrichelt), Nachweis/Verfolgbarkeit (gepunktet, fließt, sobald
+   die Lesekopie da ist). Der gewählte Auftrag färbt die Blöcke. */
+const VF_W = 1300, VF_H = 600, VF_BW = 158, VF_BH = 78;
+const vfX = c => 120 + c * 192;
+const VF_BAHNEN = [
+  { y:0,   h:130, t:'Auftrag · Planung' },
+  { y:140, h:140, t:'Festlegen' },
+  { y:290, h:140, t:'Umsetzen' },
+  { y:440, h:150, t:'Prüfen' }
 ];
-function vpAblauf(feld){
-  feld.className = 'vp-feld vp-ablauf';
+const VF_BLOECKE = [
+  { k:'ein', c:0, y:34,  id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
+  { k:'doors', c:1, y:34, ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
+  { k:'sdom', c:2, y:34, ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
+  { k:'abs', c:5, y:34,  id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' },
+  { k:'s1', c:0, y:176, id:'anforderungsbuch', nr:'1', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch' },
+  { k:'s2', c:1, y:176, id:'schaltplan', nr:'2', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan' },
+  { k:'s3', c:2, y:176, id:'anforderungsbuch', nr:'3', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch' },
+  { k:'s4', c:3, y:176, id:'schaltplan', nr:'4', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan' },
+  { k:'s5', c:4, y:176, id:'funktionsentwurf', nr:'5', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf' },
+  { k:'rev', c:4, y:326, id:'codecompare', nr:'6', name:'Review', key:'SWE.3', art:'CodeCompare' },
+  { k:'code', c:5, y:326, nr:'7', name:'C-Code', art:'Stand', form:'tor' },
+  { k:'t4', c:3, y:478, id:'testcasemanager', nr:'8', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager' },
+  { k:'t5', c:4, y:478, id:'testcasemanager', nr:'9', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager' },
+  { k:'t6', c:5, y:478, id:'testcasemanager', nr:'10', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager' }
+];
+/* [von, nach, art, Beschriftung, Leitung] */
+const VF_KANTEN = [
+  ['ein','s1','fluss'],['s1','s2','fluss'],['s2','s3','fluss'],['s3','s4','fluss'],['s4','s5','fluss'],
+  ['s5','rev','fluss'],['rev','code','fluss'],['code','t4','fluss'],['t4','t5','fluss'],['t5','t6','fluss'],['t6','abs','fluss','Ablieferprodukt'],
+  ['rev','s5','rueck','Befund'],['t4','s4','rueck','Fehler'],
+  ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
+  ['doors','s1','ext'],['sdom','s2','ext']
+];
+const VF_FARBE = { fluss:'var(--amber)', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
+function vfPunkt(b, seite){ const x = vfX(b.c), y = b.y;
+  return seite === 'r' ? [x + VF_BW, y + VF_BH / 2] : seite === 'l' ? [x, y + VF_BH / 2] : seite === 'o' ? [x + VF_BW / 2, y] : [x + VF_BW / 2, y + VF_BH]; }
+function vfPfad(a, b, art){
+  const dx = vfX(b.c) - vfX(a.c), dy = b.y - a.y;
+  let p, q, v = 0;
+  if (art === 'rueck') { /* Rückkopplung als Bogen unter bzw. links an den Blöcken vorbei */
+    if (a.c === b.c) { p = vfPunkt(a, b.y < a.y ? 'o' : 'u'); q = vfPunkt(b, b.y < a.y ? 'u' : 'o'); p[0] -= 40; q[0] -= 40; return `M${p} L${q}`; }
+    p = vfPunkt(a, 'o'); q = vfPunkt(b, 'u'); p[0] -= 30; q[0] += 30; return `M${p} C${p[0]},${p[1] - 70} ${q[0]},${q[1] + 70} ${q}`; }
+  if (art === 'nachweis') { p = vfPunkt(a, 'u'); q = vfPunkt(b, 'o'); p[0] += 24; q[0] -= 24;
+    if (b.y < a.y) { p = vfPunkt(a, 'o'); q = vfPunkt(b, 'u'); }
+    return `M${p} C${p[0]},${p[1] + 110} ${q[0]},${q[1] - 110} ${q}`; }
+  if (dy === 0) { p = vfPunkt(a, dx > 0 ? 'r' : 'l'); q = vfPunkt(b, dx > 0 ? 'l' : 'r'); return `M${p} L${q}`; }
+  if (b.k === 'abs') { p = vfPunkt(a, 'r'); q = vfPunkt(b, 'r'); return `M${p} C${p[0] + 70},${p[1]} ${q[0] + 70},${q[1]} ${q}`; }
+  if (dx === 0) { p = vfPunkt(a, dy > 0 ? 'u' : 'o'); q = vfPunkt(b, dy > 0 ? 'o' : 'u'); return `M${p} L${q}`; }
+  p = vfPunkt(a, dy > 0 ? 'u' : 'o'); q = vfPunkt(b, dy > 0 ? 'o' : 'u'); v = dy > 0 ? 1 : -1;
+  return `M${p} C${p[0]},${p[1] + v * 50} ${q[0]},${q[1] - v * 50} ${q}`;
+}
+const UI_VF = { zoom:null };
+/* Ausgeblendete Verbindungsarten; Nachweis anfangs aus, damit der Fluss klar bleibt */
+const vfAus = () => { try { const a = JSON.parse(localStorage.getItem('wb-produktiv-ablauf-aus') || 'null'); return Array.isArray(a) ? a : ['nachweis']; } catch (e) { return ['nachweis']; } };
+function vpFluss(feld){
+  feld.className = 'vp-feld vf';
   const a = vmAuftrag(), ich = (kpLesen() || {}).angemeldet || '';
-  let n = 0;
-  VP_ABLAUF.forEach((ph, pi) => {
-    const sek = document.createElement('section'); sek.className = 'vpa-phase';
-    sek.innerHTML = `<h3><span>${String(pi + 1).padStart(2, '0')}</span>${esc(ph.phase)}</h3><div class="vpa-reihe"></div>`;
-    const reihe = $('.vpa-reihe', sek);
-    ph.schritte.forEach((st, si) => {
-      n++;
-      const w = st.id ? vmApp(st.id) : null, zu = w && vmZu(w.id);
-      const k = document.createElement(w && !zu ? 'button' : 'div');
-      k.className = 'vpa-k' + (st.code ? ' code' : '') + (zu ? ' zu' : '');
-      const sx = a && st.key ? a.schritte && a.schritte[st.key] : null, am = a && st.key ? kpAmpel(sx) : null;
-      if (am) { k.classList.add('amp-' + am.a); if (am.a !== 'leer') k.style.setProperty('--kp-c', KP_FARBE[am.a]); if (am.verzug) k.classList.add('verzug'); }
-      const leute = sx ? [sx.entwickler || (sx.mitarbeiter || [])[0], sx.reviewer].filter(Boolean) : [];
-      k.innerHTML = `<span class="vpa-nr">${n}</span>
-        <span class="vpa-oben"><span class="shot">${st.code ? '' : (w ? (w.zeichen || PLUS) : PLUS)}</span>
-          ${st.key && /^SWE/.test(st.key) ? `<em class="vp-swe">${st.key}</em>` : ''}
-          <span class="vp-leute">${leute.map((m, i) => `<span class="vm-ava${m === ich ? ' ich' : ''}${i ? ' rev' : ''}" style="--ava:${vmAvaFarbe(m)}" title="${i ? 'Review' : 'Entwicklung'}: ${esc(m)}">${esc(kpKurz(m))}</span>`).join('')}</span></span>
-        <span class="vpa-txt">
-          ${w ? `<span class="vp-rolle">${esc(w.name)}</span>` : ''}
-          <b>${esc(st.name)}</b>
-          <small>${esc(st.text)}</small>
-          ${am ? `<small class="vpa-st"><i class="vm-pkt" style="${kpFarbeVar(am.a)}"></i><span>${KP_TEXT[am.a]}${sx && sx.start ? ' · ' + kpDatum(sx.start) + '–' + kpDatum(sx.ende) : ''}${am.verzug ? ' · überfällig' : ''}</span></small>` : ''}
-        </span>`;
-      if (zu) k.title = 'Ohne Lizenz';
-      if (w && !zu) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + st.name);
-        const shot = $('.shot', k); k.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || shot, st.tab)); }
-      reihe.appendChild(k);
-      if (si < ph.schritte.length - 1) { const pf = document.createElement('span'); pf.className = 'vpa-pfeil'; pf.setAttribute('aria-hidden', 'true'); reihe.appendChild(pf); }
-    });
-    feld.appendChild(sek);
-    if (pi < VP_ABLAUF.length - 1) { const pf = document.createElement('div'); pf.className = 'vpa-wechsel'; pf.setAttribute('aria-hidden', 'true'); feld.appendChild(pf); }
+  const by = Object.fromEntries(VF_BLOECKE.map(b => [b.k, b]));
+  const aus = vfAus();
+  const kanten = VF_KANTEN.map(([v, n, art, txt, ltg]) => {
+    const A = by[v], B = by[n]; if (!A || !B || aus.includes(art === 'ext' ? 'nachweis' : art)) return '';
+    const l = ltg && VM_LEITUNGEN.find(x => x.k === ltg), belegt = l ? vmLeitung(l).belegt : false;
+    const d = vfPfad(A, B, art);
+    let mx, my; { const m = d.match(/-?[\d.]+/g).map(Number), t = art === 'nachweis' ? .78 : .5; mx = m[0] + (m[m.length - 2] - m[0]) * t; my = m[1] + (m[m.length - 1] - m[1]) * t; }
+    return `<path class="vf-k ${art}${belegt ? ' an' : ''}${l && UI_VM.wahl === l.k ? ' gewaehlt' : ''}" d="${d}" style="--kf:${VF_FARBE[art]}" marker-end="url(#vfPf-${art})"/>`
+      + (l ? `<path class="vm-hit" data-ltg="${l.k}" d="${d}"><title>${esc(l.titel)}</title></path>` : '')
+      + (txt ? `<text class="vf-t ${art}" x="${mx + (art === 'nachweis' ? 6 : 0)}" y="${my - 5}" ${art === 'nachweis' ? '' : 'text-anchor="middle"'}>${esc(txt)}</text>` : '');
+  }).join('');
+  const marker = Object.entries(VF_FARBE).map(([k, f]) => `<marker id="vfPf-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" style="fill:${f}"/></marker>`).join('');
+  feld.innerHTML = `<div class="vf-leiste">
+      ${[['fluss','Fluss der Arbeit'],['rueck','Rückkopplung'],['nachweis','Nachweis · Verfolgbarkeit']].map(([k, t]) => `<button type="button" class="vf-leg" data-vf-art="${k}" aria-pressed="${!vfAus().includes(k)}"><i class="${k}"></i>${t}</button>`).join('')}
+      <span class="vf-zoom"><button type="button" data-z="-1" aria-label="Verkleinern">−</button><button type="button" data-z="0">Einpassen</button><button type="button" data-z="1" aria-label="Vergrößern">+</button></span></div>
+    <div class="vf-rahmen"><div class="vf-flaeche" style="width:${VF_W}px;height:${VF_H}px">
+      ${VF_BAHNEN.map((b, i) => `<div class="vf-bahn" style="top:${b.y}px;height:${b.h}px"><span>Bahn ${i + 1}</span>${esc(b.t)}</div>`).join('')}
+      <svg class="vf-linien" viewBox="0 0 ${VF_W} ${VF_H}" width="${VF_W}" height="${VF_H}"><defs>${marker}</defs>${kanten}</svg>
+    </div></div>`;
+  const fl = $('.vf-flaeche', feld);
+  VF_BLOECKE.forEach(b => {
+    const w = b.id ? vmApp(b.id) : null, zu = w && vmZu(w.id);
+    const kn = document.createElement(w && !zu || b.ext ? 'button' : 'div');
+    kn.className = 'vf-b ' + (b.form || 'schritt') + (zu ? ' zu' : '');
+    kn.style.left = vfX(b.c) + 'px'; kn.style.top = b.y + 'px';
+    const sx = a && b.key ? a.schritte && a.schritte[b.key] : null, am = a && b.key ? kpAmpel(sx) : null;
+    if (am) { kn.classList.add('amp-' + am.a); if (am.a !== 'leer') kn.style.setProperty('--kp-c', KP_FARBE[am.a]); if (am.verzug) kn.classList.add('verzug'); }
+    const leute = sx ? [sx.entwickler || (sx.mitarbeiter || [])[0], sx.reviewer].filter(Boolean) : [];
+    kn.innerHTML = `${b.nr ? `<span class="vf-nr">${b.nr}</span>` : ''}
+      <span class="vf-kopf"><span class="vf-art">${esc(b.art)}</span><span class="vf-leute">${leute.map((m, i) => `<span class="vm-ava${m === ich ? ' ich' : ''}${i ? ' rev' : ''}" style="--ava:${vmAvaFarbe(m)}" title="${i ? 'Review' : 'Entwicklung'}: ${esc(m)}">${esc(kpKurz(m))}</span>`).join('')}</span></span>
+      <b>${esc(b.name)}</b>
+      ${(b.key && /^SWE/.test(b.key)) || (am && sx && sx.start) ? `<span class="vf-fuss">${b.key && /^SWE/.test(b.key) ? `<em class="vp-swe">${b.key}</em>` : ''}${am && sx && sx.start ? `<em class="vf-dat">${kpDatum(sx.start)}–${kpDatum(sx.ende)}</em>` : ''}</span>` : ''}`;
+    kn.title = (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
+    if (b.ext) { kn.type = 'button'; kn.dataset.ltg = b.ext; }
+    else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
+    fl.appendChild(kn);
   });
+  /* Maßstab: eingepasst auf die Breite, am Telefon nicht kleiner als 60 % (dann seitlich wischen) */
+  feld.querySelectorAll('[data-vf-art]').forEach(k => k.addEventListener('click', () => { const aus = vfAus(), i = aus.indexOf(k.dataset.vfArt);
+    i >= 0 ? aus.splice(i, 1) : aus.push(k.dataset.vfArt); try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (e) {} vModellBauen(); }));
+  const rahmen = $('.vf-rahmen', feld);
+  const passen = () => { const fit = Math.min(1, rahmen.clientWidth / VF_W), z = UI_VF.zoom == null ? Math.max(fit, .6) : UI_VF.zoom;
+    fl.style.transform = `scale(${z})`; rahmen.style.height = Math.ceil(VF_H * z) + 'px'; fl.parentElement.dataset.z = z; };
+  feld.querySelectorAll('[data-z]').forEach(k => k.addEventListener('click', () => {
+    const d = +k.dataset.z, akt = +(fl.parentElement.dataset.z || 1);
+    UI_VF.zoom = d === 0 ? null : Math.min(1.4, Math.max(.4, akt + d * .15)); passen(); }));
+  requestAnimationFrame(passen);
+  if (!vpFluss.rs) { vpFluss.rs = true; window.addEventListener('resize', () => { const f = $('#vModell .vf'); if (f) { const r = $('.vf-rahmen', f), fl2 = $('.vf-flaeche', f);
+    const fit = Math.min(1, r.clientWidth / VF_W), z = UI_VF.zoom == null ? Math.max(fit, .6) : UI_VF.zoom; fl2.style.transform = `scale(${z})`; r.style.height = Math.ceil(VF_H * z) + 'px'; r.dataset.z = z; } }); }
 }
 
 /* ───────── Leitungen im V (17.11.2026) ─────────
@@ -3522,8 +3476,9 @@ function vmInspektor(){
   const slide = $('#s-produktiv'); if (!slide) return;
   const knoepfe = [...slide.querySelectorAll('[data-pv]')];
   const setzen = (art, merken) => {
-    const v = art === 'v' || art === 'ablauf';
-    UI_VM.art = art === 'ablauf' ? 'ablauf' : 'v';
+    /* Seit 06.12.2026 gibt es kein V mehr – eine gemerkte V-Ansicht öffnet den Ablauf */
+    if (art === 'v') art = 'ablauf';
+    const v = art === 'ablauf';
     if (v) vModellBauen();
     slide.classList.toggle('v-an', v);
     knoepfe.forEach(b => { const an = b.dataset.pv === art; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
