@@ -998,6 +998,51 @@ button.vf-b:hover::after{opacity:1}
 .vf-b.review{width:34px;height:34px;padding:0;border:0;background:none;backdrop-filter:none;box-shadow:none;overflow:visible;justify-content:center}
 .vf-b.stand{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 55%,transparent),0 20px 44px -20px color-mix(in srgb,var(--amber) 60%,transparent)}
 .vf-k.fluss{opacity:.75}
+/* Zwei Uhren und Widgets im Reiter Produktiv (06.12.2026) */
+.pv-uhren{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.pv-uhren .fa-orb-wrap[hidden]{display:none}
+.pv-uhren:has(.fa-orb-wrap[hidden]){grid-template-columns:1fr}
+.pv-uhren .pv-orb{width:min(250px,38vw)}
+.pv-uhren .fa-zeit{font-size:clamp(28px,3.2vw,40px)}
+.pv-uhren .fa-orb-in{padding:0 26px}
+.pv-uhren .fa-seit{font-size:12px;margin-bottom:10px;max-width:150px;margin-inline:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-uhren .fa-orb-knopf{height:38px;padding:0 16px;font-size:14px}
+.pv-uhren .fa-soll{position:static;margin-top:6px;text-align:center}
+.pv-uhren .fa-soll b{font-size:17px}
+.pv-zeit .fa-ring{--amber:var(--teal)}
+#s-produktiv .fa-buehne{grid-template-columns:1fr 1.15fr}
+.pv-widgets{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:0;margin-bottom:18px}
+#s-produktiv.v-an .pv-widgets{display:grid}
+.pv-widgets:empty{display:none!important}
+.pv-w{min-height:176px;grid-row:auto}
+.pv-w .fa-gross{font-size:clamp(28px,2.8vw,38px)}
+.pv-w .fa-spur{position:relative;display:block;height:6px;margin-top:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.pv-w .fa-spur i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--c)}
+.pv-w .fa-spur.warn i{background:var(--amber)}.pv-w .fa-spur.rot i{background:var(--red-ink)}
+.pv-w .lw-lauf,.pv-w-ideen{position:relative;margin-top:12px;font-size:13px;max-height:72px;overflow:hidden}
+.pv-w .lw-lauf ul{list-style:none;margin:0;padding:0}
+.pv-w .lw-lauf li{display:flex;gap:6px;align-items:center;padding:2px 0;color:var(--text-2)}
+.pv-w .lw-lauf li i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+.pv-w-ideen strong{display:block;font-size:14px}
+.pv-w-ideen > div > div:not(.an){display:none}
+.vm-karte{position:relative}
+.vm-karte-zu{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--glass-2);color:var(--text-3);cursor:pointer}
+@media (max-width:900px){
+  #s-produktiv .fa-buehne{grid-template-columns:1fr}
+  .pv-uhren{order:-1}
+  .pv-uhren{gap:8px}
+  .pv-uhren .pv-orb{width:min(210px,43vw)}
+  .pv-uhren .fa-orb-in{padding:0 14px}
+  .pv-uhren .fa-zeit{font-size:clamp(22px,6.4vw,32px)}
+  .pv-uhren .fa-seit{font-size:10.5px;max-width:96px;margin-bottom:6px}
+  .pv-uhren .fa-orb-knopf{height:30px;padding:0 12px;font-size:12.5px}
+  .pv-uhren .fa-zustand{font-size:9.5px}
+  .pv-uhren .fa-soll{font-size:11px}.pv-uhren .fa-soll b{font-size:14px}
+  /* Widgets am Handy nebeneinander zum Wischen */
+  #s-produktiv.v-an .pv-widgets{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+  .pv-widgets::-webkit-scrollbar{display:none}
+  .pv-w{min-height:0;scroll-snap-align:start}
+}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1587,6 +1632,7 @@ button.vf-b:hover::after{opacity:1}
           <p class="fa-lead" id="pvLead"><b>Die eigentliche Arbeit</b> – produktiv.</p>
           <div class="fa-chips" id="pvChips"></div>
         </div>
+        <div class="pv-uhren">
         <div class="fa-orb-wrap" id="pvOrbWrap" hidden>
           <div class="fa-orb pv-orb" id="pvOrb" role="button" tabindex="0" aria-label="Auftrag im KapazitätenPlaner öffnen">
             <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
@@ -1599,6 +1645,19 @@ button.vf-b:hover::after{opacity:1}
           </div>
           <div class="fa-soll" id="pvSoll"></div>
         </div>
+        <div class="fa-orb-wrap" id="pvZeitWrap" hidden>
+          <div class="fa-orb pv-orb pv-zeit" id="pvZeitOrb" role="button" tabindex="0" aria-label="Zeiterfassung öffnen">
+            <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
+            <div class="fa-orb-in">
+              <div class="fa-zustand"><i></i><span id="pvZeitZustand">Uhr steht</span></div>
+              <div class="fa-zeit" id="pvZeitZeit">0:00</div>
+              <p class="fa-seit" id="pvZeitSeit"></p>
+              <button type="button" class="fa-orb-knopf" id="pvZeitKnopf">Buchen</button>
+            </div>
+          </div>
+          <div class="fa-soll" id="pvZeitSoll"></div>
+        </div>
+        </div>
       </section>
       <div class="fa-leiste">
         <span class="eyebrow">Vom Auftrag zum Release</span>
@@ -1607,6 +1666,7 @@ button.vf-b:hover::after{opacity:1}
           <button type="button" class="lw-knopf" data-pv="ablauf" aria-pressed="false">Ablauf</button>
         </div>
       </div>
+      <section class="pv-widgets" id="pvWidgets" aria-label="Begleitend"></section>
       <section class="kp-auf" id="kpAuf" aria-label="Meine Aufträge aus dem KapazitätenPlaner"></section>
       <section class="grid" id="gridProd" aria-label="Produktive Werkzeuge"></section>
       <section id="vModell" aria-label="Produktive Werkzeuge im V-Modell"></section>
@@ -3170,8 +3230,9 @@ function vModellBauen(){
     <div class="vm-baender"></div>`;
   const feld = $('.vp-feld', box);
   try { vpFluss(feld); } catch (e) {}
+  /* Seit 06.12.2026: Projektführung und „Begleitet alles“ stehen als Uhr und Widgets oben */
   const baender = $('.vm-baender', box);
-  VM_BAENDER.forEach(b => {
+  [].forEach(b => {
     const z = document.createElement('div'); z.className = 'vm-band';
     z.innerHTML = `<span>${esc(b.titel)}</span>`;
     b.werkzeuge.forEach(([id, rolle]) => {
@@ -3194,7 +3255,7 @@ function vModellBauen(){
 /* ───────── Bühne im Reiter Produktiv (seit 06.12.2026) ─────────
    Aufbau wie „Meine Firma“: Datum, ein Satz zum Stand des Auftrags, Chips mit dem,
    was auf dich wartet, rechts der Ring – Fortschritt durch die Schritte, innen der Stand. */
-const PV_FARBE = { kapazitaetenplaner:'var(--amber)', anforderungsbuch:'var(--teal)', schaltplan:'var(--info)', funktionsentwurf:'var(--em-1)',
+const PV_FARBE = { auswertung:'var(--info)', notizbuch:'var(--teal)', ideahub:'var(--amber)', zeiterfassung:'var(--teal)', kapazitaetenplaner:'var(--amber)', anforderungsbuch:'var(--teal)', schaltplan:'var(--info)', funktionsentwurf:'var(--em-1)',
   codecompare:'var(--lila,#B79CF2)', testcasemanager:'var(--geld)' };
 function pvBuehne(){
   const dEl = $('#pvDatum'); if (!dEl) return;
@@ -3234,6 +3295,8 @@ function pvBuehne(){
     if (b.dataset.pvZu && byId[b.dataset.pvZu] && !byId[b.dataset.pvZu].gesperrt) vmOeffnen(b.dataset.pvZu, b);
     else { UI_VM.kpOffen = true; $('#s-produktiv [data-pv="ablauf"]').click(); } }));
   /* Ring: Anteil erledigter Schritte (Arbeit und Review) */
+  try { pvZeitUhr(); } catch (e) {}
+  try { pvWidgets(); } catch (e) {}
   const wrap = $('#pvOrbWrap');
   wrap.hidden = !a;
   if (!a) return;
@@ -3255,6 +3318,82 @@ function pvBuehne(){
     $('#pvOrbKnopf').addEventListener('click', e => { e.stopPropagation(); auf(); });
     orb.addEventListener('click', () => vmOeffnen('kapazitaetenplaner', orb));
     orb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vmOeffnen('kapazitaetenplaner', orb); } }); }
+}
+
+/* ───────── Zweite Uhr: Zeiterfassung (seit 06.12.2026) ─────────
+   Liest die Buchungen der Zeiterfassung (KapazitätenPlaner ?variante=zeit, gleiche
+   Herkunft): ptool_time_entries [{date,seconds,wiId}] und den laufenden Timer
+   ptool_time_active {wiId,segments:[{from,to}]}. Ring = heute gegen 8 h. */
+const PV_SOLL_H = 8;
+function pvZeit(){
+  let e = [], act = null;
+  try { e = JSON.parse(localStorage.getItem('ptool_time_entries') || '[]'); if (!Array.isArray(e)) e = []; } catch (x) {}
+  try { act = JSON.parse(localStorage.getItem('ptool_time_active') || 'null'); } catch (x) {}
+  const heute = kpHeute(), jetzt = Date.now();
+  const segs = act && Array.isArray(act.segments) ? act.segments : [];
+  const lauf = segs.reduce((m, g) => m + Math.max(0, ((g.to == null ? jetzt : g.to) - g.from) / 1000), 0);
+  const laeuft = !!(segs.length && segs[segs.length - 1].to == null), pause = !!(segs.length && !laeuft);
+  const heuteSek = e.filter(x => x && x.date === heute).reduce((m, x) => m + (+x.seconds || 0), 0) + (act ? lauf : 0);
+  return { e, act, lauf, laeuft, pause, heuteSek };
+}
+/* Gebucht auf die Workitems eines Auftrags (V- und ClearQuest-Workitems aus der Lesekopie) */
+function pvAufIst(a, z){
+  if (!a) return null;
+  const ids = new Set(); Object.values(a.schritte || {}).forEach(st => (st.workitems || []).forEach(id => ids.add(String(id))));
+  let sek = z.e.filter(x => x && ids.has(String(x.wiId))).reduce((m, x) => m + (+x.seconds || 0), 0);
+  if (z.act && ids.has(String(z.act.wiId))) sek += z.lauf;
+  return { sek, ids };
+}
+const pvHM = sek => { const m = Math.round(sek / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+function pvZeitUhr(){
+  const wrap = $('#pvZeitWrap'); if (!wrap) return;
+  const w = byId.zeiterfassung; wrap.hidden = !w || !!w.gesperrt;
+  if (wrap.hidden) return;
+  const z = pvZeit(), a = vmAuftrag(), ai = pvAufIst(a, z);
+  const orb = $('#pvZeitOrb');
+  orb.style.setProperty('--p', Math.min(1, z.heuteSek / 3600 / PV_SOLL_H).toFixed(3));
+  orb.classList.toggle('laeuft', z.laeuft); orb.classList.toggle('pause', z.pause);
+  $('#pvZeitZustand').textContent = z.laeuft ? 'läuft' : z.pause ? 'Pause' : 'Uhr steht';
+  $('#pvZeitZeit').innerHTML = pvHM(z.heuteSek) + '<small> h</small>';
+  $('#pvZeitSeit').textContent = z.act ? String(z.act.wiId) : 'heute gebucht';
+  $('#pvZeitKnopf').textContent = z.act ? 'Zur Uhr' : 'Buchen';
+  $('#pvZeitSoll').innerHTML = a && ai ? 'Auf ' + esc(a.id) + '<b>' + pvHM(ai.sek) + ' h</b>' : 'Heute<b>' + pvHM(z.heuteSek) + ' / ' + PV_SOLL_H + ' h</b>';
+  if (!pvZeitUhr.gebunden) { pvZeitUhr.gebunden = true;
+    const auf = () => vmOeffnen('zeiterfassung', orb);
+    orb.addEventListener('click', auf);
+    orb.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); auf(); } });
+    setInterval(() => { if (!document.hidden && !current && pvZeit().laeuft) pvZeitUhr(); }, 30000);
+    addEventListener('storage', ev => { if (ev.key === 'ptool_time_entries' || ev.key === 'ptool_time_active') pvZeitUhr(); }); }
+}
+
+/* ───────── Widgets: Auswertung, Notizbuch, IdeaHub (seit 06.12.2026) ─────────
+   Kacheln wie in „Meine Firma“ über dem Ablauf. Inhalt aus den Lesekopien
+   (dieselben wie die Widgets im Werkzeugkasten), Auswertung mit Ist/Plan des Auftrags. */
+function pvWidgets(){
+  const box = $('#pvWidgets'); if (!box) return;
+  const a = vmAuftrag(), z = pvZeit(), ai = pvAufIst(a, z);
+  const kachel = (id, nr, tag, titel, inhalt, rechts) => {
+    const w = vmApp(id); if (!w || vmZu(id)) return '';
+    return `<div class="fa-k pv-w" role="button" tabindex="0" data-pv-w="${id}" style="--c:${PV_FARBE[id] || 'var(--text-3)'}">
+      <div class="fa-kk"><span class="fa-ic">${w.zeichen || PLUS}</span><span class="fa-nm"><small>${nr} · ${esc(tag)}</small><b>${esc(titel)}</b></span>${rechts || '<span class="fa-pfeil" aria-hidden="true">→</span>'}</div>${inhalt}</div>`; };
+  const live = id => { try { return LIVE[id] && LIVE[id].w(); } catch (e) { return null; } };
+  /* Auswertung: Ist gegen Aufwand des Auftrags, sonst das Jahr aus der Auswertung */
+  let ausw;
+  if (a && ai && +a.aufwand) { const ist = ai.sek / 3600, q = Math.round(ist / +a.aufwand * 100);
+    ausw = `<div class="fa-gross">${q} %<span>Ist / Plan</span></div><p class="fa-unter">${nf1.format(ist)} von ${nf1.format(+a.aufwand)} h auf ${esc(a.id)}</p>
+      <span class="fa-spur${q > 100 ? ' rot' : q >= 80 ? ' warn' : ''}"><i style="width:${Math.min(100, q)}%"></i></span>`; }
+  else { const l = live('auswertung'); ausw = l ? `<div class="fa-gross">${esc(l.gross)}</div><p class="fa-unter">${esc(l.sub)}</p>` : '<p class="fa-leer">Noch keine Auswertung eingelesen.</p>'; }
+  const n = live('notizbuch'), i = live('ideahub');
+  const schnell = window.WBSchnell ? '<button type="button" class="fa-sp" data-pv-schnell title="Schnellnotiz (Alt+M)">+ Notiz</button>' : '';
+  box.innerHTML = kachel('auswertung', 'Ist', 'Aufwand', 'Auswertung', ausw)
+    + kachel('notizbuch', 'Wissen', 'Notizen', 'Notizbuch', n ? `<div class="fa-gross">${esc(n.gross)}<span>${esc(n.sub)}</span></div>${n.extra || ''}` : '<p class="fa-leer">Noch keine Notizen.</p>', `<span class="fa-spr">${schnell}</span>`)
+    + kachel('ideahub', 'Ideen', 'Sammeln', 'IdeaHub', i ? `<div class="pv-w-ideen">${i.extra || ''}</div>${i.gross ? `<div class="fa-gross">${esc(i.gross)}<span>${esc(i.sub || '')}</span></div>` : ''}` : '<p class="fa-leer">Noch keine Ideen.</p>');
+  box.querySelectorAll('[data-pv-w]').forEach(k => {
+    const auf = ev => { if (ev.target.closest('[data-pv-schnell]')) return; vmOeffnen(k.dataset.pvW, k.querySelector('.fa-ic') || k); };
+    k.addEventListener('click', auf);
+    k.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); auf(ev); } }); });
+  const sn = box.querySelector('[data-pv-schnell]');
+  if (sn) sn.addEventListener('click', ev => { ev.stopPropagation(); try { WBSchnell.auf({ w:'Kontor' }); } catch (e) {} });
 }
 
 /* ───────── Ablauf (seit 06.12.2026) ─────────
@@ -3668,7 +3807,8 @@ function vmInspektor(){
       (warn ? `<p class="sub warn" style="margin:10px 0 0">${warn}</p>` : '') +
       `<div class="knoepfe">${vmZu(l.von) ? '' : `<button type="button" data-oeffne="${l.von}">${esc(nv)} öffnen</button>`}${vmZu(l.zu) ? '' : `<button type="button" data-oeffne="${l.zu}">${esc(nz)} öffnen</button>`}</div></div>`;
   }
-  el.innerHTML = `<div class="vm-insp-wahl"><span>Leitungen</span>${chips}</div><div class="vm-insp-wahl" style="margin-top:6px"><span>Nach außen</span>${aussen}</div>${karte}`;
+  /* Seit 06.12.2026 ohne Chips: Leitungen und „nach außen“ stehen im Ablauf, Antippen öffnet die Karte */
+  el.innerHTML = karte ? karte.replace('<div class="vm-karte">', '<div class="vm-karte"><button type="button" class="vm-karte-zu" data-ltg="' + UI_VM.wahl + '" aria-label="Schließen">✕</button>') : '';
   el.querySelectorAll('[data-oeffne]').forEach(b => b.addEventListener('click', () => vmOeffnen(b.dataset.oeffne, VM_SHOT[b.dataset.oeffne] || b)));
 }
 
