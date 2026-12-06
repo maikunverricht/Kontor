@@ -3384,7 +3384,9 @@ function pvZeit(){
   const segs = act && Array.isArray(act.segments) ? act.segments : [];
   const lauf = segs.reduce((m, g) => m + Math.max(0, ((g.to == null ? jetzt : g.to) - g.from) / 1000), 0);
   const laeuft = !!(segs.length && segs[segs.length - 1].to == null), pause = !!(segs.length && !laeuft);
-  const heuteSek = e.filter(x => x && x.date === heute).reduce((m, x) => m + (+x.seconds || 0), 0) + (act ? lauf : 0);
+  /* vorgemerkte Schnellbuchungen von heute zählen schon mit (07.12.2026) */
+  const vorgemerkt = pvSbEingang().filter(x => x && !x.uebernommen && x.min > 0 && isoTag(new Date(x.zeit || Date.now()).getTime()) === heute).reduce((m, x) => m + x.min * 60, 0);
+  const heuteSek = e.filter(x => x && x.date === heute).reduce((m, x) => m + (+x.seconds || 0), 0) + (act ? lauf : 0) + vorgemerkt;
   return { e, act, lauf, laeuft, pause, heuteSek };
 }
 /* Gebucht auf die Workitems eines Auftrags (V- und ClearQuest-Workitems aus der Lesekopie) */
@@ -3421,7 +3423,7 @@ function pvZeitUhr(){
     orb.addEventListener('click', auf);
     orb.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); auf(); } });
     setInterval(() => { if (!document.hidden && !current && pvZeit().laeuft) pvZeitUhr(); }, 30000);
-    addEventListener('storage', ev => { if (ev.key === 'ptool_time_entries' || ev.key === 'ptool_time_active') pvZeitUhr(); }); }
+    addEventListener('storage', ev => { if (ev.key === 'ptool_time_entries' || ev.key === 'ptool_time_active' || ev.key === PV_SB_LS) pvZeitUhr(); }); }
 }
 
 /* ───────── Schnellbuchung an der Zeit-Uhr (Prototyp 07.12.2026) ─────────
@@ -3453,7 +3455,7 @@ function pvSbBauen(){
     ${liste.length ? `<ul>${liste.slice(0, 6).map(a => `<li data-sb-auf="${esc(a.id)}"><span><b>${esc(a.id)}</b><small>${esc(a.titel || '')}</small></span>
       ${[5, 15, 30].map(m => `<button type="button" data-sb-min="${m}">${m}</button>`).join('')}<button type="button" class="los" data-sb-start title="Timer auf diesen Auftrag">▶</button></li>`).join('')}</ul>`
       : '<p class="fa-leer">Keine Aufträge – im KapazitätenPlaner anmelden.</p>'}
-    <p class="pv-sb-fuss">Landet als ${esc(UI_SB.art)} im Eingang der Zeiterfassung.</p>`;
+    <p class="pv-sb-fuss">Als ${esc(UI_SB.art)} gebucht – Dauer ohne Uhrzeit. Die Zeiterfassung übernimmt es beim nächsten Öffnen automatisch.</p>`;
   box.querySelectorAll('[data-sb-art]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); UI_SB.art = b.dataset.sbArt; pvSbBauen(); }));
   box.querySelectorAll('[data-sb-min],[data-sb-start]').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
@@ -3463,7 +3465,7 @@ function pvSbBauen(){
     const all = pvSbEingang(); all.push(e);
     try { localStorage.setItem(PV_SB_LS, JSON.stringify(all)); } catch (x) {}
     li.classList.add('ok'); li.querySelector('span small').textContent = e.start ? 'Timer vorgemerkt' : e.min + ' min ' + e.art + ' vorgemerkt';
-    setTimeout(pvSbBauen, 1400);
+    setTimeout(() => { pvSbBauen(); try { pvZeitUhr(); } catch (x) {} }, 1400);
   }));
 }
 function pvSbBinden(){
