@@ -868,6 +868,104 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   #grid .a-wo{display:none}
 }
 
+/* ═══ Ablauf statt V (06.12.2026) ═══ */
+.vp-feld{max-width:1100px;margin:14px auto 0;position:relative}
+@media (min-width:701px){.vm-kp-wahl{display:inline-flex!important}}
+.vm-baender,.vm-oben{max-width:1100px}
+.vf-leiste{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;padding:0 4px}
+.vf-leg{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);font:500 11.5px/1 var(--mono);color:var(--text-2);cursor:pointer}
+.vf-leg[aria-pressed="false"]{opacity:.5;background:transparent}
+.vf-leg[aria-pressed="false"] i{opacity:.4}
+.vf-leg i{width:22px;height:0;border-top:2px solid var(--amber)}
+.vf-leg i.rueck{border-top:2px dashed var(--lila,#9b7bf0)}
+.vf-leg i.nachweis{border-top:2px dotted var(--info)}
+.vf-leg i.review{border-top:2px dashed #F07067}
+.vf-leg i.rueck{border-top:2px dashed var(--lila,#9b7bf0)}
+.vf-zoom{margin-left:auto;display:inline-flex;gap:4px}
+.vf-zoom button{height:28px;min-width:28px;padding:0 10px;border-radius:100px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font-size:12.5px;cursor:pointer}
+.vf-rahmen{position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:22px;background:var(--glass);
+  background-image:radial-gradient(color-mix(in srgb,var(--text-3) 22%,transparent) 1px,transparent 1px);background-size:18px 18px;-webkit-overflow-scrolling:touch}
+.vf-flaeche{position:relative;transform-origin:0 0}
+.vf-bahn{position:absolute;left:0;right:0;border-bottom:1px dashed var(--line);padding:10px 14px;box-sizing:border-box;font:600 11px/1.3 var(--mono);color:var(--text-2);pointer-events:none}
+.vf-bahn:last-of-type{border-bottom:0}
+.vf-bahn{width:110px;right:auto;border-bottom:0}
+.vf-bahn::after{content:'';position:absolute;left:0;bottom:0;width:1320px;border-bottom:1px dashed var(--line)}
+.vf-bahn:last-of-type::after{display:none}
+.vf-bahn span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+svg.vf-linien{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.vf-k{fill:none;stroke:var(--kf);stroke-width:1.6;stroke-linecap:round}
+.vf-k.fluss{stroke-dasharray:6 5;animation:vmFluss 1.4s linear infinite}
+.vf-k.rueck{stroke-dasharray:4 5;opacity:.85}
+.vf-k.schleife{stroke-dasharray:3 4;opacity:.7;stroke-width:1.3}
+.vf-t.schleife{fill:#E0655C;font-size:9.5px}
+.vf-b.review{width:34px;height:34px;padding:0;border:0;background:none;box-shadow:none;align-items:center;justify-content:center;overflow:visible}
+.vf-raute{position:absolute;inset:3px;transform:rotate(45deg);border-radius:6px;border:1.5px solid var(--line-hi);background:var(--glass-2);box-shadow:var(--shadow);transition:border-color var(--t-s)}
+.vf-b.review.ok .vf-raute{border-color:#5BD39A;background:color-mix(in srgb,#5BD39A 14%,var(--glass-2))}
+button.vf-b.review:hover .vf-raute{border-color:var(--amber)}
+.vf-b.review .vm-ava{position:relative;top:auto;transform:none;width:20px;height:20px;font-size:9.5px}
+.vf-r{position:relative;font:700 11px/1 var(--mono);color:var(--text-3)}
+.vf-rt{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 9.5px/1 var(--mono);color:var(--text-3);white-space:nowrap}
+.vf-k.nachweis{stroke-dasharray:1.5 5;opacity:.45}
+.vf-k.nachweis.an{opacity:1;animation:vmFluss 1.4s linear infinite}
+.vf-k.ext{stroke-dasharray:2 5;opacity:.6}
+.vf-k.gewaehlt{stroke-width:3;opacity:1}
+svg.vf-linien .vm-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.vf-t{font:500 10.5px var(--mono);fill:var(--text-3);paint-order:stroke;stroke:var(--void);stroke-width:3px}
+.vf-t.rueck{fill:var(--lila,#9b7bf0)}.vf-t.nachweis{fill:var(--info)}
+.vf-b{position:absolute;width:150px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;justify-content:center;padding:8px 10px 8px 13px;text-align:left;
+  border:1px solid var(--line);border-left:3px solid var(--kp-c,color-mix(in srgb,var(--info) 60%,transparent));border-radius:12px;background:var(--glass-2);box-shadow:var(--shadow);
+  color:var(--text);font:inherit;cursor:pointer;z-index:2;transition:transform var(--t-s) ease,border-color var(--t-s) ease}
+button.vf-b:hover,button.vf-b:focus-visible{transform:translateY(-2px);border-color:var(--line-hi);border-left-color:var(--kp-c,var(--info));outline:none}
+.vf-b.ereignis{border-radius:40px;border-left-width:1px;border-color:var(--kp-c,var(--line));padding-left:16px;background:color-mix(in srgb,var(--amber) 7%,var(--glass-2))}
+.vf-b.ereignis.amp-leer,.vf-b.amp-leer{opacity:.62}
+.vf-b.tor{border-style:dashed;border-left:1px dashed var(--line-hi);box-shadow:none;background:var(--void);cursor:default;align-items:center;text-align:center;padding-left:10px}
+.vf-b.ext{border-style:dashed;border-left:1px dashed var(--line-hi);box-shadow:none;background:transparent;opacity:.8}
+.vf-b.zu{opacity:.38;cursor:default}
+.vf-b.verzug{animation:kpPuls 1.8s ease-in-out infinite}
+.vf-kopf{display:flex;align-items:center;gap:4px;min-height:19px}
+.vf-art{flex:1;min-width:0;font:600 9.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vf-b b{font-size:13px;font-weight:700;line-height:1.2}
+.vf-fuss{display:flex;align-items:center;gap:6px;margin-top:3px}
+.vf-fuss .vp-swe{font-size:10px;padding:2px 6px}
+.vp-swe{font:600 11px/1 var(--mono);font-style:normal;padding:3px 7px;border-radius:100px;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 40%,transparent);background:color-mix(in srgb,var(--info) 9%,transparent);flex:none}
+.vf-dat{font:500 10px/1 var(--mono);font-style:normal;color:var(--text-2);white-space:nowrap}
+.vf-leute{display:flex;gap:2px;flex:none}
+.vf-leute .vm-ava{position:static;transform:none;width:19px;height:19px;font-size:9.5px}
+.vf-leute .vm-ava.rev{width:17px;height:17px;outline-offset:1px}
+.vf-nr{position:absolute;top:-8px;left:-8px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:var(--amber);color:#1a1206;font:700 10.5px/1 var(--mono)}
+.vf-shot{position:absolute!important;top:7px;right:7px;width:24px;height:24px;border-radius:8px;--sc:var(--teal)}
+.vf-shot svg{width:13px;height:13px}
+.vf-shot .t-zahl{transform:scale(.8);right:-9px;bottom:-8px}
+@media (prefers-reduced-motion:reduce){.vf-k{animation:none!important}.vf-b.verzug{animation:none}}
+.vf-spalte{position:absolute;top:0;border-right:1px dashed var(--line);box-sizing:border-box;pointer-events:none}
+.vf-spalte:last-of-type{border-right:0}
+.vf-spalte span{position:absolute;top:14px;left:8px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-3)}
+.vf-spalte.meine{background:color-mix(in srgb,var(--amber) 5%,transparent)}
+.vf-spalte.meine span{color:var(--amber-text,var(--amber))}
+.vf-spalte.meine span::after{content:' · du'}
+.vf-b.review.r-closed .vf-raute{border-color:#5BD39A;background:color-mix(in srgb,#5BD39A 14%,var(--glass-2))}
+.vf-b.review.r-started .vf-raute{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--glass-2))}
+.vf-b.review.r-blocked .vf-raute{border-color:#F07067;background:color-mix(in srgb,#F07067 14%,var(--glass-2))}
+.vf-b.review.r-new .vf-raute{border-style:dashed}
+.vf-b.stand{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 55%,transparent),var(--shadow);animation:vfStand 1.8s ease-in-out infinite}
+.vf-b.review.stand{box-shadow:none;animation:none}
+.vf-b.review.stand .vf-raute{box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 55%,transparent);animation:vfStand 1.8s ease-in-out infinite}
+.vf-b.stand::before{content:'hier';position:absolute;left:-46px;top:50%;transform:translateY(-50%);font:700 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#1a1206;background:var(--amber);padding:4px 6px;border-radius:6px}
+.vf-b.review.stand::before{left:auto;right:-46px}
+.vf-b.stand2::before{display:none}
+@keyframes vfStand{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 25%,transparent),var(--shadow)}}
+.vf-stand{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 4px 10px;font-size:14px;color:var(--text-2)}
+.vf-stand b{color:var(--text)}
+.vf-stand em{font-style:normal;color:var(--amber-text,var(--amber));font-weight:700}
+.vf-stand.leer{font-size:13px;color:var(--text-3)}
+.vf-stand .vm-ava{position:static;transform:none;width:20px;height:20px;font-size:10px}
+.vf-puls{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 var(--amber);animation:vfPuls 1.6s ease-out infinite}
+.vf-stand.fertig .vf-puls{background:#5BD39A;animation:none}
+@keyframes vfPuls{to{box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.vf-b.stand,.vf-b.review.stand .vf-raute,.vf-puls{animation:none}}
+.rd-stand b{color:var(--text)}
+.rd-stand.du b{color:var(--amber-text,var(--amber))}
+.rd-stand-k{font:600 11px/1 var(--mono);padding:3px 7px;border-radius:100px;border:1px solid var(--line-hi);color:var(--text-2);white-space:nowrap}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1455,7 +1553,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
         <h1><span>Die eigentliche Arbeit</span> <em>produktiv.</em></h1>
         <div class="pv-wahl" role="group" aria-label="Ansicht">
           <button type="button" class="lw-knopf an" data-pv="kacheln" aria-pressed="true">Kacheln</button>
-          <button type="button" class="lw-knopf" data-pv="v" aria-pressed="false">V-Modell</button>
+          <button type="button" class="lw-knopf" data-pv="ablauf" aria-pressed="false">Ablauf</button>
         </div>
       </section>
       <section class="kp-auf" id="kpAuf" aria-label="Meine Aufträge aus dem KapazitätenPlaner"></section>
@@ -3014,59 +3112,14 @@ const vmOeffnen = (id, shot, tab) => { const t = byId[id]; if (!t || current) re
 
 function vModellBauen(){
   const box = $('#vModell'); if (!box) return;
-  const p = VM_STUFEN;
-  const pfad = p.map((s, i) => (i ? 'L' : 'M') + s.x + ' ' + s.y).join(' ');
-  const paare = [[1,5],[2,4]].map(([a,b]) =>
-    `<line class="vm-paar" x1="${p[a].x + 6}" y1="${p[a].y}" x2="${p[b].x - 6}" y2="${p[b].y}"/>`).join('');
-  const ltg = VM_LEITUNGEN.map(l => { const z = vmLeitung(l);
-    return `<path class="vm-ltg ${z.belegt ? 'an' : 'leer'}${UI_VM.wahl === l.k ? ' gewaehlt' : ''}" style="stroke:${l.farbe}" d="${l.d(p)}"/>` +
-           `<path class="vm-hit" data-ltg="${l.k}" d="${l.d(p)}"><title>${esc(l.titel)}</title></path>`; }).join('');
   box.innerHTML = `
     <div class="vm-oben"></div>
-    <div class="vm-feld">
-      <svg class="vm-linien" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path class="vm-arm" d="${pfad}"/>${paare}${ltg}
-        ${VM_AUSSEN.map(e => `<line class="vm-pfeil vm-ext-ltg" x1="9" y1="${p[e.ziel].y}" x2="${p[e.ziel].x - 6}" y2="${p[e.ziel].y}"/>`).join('')}
-      </svg>
-      <span class="vm-seite" style="left:2%;top:58%">festlegen ↓</span>
-      <span class="vm-seite" style="right:2%;top:58%;text-align:right">↑ prüfen</span>
-      ${VM_LEITUNGEN.map(l => { const z = vmLeitung(l); return `<button type="button" class="vm-ltg-txt${z.belegt ? '' : ' leer'}" data-ltg="${l.k}" style="left:${l.tx}%;top:${l.ty(p)}%;${z.belegt ? 'color:' + l.farbe : ''}">${esc(l.kurz)}</button>`; }).join('')}
-      ${VM_AUSSEN.map(e => `<button type="button" class="vm-ext" data-ltg="${e.k}" aria-pressed="${UI_VM.wahl === e.k}" style="top:${p[e.ziel].y}%" title="${esc(e.titel)}">${esc(e.kurz)}<i>MCP, geplant</i></button>`).join('')}
-    </div>
+    <div class="vp-feld"></div>
     <div class="vm-insp"></div>
-    <div class="vm-baender"></div>
-    <p class="vm-hinweis">Reihenfolge links: ① System-Anforderungen L1/L2 → ② Wirkkette → ③ Interfaces, L3/L4 → ④ Funktionsebene im Cluster → ⑤ Feinentwurf. Jeder Teil öffnet nur seinen Abschnitt.
-      Gestrichelt: weitere Rollen des TestcaseManagers – Unit-/Weakspottest gegen L4 (SWE.4) und Integrationstest gegen die Cluster (L3) aus der Wirkkette (SWE.5). CodeCompare dient dem Review des Funktionsentwurfs auf C-Code-Ebene.
-      Die Systemebene (SYS.1–5) liegt außerhalb dieses V.</p>`;
-  const feld = $('.vm-feld', box);
-  p.forEach(s => {
-    const w = s.id ? vmApp(s.id) : null;
-    const k = document.createElement(w && !vmZu(w.id) ? 'button' : 'div');
-    k.className = 'vm-k' + (s.code ? ' code' : '') + (s.zweit ? ' zweit' : '') + (!w && !s.code ? ' frei' : '');
-    k.style.left = s.x + '%'; k.style.top = s.y + '%';
-    const zu = w && vmZu(w.id);
-    if (zu) { k.classList.add('zu'); k.title = 'Ohne Lizenz'; }
-    else if (w) { k.type = 'button'; k.setAttribute('aria-label', w.name + ' öffnen – ' + s.stufe); }
-    const zeichen = s.code ? '' : (w ? (w.zeichen || PLUS) : PLUS);
-    k.innerHTML = `<span class="shot">${zeichen}</span><b>${esc(w ? w.name : (s.name || s.stufe.split(' · ')[1]))}</b>`
-      + (s.stufe ? `<i>${s.nr ? `<em class="vm-nr">${s.nr}</em> ` : ''}${esc(w ? s.stufe : (s.stufe.split(' · ')[0] + ' · ' + s.frei))}</i>` : '')
-      + (s.teile && w && !vmZu(w.id) ? `<span class="vm-teile">${s.teile.map((t, i) => t.id && (!vmApp(t.id) || vmZu(t.id)) ? '' : `<span role="button" tabindex="0" class="vm-teil" data-teil="${i}" title="${esc(t.titel)}">${t.nr ? `<em class="vm-nr">${t.nr}</em> ` : ''}${esc(t.name)}</span>`).join('')}</span>` : '');
-    const shot = $('.shot', k);
-    if (w && !s.zweit) VM_SHOT[w.id] = shot;
-    if (w && !zu) {
-      if (w.zahl && !s.zweit) vmZahl(w.zahl, shot);
-      /* Ein Teil kann auch ein anderes Werkzeug öffnen (Funktionsentwurf → Review mit CodeCompare) */
-      const teilAuf = t => vmOeffnen(t.id || w.id, t.id ? (VM_SHOT[t.id] || shot) : shot, t.tab);
-      k.addEventListener('click', e => { const teil = e.target.closest && e.target.closest('[data-teil]');
-        if (teil) teilAuf(s.teile[+teil.dataset.teil]); else vmOeffnen(w.id, shot, s.tab); });
-      k.addEventListener('keydown', e => { const teil = e.target.closest && e.target.closest('[data-teil]');
-        if (teil && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); teilAuf(s.teile[+teil.dataset.teil]); } });
-    }
-    try { vmAuftragKnoten(k, s); } catch (e) {}
-    feld.appendChild(k);
-  });
+    <div class="vm-baender"></div>`;
+  const feld = $('.vp-feld', box);
+  try { vpFluss(feld); } catch (e) {}
   const baender = $('.vm-baender', box);
-  const oben = $('.vm-oben', box);
   VM_BAENDER.forEach(b => {
     const z = document.createElement('div'); z.className = 'vm-band';
     z.innerHTML = `<span>${esc(b.titel)}</span>`;
@@ -3081,10 +3134,154 @@ function vModellBauen(){
     });
     if (z.children.length > 1) baender.appendChild(z);
   });
-  try { vmObenBauen(oben); } catch (e) {}
-  try { vmMitteBauen(feld); } catch (e) {}
+  try { vmObenBauen($('.vm-oben', box)); } catch (e) {}
   vmInspektor();
   box.querySelectorAll('[data-ltg]').forEach(el => el.addEventListener('click', () => { UI_VM.wahl = UI_VM.wahl === el.dataset.ltg ? null : el.dataset.ltg; vModellBauen(); }));
+}
+
+/* ───────── Ablauf (seit 06.12.2026) ─────────
+   Ersetzt das V. Wie der Ablauf im Prozessbuch: Bahnen, Blöcke und Verbindungen –
+   hier fest und mit den Werkzeugen belegt. Fluss der Arbeit (durchgezogen),
+   Rückkopplung (gestrichelt), Nachweis/Verfolgbarkeit (gepunktet, fließt, sobald
+   die Lesekopie da ist). Der gewählte Auftrag färbt die Blöcke. */
+/* Seit 06.12.2026 (3): eine Spalte je Rolle (wie die Rollen-Dashboards), der Fluss
+   läuft von oben nach unten – jede Zeile ein Schritt. Hinter jedem Arbeitsschritt
+   ein Review-Tor mit eigenem Status (Review-Workitems im KapazitätenPlaner):
+   i.O. → nächster Schritt, n.i.O. → Schleife zurück. Der Stand des Auftrags
+   (KapazitätenPlaner v3.36.0, `stand`) ist hervorgehoben. SWE.3 steht in der
+   Spalte der Rolle dessen, dem der Schritt gehört (Entwickler oder Kodierer). */
+const VF_ROLLEN = [['po','Product Owner'],['entw','Entwickler'],['kod','Kodierer'],['test','Tester']];
+const VF_SP = 236, VF_BW = 150, VF_BH = 70, VF_G = 34, VF_Z = 96, VF_Y0 = 58;
+const VF_W = 16 + VF_ROLLEN.length * VF_SP, VF_H = VF_Y0 + 11 * VF_Z + 4;
+const vfSpX = r => 16 + r * VF_SP, vfZY = z => VF_Y0 + z * VF_Z;
+const VF_SCHRITTE = [
+  { k:'ein', z:0, r:'po', id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
+  { k:'doors', z:1, r:'po', ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
+  { k:'sdom', z:2, r:'po', ext:'ext-cfg', name:'SDOM · GitHub', art:'Nach außen · geplant', form:'ext' },
+  { k:'s1', z:1, r:'entw', id:'anforderungsbuch', nr:'1', name:'System L1·L2', key:'SWE.1', tab:'auftraege/system', art:'Anforderungsbuch', rev:true },
+  { k:'s2', z:2, r:'entw', id:'schaltplan', nr:'2', name:'Wirkkette', key:'SWE.2', tab:'arch', art:'Schaltplan', rev:true },
+  { k:'s3', z:3, r:'entw', id:'anforderungsbuch', nr:'3', name:'Interfaces · L3 · L4', key:'SWE.1', tab:'auftraege/software', art:'Anforderungsbuch', rev:true },
+  { k:'s4', z:4, r:'entw', id:'schaltplan', nr:'4', name:'im Cluster', key:'SWE.2', tab:'fn', art:'Schaltplan', rev:true },
+  { k:'s5', z:5, r:'swe3', id:'funktionsentwurf', nr:'5', name:'Feinentwurf', key:'SWE.3', art:'Funktionsentwurf', rev:{ id:'codecompare', name:'CodeCompare' } },
+  { k:'code', z:6, r:'kod', nr:'6', name:'C-Code', art:'Stand', form:'tor' },
+  { k:'t4', z:7, r:'kod', id:'testcasemanager', nr:'7', name:'Unit-/Weakspottest', key:'SWE.4', tab:'komponente', art:'TestcaseManager', rev:true },
+  { k:'t5', z:8, r:'test', id:'testcasemanager', nr:'8', name:'Integrationstest', key:'SWE.5', tab:'cluster', art:'TestcaseManager', rev:true },
+  { k:'t6', z:9, r:'test', id:'testcasemanager', nr:'9', name:'Qualifikation', key:'SWE.6', tab:'system', art:'TestcaseManager', rev:true },
+  { k:'abs', z:10, r:'po', id:'kapazitaetenplaner', name:'Abschluss', key:'ABS', art:'Ereignis', form:'ereignis' }
+];
+/* SWE.3 gehört dem Kodierer, wenn der Bearbeiter im Planer die Rolle Kodierer (und nicht Entwickler) hat */
+function vfSwe3Rolle(d, a){
+  const st = a && a.schritte && a.schritte['SWE.3'], wer = st && (st.entwickler || (st.mitarbeiter || [])[0]);
+  const m = wer && d && (d.mitarbeiter || []).find(x => x.name === wer), r = (m && m.rollen) || [];
+  return r.includes('kod') && !r.includes('entw') ? 'kod' : 'entw';
+}
+function vfBloecke(swe3){
+  const out = [];
+  VF_SCHRITTE.forEach(b => {
+    const r = b.r === 'swe3' ? swe3 : b.r, x = vfSpX(VF_ROLLEN.findIndex(z => z[0] === r)), y = vfZY(b.z);
+    out.push(Object.assign({}, b, { x, y, w:VF_BW, h:VF_BH }));
+    if (b.rev) out.push({ k:b.k + 'R', zu:b.k, form:'review', x:x + VF_BW + 20, y:y + (VF_BH - VF_G) / 2, w:VF_G, h:VF_G,
+      id:b.rev.id || b.id, tab:b.rev.id ? '' : b.tab, key:b.key, name:'Review' + (b.rev.name ? ' · ' + b.rev.name : ''), werkzeug:b.rev.name || '' });
+  });
+  return out;
+}
+const VF_KETTE = ['ein','s1','s2','s3','s4','s5','code','t4','t5','t6','abs'];
+const VF_KANTEN = (() => {
+  const by = Object.fromEntries(VF_SCHRITTE.map(b => [b.k, b])), k = [];
+  VF_KETTE.forEach((n, i) => { const nx = VF_KETTE[i + 1]; if (!nx) return;
+    if (by[n].rev) { k.push([n, n + 'R', 'fluss']); k.push([n + 'R', nx, 'fluss', 'i.O.']); k.push([n + 'R', n, 'schleife', 'n.i.O.']); }
+    else k.push([n, nx, 'fluss']); });
+  return k.concat([
+    ['t5','s5','rueck','Fehler'],
+    ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
+    ['doors','s1','ext'],['sdom','s2','ext']]);
+})();
+const VF_FARBE = { fluss:'var(--amber)', schleife:'#F07067', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
+function vfPunkt(b, seite){ const { x, y, w, h } = b;
+  return seite === 'r' ? [x + w, y + h / 2] : seite === 'l' ? [x, y + h / 2] : seite === 'o' ? [x + w / 2, y] : [x + w / 2, y + h]; }
+function vfPfad(a, b, art){
+  let p, q;
+  if (art === 'schleife') { p = vfPunkt(a, 'o'); q = [b.x + b.w - 22, b.y]; return `M${p} C${p[0]},${p[1] - 34} ${q[0]},${q[1] - 34} ${q}`; }
+  if (art === 'rueck') { p = [a.x + 24, a.y]; q = [b.x + 24, b.y + b.h]; return `M${p} C${p[0] - 40},${p[1] - 90} ${q[0] - 40},${q[1] + 90} ${q}`; }
+  if (art === 'nachweis') { p = [a.x + 12, a.y + a.h]; q = [b.x + 12, b.y]; return `M${p} C${p[0]},${p[1] + 160} ${q[0]},${q[1] - 160} ${q}`; }
+  if (art === 'ext' || Math.abs(a.y + a.h / 2 - (b.y + b.h / 2)) < 2) { p = vfPunkt(a, 'r'); q = vfPunkt(b, 'l'); return `M${p} L${q}`; }
+  p = vfPunkt(a, 'u'); q = vfPunkt(b, 'o');
+  if (Math.abs(p[0] - q[0]) < 2) return `M${p} L${q}`;
+  const m = (q[1] - p[1]) * .6; return `M${p} C${p[0]},${p[1] + m} ${q[0]},${q[1] - m} ${q}`;
+}
+const UI_VF = { zoom:null };
+/* Ausgeblendete Verbindungsarten; Nachweis anfangs aus, damit der Fluss klar bleibt */
+const vfAus = () => { try { const a = JSON.parse(localStorage.getItem('wb-produktiv-ablauf-aus') || 'null'); return Array.isArray(a) ? a : ['nachweis']; } catch (e) { return ['nachweis']; } };
+function vpFluss(feld){
+  feld.className = 'vp-feld vf';
+  const a = vmAuftrag(), ich = (kpLesen() || {}).angemeldet || '';
+  const d = kpLesen(), BL = vfBloecke(vfSwe3Rolle(d, a));
+  const by = Object.fromEntries(BL.map(b => [b.k, b]));
+  /* Stand: Arbeit → der Schritt (bei SWE.1/2 der erste noch nicht gestartete Teil zählt nicht – beide Teile leuchten), Review → das Tor */
+  const stand = a && a.stand;
+  const istStand = b => !!(stand && stand.k && b.key === stand.k && ((stand.phase === 'review') === (b.form === 'review')));
+  const aus = vfAus();
+  const kanten = VF_KANTEN.map(([v, n, art, txt, ltg]) => {
+    const A = by[v], B = by[n]; if (!A || !B || aus.includes(art === 'ext' ? 'nachweis' : art === 'schleife' ? 'review' : art)) return '';
+    const l = ltg && VM_LEITUNGEN.find(x => x.k === ltg), belegt = l ? vmLeitung(l).belegt : false;
+    const d = vfPfad(A, B, art);
+    let mx, my; { const m = d.match(/-?[\d.]+/g).map(Number), t = art === 'nachweis' ? .78 : .5; mx = m[0] + (m[m.length - 2] - m[0]) * t; my = m[1] + (m[m.length - 1] - m[1]) * t; if (art === 'schleife') { mx = (m[0] + m[m.length - 2]) / 2; my = Math.min(m[1], m[m.length - 1]) - 30; } if (txt === 'i.O.') { my -= 1; } }
+    return `<path class="vf-k ${art}${belegt ? ' an' : ''}${l && UI_VM.wahl === l.k ? ' gewaehlt' : ''}" d="${d}" style="--kf:${VF_FARBE[art]}" marker-end="url(#vfPf-${art})"/>`
+      + (l ? `<path class="vm-hit" data-ltg="${l.k}" d="${d}"><title>${esc(l.titel)}</title></path>` : '')
+      + (txt ? `<text class="vf-t ${art}" x="${mx + (art === 'nachweis' ? 6 : 0)}" y="${my - 5}" ${art === 'nachweis' ? '' : 'text-anchor="middle"'}>${esc(txt)}</text>` : '');
+  }).join('');
+  const marker = Object.entries(VF_FARBE).map(([k, f]) => `<marker id="vfPf-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" style="fill:${f}"/></marker>`).join('');
+  const standZeile = !a ? '<p class="vf-stand leer">Auftrag oben wählen – dann zeigt der Ablauf, wo er steht und wer dran ist.</p>'
+    : !stand ? `<p class="vf-stand leer">${esc(a.id)}: Noch kein Stand – KapazitätenPlaner ab v3.36.0 öffnen oder Mitarbeiter zuordnen.</p>`
+    : `<p class="vf-stand${stand.phase === 'fertig' ? ' fertig' : ''}"><span class="vf-puls"></span>Steht bei <b>${esc(stand.text)}</b>${stand.ma ? ` · dran: <span class="vm-ava${stand.ma === ich ? ' ich' : ''}" style="--ava:${vmAvaFarbe(stand.ma)}">${esc(kpKurz(stand.ma))}</span> ${esc(stand.ma)}${stand.ma === ich ? ' <em>(du)</em>' : ''}` : ''}</p>`;
+  feld.innerHTML = standZeile + `<div class="vf-leiste">
+      ${[['fluss','Fluss der Arbeit'],['review','Review · n.i.O.-Schleife'],['rueck','Fehler aus Test'],['nachweis','Nachweis · Verfolgbarkeit']].map(([k, t]) => `<button type="button" class="vf-leg" data-vf-art="${k}" aria-pressed="${!vfAus().includes(k)}"><i class="${k}"></i>${t}</button>`).join('')}
+      <span class="vf-zoom"><button type="button" data-z="-1" aria-label="Verkleinern">−</button><button type="button" data-z="0">Einpassen</button><button type="button" data-z="1" aria-label="Vergrößern">+</button></span></div>
+    <div class="vf-rahmen"><div class="vf-flaeche" style="width:${VF_W}px;height:${VF_H}px">
+      ${VF_ROLLEN.map(([k, t], i) => `<div class="vf-spalte${a && ich && (d && (d.mitarbeiter || []).find(m => m.name === ich) || {rollen:[]}).rollen.includes(k) ? ' meine' : ''}" style="left:${vfSpX(i) - 8}px;width:${VF_SP - 8}px;height:${VF_H}px"><span>${esc(t)}</span></div>`).join('')}
+      <svg class="vf-linien" viewBox="0 0 ${VF_W} ${VF_H}" width="${VF_W}" height="${VF_H}"><defs>${marker}</defs>${kanten}</svg>
+    </div></div>`;
+  const fl = $('.vf-flaeche', feld);
+  BL.forEach(b => {
+    const w = b.id ? vmApp(b.id) : null, zu = w && vmZu(w.id);
+    const kn = document.createElement(w && !zu || b.ext ? 'button' : 'div');
+    kn.className = 'vf-b ' + (b.form || 'schritt') + (zu ? ' zu' : '');
+    kn.style.left = b.x + 'px'; kn.style.top = b.y + 'px';
+    if (istStand(b)) { kn.classList.add('stand'); if (fl.querySelector('.vf-b.stand')) kn.classList.add('stand2'); }
+    const sx = a && b.key ? a.schritte && a.schritte[b.key] : null, am = a && b.key ? kpAmpel(sx) : null;
+    if (b.form === 'review') {
+      /* Tor: grün, wenn der Schritt geschlossen ist; sonst neutral. Darin der Reviewer. */
+      const rw = sx && sx.review, rv = (rw && rw.ma) || (sx && sx.reviewer);
+      /* eigener Status des Reviews (v3.36.0); ältere Lesekopien: grün, wenn der Schritt erledigt ist */
+      const rs = rw ? rw.status : (am && am.a === 'gruen' ? 'closed' : '');
+      if (rs) kn.classList.add('r-' + rs);
+      kn.innerHTML = `<span class="vf-raute"></span>${rv ? `<span class="vm-ava${rv === ich ? ' ich' : ''}" style="--ava:${vmAvaFarbe(rv)}">${esc(kpKurz(rv))}</span>` : '<span class="vf-r">R</span>'}${b.werkzeug ? `<span class="vf-rt">${esc(b.werkzeug)}</span>` : ''}`;
+      kn.title = b.name + (rv ? ' · Reviewer: ' + rv : ' · Reviewer offen') + (rs ? ' · ' + ({ new:'wartet', started:'läuft', blocked:'blockiert', closed:'i.O.' })[rs] : '') + (rw && rw.ende ? ' · bis ' + kpDatum(rw.ende) : '') + '\ni.O. → weiter, n.i.O. → zurück in den Schritt';
+      if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
+      fl.appendChild(kn); return;
+    }
+    if (am) { kn.classList.add('amp-' + am.a); if (am.a !== 'leer') kn.style.setProperty('--kp-c', KP_FARBE[am.a]); if (am.verzug) kn.classList.add('verzug'); }
+    const ent = sx ? sx.entwickler || (sx.mitarbeiter || [])[0] : '';
+    kn.innerHTML = `${b.nr ? `<span class="vf-nr">${b.nr}</span>` : ''}
+      <span class="vf-kopf"><span class="vf-art">${esc(b.art)}</span><span class="vf-leute">${ent ? `<span class="vm-ava${ent === ich ? ' ich' : ''}" style="--ava:${vmAvaFarbe(ent)}" title="Entwicklung: ${esc(ent)}">${esc(kpKurz(ent))}</span>` : ''}</span></span>
+      <b>${esc(b.name)}</b>
+      ${(b.key && /^SWE/.test(b.key)) || (am && sx && sx.start) ? `<span class="vf-fuss">${b.key && /^SWE/.test(b.key) ? `<em class="vp-swe">${b.key}</em>` : ''}${am && sx && sx.start ? `<em class="vf-dat">${kpDatum(sx.start)}–${kpDatum(sx.ende)}</em>` : ''}</span>` : ''}`;
+    kn.title = (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
+    if (b.ext) { kn.type = 'button'; kn.dataset.ltg = b.ext; }
+    else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
+    fl.appendChild(kn);
+  });
+  feld.querySelectorAll('[data-vf-art]').forEach(k => k.addEventListener('click', () => { const aus = vfAus(), i = aus.indexOf(k.dataset.vfArt);
+    i >= 0 ? aus.splice(i, 1) : aus.push(k.dataset.vfArt); try { localStorage.setItem('wb-produktiv-ablauf-aus', JSON.stringify(aus)); } catch (e) {} vModellBauen(); }));
+  const rahmen = $('.vf-rahmen', feld);
+  const passen = () => { const fit = Math.min(1, rahmen.clientWidth / VF_W), z = UI_VF.zoom == null ? Math.max(fit, .6) : UI_VF.zoom;
+    fl.style.transform = `scale(${z})`; rahmen.style.height = Math.ceil(VF_H * z) + 'px'; fl.parentElement.dataset.z = z; };
+  feld.querySelectorAll('[data-z]').forEach(k => k.addEventListener('click', () => {
+    const d = +k.dataset.z, akt = +(fl.parentElement.dataset.z || 1);
+    UI_VF.zoom = d === 0 ? null : Math.min(1.4, Math.max(.4, akt + d * .15)); passen(); }));
+  requestAnimationFrame(passen);
+  if (!vpFluss.rs) { vpFluss.rs = true; window.addEventListener('resize', () => { const f = $('#vModell .vf'); if (f) { const r = $('.vf-rahmen', f), fl2 = $('.vf-flaeche', f);
+    const fit = Math.min(1, r.clientWidth / VF_W), z = UI_VF.zoom == null ? Math.max(fit, .6) : UI_VF.zoom; fl2.style.transform = `scale(${z})`; r.style.height = Math.ceil(VF_H * z) + 'px'; r.dataset.z = z; } }); }
 }
 
 /* ───────── Leitungen im V (17.11.2026) ─────────
@@ -3142,7 +3339,7 @@ function vmKachelHtml(x, tag, an){
   const fcs = Array.isArray(x.fcPlan) && x.fcPlan.length ? x.fcPlan : (x.fcs || []).map(n => ({ name:n, plan:'' }));
   const offen = KP_SCHRITTE.find(sx => { const am = kpAmpel(x.schritte && x.schritte[sx.k]).a; return am === 'rot' || am === 'gelb'; });
   const alleGruen = x.imV && KP_SCHRITTE.every(sx => { const am = kpAmpel(x.schritte && x.schritte[sx.k]).a; return am === 'gruen' || am === 'leer'; });
-  const schritt = !x.imV ? 'nicht im V' : offen ? (offen.k === 'EIN' || offen.k === 'ABS' ? offen.n : offen.k + ' · ' + offen.n) : alleGruen ? 'abgeschlossen' : '–';
+  const schritt = x.stand && x.stand.text ? x.stand.text : !x.imV ? 'nicht im V' : offen ? (offen.k === 'EIN' || offen.k === 'ABS' ? offen.n : offen.k + ' · ' + offen.n) : alleGruen ? 'abgeschlossen' : '–';
   const zeile = (k, v, d, tip) => `<div><dt>${k}</dt><dd title="${esc(tip || v)}">${v}</dd><dd class="d">${d ? vmDatum(d) : '–'}</dd></div>`;
   return `<${tag}${tag === 'button' ? ' type="button"' : ''} class="vm-kp-kachel${an ? ' an' : ''}" data-v-auftrag="${esc(x.id)}">
     <span class="kopf"><span class="id">${esc(x.id)}</span><span class="pk" title="Eingang · SWE.1–6 · Abschluss">${KP_SCHRITTE.map(sx => punkt(x.schritte && x.schritte[sx.k])).join('')}</span>${x.lcs ? `<span class="lcs">${esc(x.lcs)}</span>` : ''}</span>
@@ -3352,7 +3549,9 @@ function vmInspektor(){
   const slide = $('#s-produktiv'); if (!slide) return;
   const knoepfe = [...slide.querySelectorAll('[data-pv]')];
   const setzen = (art, merken) => {
-    const v = art === 'v';
+    /* Seit 06.12.2026 gibt es kein V mehr – eine gemerkte V-Ansicht öffnet den Ablauf */
+    if (art === 'v') art = 'ablauf';
+    const v = art === 'ablauf';
     if (v) vModellBauen();
     slide.classList.toggle('v-an', v);
     knoepfe.forEach(b => { const an = b.dataset.pv === art; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
@@ -3617,6 +3816,7 @@ function rollenDashBauen(){
     const naechst = KP_SCHRITTE.find(s => { const st = vA.schritte && vA.schritte[s.k]; return st && st.status !== 'closed' && (st.mitarbeiter || []).includes(ich); });
     vKarte = `<div class="rd-karte"><h3>${akt && akt.id === vA.id ? 'Aktiver Auftrag' : 'Mein Auftrag'} · V-Ampel</h3>
       <p class="rd-k">${esc(vA.id)} · ${esc(vA.titel)}</p><div class="rd-v">${knoepfe}</div>
+      ${vA.stand ? `<p class="rd-s rd-stand${vA.stand.ma === ich ? ' du' : ''}">Steht bei <b>${esc(vA.stand.text)}</b>${vA.stand.ma ? ' · dran: ' + esc(vA.stand.ma === ich ? 'du' : vA.stand.ma) : ''}</p>` : ''}
       <p class="rd-s">${naechst ? `Dein nächster Schritt: ${esc(naechst.k)} · ${esc(naechst.n)}` : 'Kein offener Schritt für dich.'}</p>
       <button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Im KapazitätenPlaner ↗</button></div>`;
   } else vKarte = rdKarte({ h:'Aktiver Auftrag', s:'<p class="rd-s">Kein Auftrag, an dem du beteiligt bist.</p>' });
@@ -3682,7 +3882,7 @@ function rdPo(d, heute){
       return `<i style="${kpFarbeVar(am.a)}${am.a === 'leer' ? '' : '--kp-r:transparent'}${am.verzug ? ';box-shadow:0 0 0 2px color-mix(in srgb,var(--red-ink) 45%,transparent)' : ''}"></i>`; }).join('');
     const e = kpEnde(a);
     return `<button type="button" class="rd-auf" data-rd-auftrag="${esc(a.id)}" title="Als aktiven Auftrag setzen"><span class="id">${esc(a.id)}</span><span class="t">${esc(a.titel)}</span>
-      <span class="kp-punkte" aria-hidden="true">${punkte}</span><span class="z">${e ? 'bis ' + kpDatum(e) : (a.imV ? '' : 'nicht im V')}</span></button>`; }).join('');
+      <span class="kp-punkte" aria-hidden="true">${punkte}</span><span class="z">${e ? 'bis ' + kpDatum(e) : (a.imV ? '' : 'nicht im V')}</span>${a.stand && a.stand.k ? `<span class="rd-stand-k" title="Stand: ${esc(a.stand.text)}${a.stand.ma ? ' · dran: ' + esc(a.stand.ma) : ''}">${esc(a.stand.k === 'EIN' || a.stand.k === 'ABS' ? a.stand.text.split(' · ')[0] : a.stand.k)}${a.stand.phase === 'review' ? ' · Review' : ''}</span>` : ''}</button>`; }).join('');
   const sp = rdJson('wb-kapazitaetenplaner-sprint');
   const teams = sp && Array.isArray(sp.teams) ? sp.teams : [];
   const teamBars = teams.map(t => { const p = t.kap ? Math.round(t.geplant / t.kap * 100) : 0;
