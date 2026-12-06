@@ -1038,6 +1038,78 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .kp-zeile .kp-ende{font:500 12px/1 var(--mono);color:var(--text-2)}
 .kp-punkte{display:inline-flex;gap:4px}
 .kp-punkte i{width:9px;height:9px;border-radius:50%;background:var(--kp-c,transparent);border:1px solid var(--kp-r,var(--line));display:block}
+/* ───────── Werkzeugkasten: Rollen-Dashboard (06.12.2026) ───────── */
+#gridMein .lw-gk{display:none!important}
+.lw-leiste[hidden]{display:none}
+.rd{padding:calc(92px + env(safe-area-inset-top)) 0 8px;display:flex;flex-direction:column;gap:22px}
+.rd-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.rd-av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 13px/1 var(--mono);color:#12171F;background:var(--teal)}
+.rd-av.po{background:var(--amber)}
+.rd-pille{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+  font:500 12px/1.2 var(--mono);color:var(--text-2);cursor:pointer}
+.rd-pille:hover{border-color:var(--line-hi);color:var(--text)}
+.rd-rollen{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 12px/1 var(--mono);color:var(--text-3)}
+.rd-rolle{padding:7px 11px;border-radius:999px;font:600 12px/1 var(--mono);color:#12171F;background:var(--amber)}
+.rd-satz{font-size:clamp(24px,2.8vw,36px);font-weight:700;font-variation-settings:'wdth' 112;letter-spacing:-.02em;line-height:1.15;margin:6px 0 0;color:var(--text)}
+.rd-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rd-karte{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;min-width:0;display:flex;flex-direction:column;gap:6px;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rd-karte.w2{grid-column:span 2}
+.rd-karte h3{margin:0;font-size:15px;font-weight:600}
+.rd-k{font:500 12px/1.3 var(--mono);color:var(--text-2);margin:0}
+.rd-g{font-size:30px;font-weight:700;font-variation-settings:'wdth' 108;line-height:1.1;margin:2px 0 0}
+.rd-g.rot{color:var(--red-ink)}.rd-g.amber{color:var(--amber-text,var(--amber))}
+.rd-s{font-size:13.5px;color:var(--text-2);line-height:1.5;margin:0}
+.rd-s.rot{color:var(--red-ink)}
+.rd-link{align-self:flex-start;margin-top:auto;padding:4px 0 0;border:0;background:none;color:var(--amber-text,var(--amber));font:500 13px/1.3 inherit;cursor:pointer}
+.rd-link:hover{text-decoration:underline}
+.rd-block{display:flex;flex-direction:column;gap:10px}
+.rd-block > .eyebrow{margin:0}
+.rd-block > .eyebrow small{font:inherit;text-transform:none;letter-spacing:0;color:var(--text-3);margin-left:6px}
+.rd-wis{display:flex;flex-direction:column;margin-top:6px}
+.rd-wi{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 74px 64px auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.rd-wi .id{font:500 12px/1.2 var(--mono);color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-wi .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-wi .z{font:500 12px/1 var(--mono);color:var(--text-2)}
+.rd-wi .z.rot{color:var(--red-ink)}
+.rd-wi button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--amber) 50%,transparent);background:transparent;color:var(--amber-text,var(--amber));
+  font:600 12px/1 var(--mono);cursor:pointer}
+.rd-wi button:hover{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.rd-v{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.rd-v button{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:600 11px/1 var(--mono);cursor:pointer;
+  background:var(--kp-c,transparent);color:#12171F;border:1.5px solid var(--kp-c,transparent)}
+.rd-v button.leer{border:1.5px dashed var(--line-strong,var(--line));color:var(--text-3)}
+.rd-v button.verzug{box-shadow:0 0 0 3px color-mix(in srgb,var(--red-ink) 35%,transparent)}
+.rd-bar{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.rd-bar span:nth-child(2){height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:block}
+.rd-bar span:nth-child(2) i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.rd-bar span:nth-child(2) i.warn{background:var(--amber)}.rd-bar span:nth-child(2) i.voll{background:#5BD39A}
+.rd-bar span:last-child{font:500 12px/1 var(--mono);color:var(--text-2)}
+.rd-auf{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);
+  font-size:14px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--text);text-align:left;cursor:pointer}
+.rd-auf .id{font:500 12px/1 var(--mono);color:var(--text-3)}
+.rd-auf .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-auf .z{font:500 12px/1 var(--mono);color:var(--text-2)}
+.rd-hinweis{margin:0;padding:16px 18px;border:1px dashed var(--line);border-radius:15px;color:var(--text-2);font-size:14px;line-height:1.5}
+.rd-legende{margin:0;font:500 11.5px/1.5 var(--mono);color:var(--text-3)}
+.rd-alle{margin:10px 0 28px;border-top:1px solid var(--line)}
+.rd-alle > summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;font-size:15px}
+.rd-alle > summary::-webkit-details-marker{display:none}
+.rd-alle > summary span{font:500 12px/1 var(--mono);color:var(--text-3)}
+.rd-alle > summary i{margin-left:auto;font-style:normal;color:var(--text-2);transition:transform var(--t-s)}
+.rd-alle[open] > summary i{transform:rotate(180deg)}
+.rd-alle #gridMein{padding-top:6px}
+@media (max-width:820px){
+  .rd-raster{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rd-karte{padding:14px}
+  .rd-g{font-size:24px}
+  .rd-wi{grid-template-columns:minmax(0,1fr) auto auto;row-gap:4px}
+  .rd-wi .id{grid-column:1/-1}
+  .rd-wi .z.rest{display:none}
+  .rd-auf{grid-template-columns:minmax(0,1fr) auto}
+  .rd-auf .id,.rd-auf .z{display:none}
+  .rd-rollen{margin-left:0;width:100%}
+}
 .kp-v-box{margin:6px 0 10px;padding:14px 16px 12px;border-radius:16px;border:1px solid var(--line-hi);background:var(--glass);overflow-x:auto}
 .kp-v-kopf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
 .kp-v-kopf h3{margin:0;font-size:15px}
@@ -1402,19 +1474,20 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
       </section>
       <section class="grid" id="gridPrivat" aria-label="Private Werkzeuge"></section>
     </div>
-    <div class="slide" id="s-mein" aria-label="Mein Werkzeugkasten">
-      <section class="hero">
-        <h1><span>Mein</span> <em>Werkzeugkasten.</em><span class="mein-i">
-          <button type="button" class="mein-i-btn" aria-label="Lizenz anzeigen" aria-describedby="meinInfo" aria-expanded="false">i</button>
-          <span class="mein-i-tip" id="meinInfo" role="tooltip"></span></span></h1>
-      </section>
-      <div class="lw-leiste" id="ordnenLeiste" hidden>
-        <span class="lw-hinweis" id="ordnenHinweis"><span class="mit-maus">Kacheln ziehen · Größe über das Kästchen oben rechts · Tastatur: Pfeile schieben, + / − Größe.</span><span class="mit-finger">Festhalten und schieben · Kästchen oben rechts ändert die Größe.</span></span>
-        <button type="button" class="lw-knopf" id="bereicheBtn" aria-pressed="false" hidden title="Kacheln nach Firma, Produktiv, Büro und Privat gruppieren">Bereiche</button>
-        <button type="button" class="lw-knopf" id="ordnenReset" hidden>Zurücksetzen</button>
-        <button type="button" class="lw-knopf" id="ordnenBtn" aria-pressed="false">Anordnen</button>
-      </div>
-      <section class="grid" id="gridMein" aria-label="Lizenzierte Werkzeuge"></section>
+    <div class="slide" id="s-mein" aria-label="Werkzeugkasten">
+      <!-- Seit 06.12.2026: Rollen-Dashboard statt Widget-Ansicht. Rolle aus der Anmeldung im KapazitätenPlaner. -->
+      <section class="rd" id="rollenDash" aria-label="Mein Dashboard" aria-live="polite"></section>
+      <details class="rd-alle" id="rdAlle">
+        <summary><b>Alle Werkzeuge</b><span id="rdAlleN"></span><i aria-hidden="true">▾</i></summary>
+        <span class="mein-i-tip" id="meinInfo" hidden></span>
+        <div class="lw-leiste" id="ordnenLeiste" hidden>
+          <span class="lw-hinweis" id="ordnenHinweis"><span class="mit-maus">Kacheln ziehen · Tastatur: Pfeile schieben.</span><span class="mit-finger">Festhalten und schieben.</span></span>
+          <button type="button" class="lw-knopf" id="bereicheBtn" aria-pressed="false" hidden title="Kacheln nach Firma, Produktiv, Büro und Privat gruppieren">Bereiche</button>
+          <button type="button" class="lw-knopf" id="ordnenReset" hidden>Zurücksetzen</button>
+          <button type="button" class="lw-knopf" id="ordnenBtn" aria-pressed="false">Anordnen</button>
+        </div>
+        <section class="grid" id="gridMein" aria-label="Lizenzierte Werkzeuge"></section>
+      </details>
     </div>
   </div>
 </main>
@@ -3459,6 +3532,203 @@ window.addEventListener('storage', e => {
 window.addEventListener('storage', e => { if (!e.key || e.key === 'wb-kapazitaetenplaner-auftraege' || e.key === 'wb-testcasemanager-data' || e.key === 'wb-anforderungsbuch-data' || e.key === 'wb-aktiver-auftrag') kpAufBauen(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kpAufBauen(); });
 
+/* ───────── Werkzeugkasten: Rollen-Dashboard (seit 06.12.2026) ─────────
+   Ersetzt die Widget-Ansicht. Die Rolle kommt aus der Anmeldung im
+   KapazitätenPlaner (Lesekopie ab v3.35.0: rollen, mitarbeiter, wis je Schritt).
+   Mehrere Rollen ergeben ein gemischtes Dashboard, die Blöcke stehen in der
+   Reihenfolge des V. SWE.3 erscheint bei dem, dem dort ein Workitem gehört –
+   Entwickler oder Kodierer. Gelesen wird nur, geschrieben nichts außer dem
+   aktiven Auftrag (wie in „Meine Aufträge“). */
+const RD_ROLLEN = { po:'Product Owner', entw:'Entwickler', kod:'Kodierer', test:'Tester' };
+const RD_ALLE_LS = 'wb-kasten-alle-offen';
+const rdJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const rdZahl = n => String(Math.round((Number(n) || 0) * 10) / 10).replace('.', ',');
+function rdOeffnen(id, el, tab){
+  if (current) return;
+  if (byId[id]) vmOeffnen(id, el, tab);
+  else if (byId['mein-' + id]) open('mein-' + id);
+}
+const rdKarte = (o) => `<div class="rd-karte${o.w2 ? ' w2' : ''}">${o.k ? `<p class="rd-k">${o.k}</p>` : ''}${o.h ? `<h3>${o.h}</h3>` : ''}`
+  + (o.g != null ? `<p class="rd-g${o.farbe ? ' ' + o.farbe : ''}">${o.g}</p>` : '') + (o.s || '')
+  + (o.ziel ? `<button type="button" class="rd-link" data-rd-ziel="${o.ziel}"${o.tab ? ` data-rd-tab="${o.tab}"` : ''}>${esc(o.zielTxt || 'Öffnen')} ↗</button>` : '') + '</div>';
+const rdBlock = (titel, zusatz, karten) => `<section class="rd-block"><p class="eyebrow">${titel}${zusatz ? `<small>${zusatz}</small>` : ''}</p><div class="rd-raster">${karten}</div></section>`;
+
+/* Meine Workitems: aus den V-Workitems der Lesekopie (wis je Schritt). Ältere
+   Planer-Stände ohne wis: je Schritt eine Zeile mit der Summe. */
+function rdMeineWis(d, ich){
+  const out = [];
+  d.auftraege.forEach(a => Object.keys(a.schritte || {}).forEach(k => {
+    const s = a.schritte[k];
+    if (Array.isArray(s.wis)) s.wis.forEach(w => { if (w.ma === ich && w.lcs !== 'closed') out.push({ id:w.id, k, a, rest:w.rest, ende:w.ende, start:w.start }); });
+    else if ((s.mitarbeiter || []).includes(ich) && s.status !== 'closed') out.push({ id:a.id + '-' + k.replace('.', ''), k, a, rest:s.rest, ende:s.ende, start:s.start });
+  }));
+  return out.sort((x, y) => String(x.ende || '9').localeCompare(String(y.ende || '9')));
+}
+/* Zuordnung je Schritt über alle meine Aufträge */
+const rdHatSchritt = (wis, ks) => wis.some(w => ks.indexOf(w.k) >= 0);
+function rdSumme(auftraege, fn){ return auftraege.reduce((s, a) => s + (fn(a) || 0), 0); }
+
+function rollenDashBauen(){
+  const box = $('#rollenDash'); if (!box) return;
+  const d = kpLesen();
+  const ich = (d && d.angemeldet) || '';
+  const rollen = (d && Array.isArray(d.rollen)) ? d.rollen.filter(r => RD_ROLLEN[r]) : [];
+  const akt = rdJson('wb-aktiver-auftrag');
+  const heute = kpHeute();
+  const datum = new Date().toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit' });
+  const kw = (() => { const t = new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
+    const j = new Date(t.getFullYear(), 0, 4); return 1 + Math.round(((t - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7); })();
+
+  const kopf = `<div class="rd-kopf">
+      ${ich ? `<span class="rd-av${rollen.includes('po') ? ' po' : ''}" title="${esc(ich)}">${esc(kpKurz(ich))}</span>` : ''}
+      ${akt && akt.id ? `<button type="button" class="rd-pille" data-rd-ziel="kapazitaetenplaner" title="Aktiver Auftrag – im KapazitätenPlaner öffnen">aktiv · ${esc(akt.id)}${akt.titel ? ' ' + esc(akt.titel) : ''}</button>` : ''}
+      <span class="rd-rollen">${ich ? (rollen.length ? 'Rollen laut KapazitätenPlaner:' + rollen.map(r => `<span class="rd-rolle">${RD_ROLLEN[r]}</span>`).join('') : 'keine Rolle zugewiesen') : ''}</span>
+    </div>`;
+  const kopfzeile = t => `<div><p class="eyebrow">${esc(datum)} · KW ${kw}${ich ? ' · ' + esc(ich) : ''}</p><h1 class="rd-satz">${t}</h1></div>`;
+
+  if (!d) { box.innerHTML = kopf + kopfzeile('Noch kein Stand aus dem KapazitätenPlaner.')
+      + `<p class="rd-hinweis">Das Dashboard liest den KapazitätenPlaner. Öffne ihn einmal und melde dich mit deinem Namen an – dann stehen hier deine Workitems und die Blöcke deiner Rolle.</p>`; rdBinden(box); return; }
+  if (!ich) { box.innerHTML = kopf + kopfzeile('Wer bist du?')
+      + `<p class="rd-hinweis">Im KapazitätenPlaner anmelden (Name in der Startabfrage) – die Rolle hängt am Mitarbeiter.</p>`; rdBinden(box); return; }
+
+  const meine = kpMeine(d);
+  const wis = rdMeineWis(d, ich);
+  const spaet = wis.filter(w => w.ende && w.ende < heute).length;
+  const satz = !rollen.length ? 'Keine Rolle zugewiesen – frag den Product Owner.'
+    : wis.length ? `${wis.length === 1 ? 'Ein Workitem wartet' : wis.length + ' Workitems warten'} auf dich${spaet ? ` – ${spaet === 1 ? 'eins ist' : spaet + ' sind'} über dem Plandatum.` : '.'}`
+    : 'Keine offenen Workitems – der Rest läuft.';
+
+  /* Gemeinsam: Meine Workitems + V-Ampel des aktiven (sonst ersten eigenen) Auftrags */
+  const wiZeilen = wis.slice(0, 8).map(w => `<div class="rd-wi"><span class="id" title="${esc(w.id)}">${esc(w.id)}</span>
+      <span class="t" title="${esc(w.a.titel)}">${esc(w.k)} · ${esc(w.a.titel)}</span>
+      <span class="z rest">Rest ${rdZahl(w.rest)} h</span>
+      <span class="z${w.ende && w.ende < heute ? ' rot' : ''}">${w.ende ? kpDatum(w.ende) : '–'}</span>
+      <button type="button" data-rd-buchen="${esc(w.id)}" title="Zeiterfassung öffnen – die Workitem-ID wird kopiert">Buchen</button></div>`).join('');
+  const wiKarte = `<div class="rd-karte w2"><h3>Meine Workitems <span class="rd-k" style="display:inline">· ${wis.length} offen${rollen.length > 1 ? ' · ' + rollen.length + ' Rollen gemischt' : ''}</span></h3>
+      ${wis.length ? `<div class="rd-wis">${wiZeilen}</div>${wis.length > 8 ? `<p class="rd-s">… und ${wis.length - 8} weitere</p>` : ''}` : '<p class="rd-s">Nichts offen.</p>'}
+      ${wis.length ? `<button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Im KapazitätenPlaner ↗</button>` : ''}</div>`;
+  const vA = (akt && akt.id && d.auftraege.find(a => a.id === akt.id)) || meine[0];
+  let vKarte = '';
+  if (vA) {
+    const knoepfe = KP_SCHRITTE.map(s => { const st = vA.schritte && vA.schritte[s.k], am = kpAmpel(st);
+      const kurz = s.k === 'EIN' ? 'E' : s.k === 'ABS' ? 'A' : s.k.slice(-1);
+      return `<button type="button" class="${am.a === 'leer' ? 'leer' : ''}${am.verzug ? ' verzug' : ''}" style="${kpFarbeVar(am.a)}" data-rd-ziel="${s.id}"${s.tab ? ` data-rd-tab="${s.tab}"` : ''}
+        title="${esc((s.k === 'EIN' || s.k === 'ABS' ? s.n : s.k + ' · ' + s.n) + ': ' + KP_TEXT[am.a] + (am.verzug ? ' – laut Plan überfällig' : '') + (st ? ' · ' + st.mitarbeiter.join(', ') : ''))}">${kurz}</button>`; }).join('');
+    const naechst = KP_SCHRITTE.find(s => { const st = vA.schritte && vA.schritte[s.k]; return st && st.status !== 'closed' && (st.mitarbeiter || []).includes(ich); });
+    vKarte = `<div class="rd-karte"><h3>${akt && akt.id === vA.id ? 'Aktiver Auftrag' : 'Mein Auftrag'} · V-Ampel</h3>
+      <p class="rd-k">${esc(vA.id)} · ${esc(vA.titel)}</p><div class="rd-v">${knoepfe}</div>
+      <p class="rd-s">${naechst ? `Dein nächster Schritt: ${esc(naechst.k)} · ${esc(naechst.n)}` : 'Kein offener Schritt für dich.'}</p>
+      <button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Im KapazitätenPlaner ↗</button></div>`;
+  } else vKarte = rdKarte({ h:'Aktiver Auftrag', s:'<p class="rd-s">Kein Auftrag, an dem du beteiligt bist.</p>' });
+
+  let html = kopf + kopfzeile(satz) + `<div class="rd-raster">${wiKarte}${vKarte}</div>`;
+  const fuer = rollen.includes('po') ? d.auftraege : meine;
+
+  /* Product Owner – über dem V */
+  if (rollen.includes('po')) html += rdPo(d, heute);
+
+  /* Entwickler · SWE.1–2 */
+  if (rollen.includes('entw')) {
+    const ab = rdJson('wb-anforderungsbuch-data'), abA = (ab && ab.auftraege) || {};
+    const l1offen = rdSumme(meine, a => (abA[a.id] && abA[a.id].l1 || []).filter(x => x.formuliert === false).length);
+    const n = { 2:0, 3:0, 4:0 }; meine.forEach(a => { const x = kpAnf(a.id); if (x) [2,3,4].forEach(e => { n[e] += x.n[e]; }); });
+    const w12 = wis.filter(w => w.k === 'SWE.1' || w.k === 'SWE.2');
+    html += rdBlock('Entwickler · SWE.1–2', '', rdKarte({ k:'L1 noch formulieren', g:l1offen, farbe:l1offen ? 'amber' : '', ziel:'anforderungsbuch', zielTxt:'Anforderungsbuch' })
+      + rdKarte({ k:'Anforderungen meiner Aufträge', g:`${n[2]} · ${n[3]} · ${n[4]}`, s:'<p class="rd-s">L2 · L3 · L4 – Lücken im Anforderungsbuch</p>' })
+      + rdKarte({ k:'SWE.1–2 offen', g:w12.length, s:`<p class="rd-s">Rest ${rdZahl(w12.reduce((s, w) => s + (+w.rest || 0), 0))} h</p>`, ziel:'schaltplan', zielTxt:'Schaltplan' }));
+  }
+  /* SWE.3 – bei dem, dem der Schritt gehört (Entwickler oder Kodierer) */
+  if (rdHatSchritt(wis, ['SWE.3']) || meine.some(a => a.schritte && a.schritte['SWE.3'] && (a.schritte['SWE.3'].mitarbeiter || []).includes(ich) && a.schritte['SWE.3'].status !== 'closed')) {
+    const fe = rdJson('wb-funktionsentwurf-stand');
+    const feMein = fe && fe.auftrag && meine.some(a => a.id === fe.auftrag);
+    const w3 = wis.filter(w => w.k === 'SWE.3');
+    html += rdBlock('Funktionsentwurf · SWE.3', '– weil dir zugeordnet',
+      rdKarte({ k:'Funktionen geändert', g:feMein && Array.isArray(fe.geaendert) ? fe.geaendert.length : '–', s:feMein ? `<p class="rd-s">${esc(fe.auftrag)}</p>` : '<p class="rd-s">Funktionsentwurf noch nicht für deinen Auftrag aktiv</p>', ziel:'funktionsentwurf', zielTxt:'Funktionsentwurf' })
+      + rdKarte({ k:'SWE.3 offen', g:w3.length, s:`<p class="rd-s">Rest ${rdZahl(w3.reduce((s, w) => s + (+w.rest || 0), 0))} h</p>` })
+      + rdKarte({ k:'Ablage', s:'<p class="rd-s">Patch und geänderte Dateien gehen nach <span class="rd-k" style="display:inline">03_Funktionen/</span></p>' }));
+  }
+  /* Kodierer · SWE.4 */
+  if (rollen.includes('kod')) {
+    const z = { n:0, ok:0, f:0 }; meine.forEach(a => { const T = kpTests(a.id); if (T && T.je) { z.n += T.kom.n; z.ok += T.kom.ok; z.f += T.kom.f; } });
+    const w4 = wis.filter(w => w.k === 'SWE.4');
+    html += rdBlock('Kodierer · SWE.4', '', rdKarte({ k:'Review / Unit-Test offen', g:w4.length, s:`<p class="rd-s">Rest ${rdZahl(w4.reduce((s, w) => s + (+w.rest || 0), 0))} h</p>`, ziel:'codecompare', zielTxt:'CodeCompare' })
+      + rdKarte({ k:'Unit-Tests gegen L4', g:z.n ? z.ok + ' / ' + z.n : '–', s:z.f ? `<p class="rd-s rot">${z.f} fehlgeschlagen</p>` : '<p class="rd-s">Tests auf die L4 meiner Aufträge</p>', ziel:'testcasemanager', tab:'komponente', zielTxt:'TestcaseManager' })
+      + rdKarte({ k:'Meine Aufträge in SWE.4', g:meine.filter(a => a.schritte && a.schritte['SWE.4'] && a.schritte['SWE.4'].status !== 'closed').length }));
+  }
+  /* Tester · SWE.5–6 */
+  if (rollen.includes('test')) {
+    const z = { cl:{n:0,ok:0,f:0}, sys:{n:0,ok:0,f:0}, kom:{n:0,ok:0,f:0} };
+    meine.forEach(a => { const T = kpTests(a.id); if (T && T.je) ['kom','cl','sys'].forEach(e => { z[e].n += T[e].n; z[e].ok += T[e].ok; z[e].f += T[e].f; }); });
+    const bar = (t, x) => { const p = x.n ? Math.round(x.ok / x.n * 100) : 0;
+      return `<div class="rd-bar"><span>${t}</span><span><i class="${x.ok === x.n && x.n ? 'voll' : 'warn'}" style="width:${p}%"></i></span><span>${x.n ? x.ok + ' / ' + x.n : '–'}${x.f ? ' · ' + x.f + '✗' : ''}</span></div>`; };
+    const rel = []; meine.forEach(a => { (a.fcPlan || []).forEach(f => rel.push([f.name, f.plan])); if (a.bc) rel.push([a.bc, String(a.bcPlan || '').slice(0, 10)]); });
+    const relU = [...new Map(rel.map(r => [r[0], r])).values()].sort((x, y) => String(x[1] || '9').localeCompare(String(y[1] || '9'))).slice(0, 4);
+    html += rdBlock('Tester · SWE.5–6', '', `<div class="rd-karte w2"><p class="rd-k">Bestanden je Ebene · meine Aufträge</p>${bar('L2 Systemtest', z.sys)}${bar('L3 Clustertest', z.cl)}${bar('L4 Komponententest', z.kom)}
+        <button type="button" class="rd-link" data-rd-ziel="testcasemanager" data-rd-tab="matrix">TestcaseManager ↗</button></div>`
+      + rdKarte({ k:'Releases', s:relU.length ? `<p class="rd-s">${relU.map(r => esc(r[0]) + (r[1] ? ' · ' + kpDatum(r[1]) : '')).join('<br>')}</p>` : '<p class="rd-s">Keine Releases an meinen Aufträgen.</p>' }));
+  }
+  if (!rollen.length) html += `<p class="rd-hinweis">Rollen vergibt der Product Owner im KapazitätenPlaner unter Mitarbeiter (erweiterte Ansicht).</p>`;
+  box.innerHTML = html;
+  rdBinden(box);
+}
+
+function rdPo(d, heute){
+  const im = d.auftraege.filter(a => a.imV);
+  const verzug = im.filter(a => KP_SCHRITTE.some(s => kpAmpel(a.schritte && a.schritte[s.k]).verzug)).length;
+  const ohne = im.reduce((n, a) => n + ['SWE.1','SWE.2','SWE.3','SWE.4','SWE.5','SWE.6'].filter(k => !(a.schritte && a.schritte[k])).length, 0);
+  const nichtV = d.auftraege.length - im.length;
+  const zeilen = d.auftraege.slice().sort((a, b) => (b.imV - a.imV) || String(kpEnde(a) || '9').localeCompare(String(kpEnde(b) || '9'))).slice(0, 8).map(a => {
+    const punkte = KP_SCHRITTE.map(s => { const am = kpAmpel(a.schritte && a.schritte[s.k]);
+      return `<i style="${kpFarbeVar(am.a)}${am.a === 'leer' ? '' : '--kp-r:transparent'}${am.verzug ? ';box-shadow:0 0 0 2px color-mix(in srgb,var(--red-ink) 45%,transparent)' : ''}"></i>`; }).join('');
+    const e = kpEnde(a);
+    return `<button type="button" class="rd-auf" data-rd-auftrag="${esc(a.id)}" title="Als aktiven Auftrag setzen"><span class="id">${esc(a.id)}</span><span class="t">${esc(a.titel)}</span>
+      <span class="kp-punkte" aria-hidden="true">${punkte}</span><span class="z">${e ? 'bis ' + kpDatum(e) : (a.imV ? '' : 'nicht im V')}</span></button>`; }).join('');
+  const sp = rdJson('wb-kapazitaetenplaner-sprint');
+  const teams = sp && Array.isArray(sp.teams) ? sp.teams : [];
+  const teamBars = teams.map(t => { const p = t.kap ? Math.round(t.geplant / t.kap * 100) : 0;
+    return `<div class="rd-bar"><span>${esc(t.team || '–')}</span><span><i class="${p > 90 || t.ueber ? 'warn' : ''}" style="width:${Math.min(100, p)}%"></i></span><span>${rdZahl(t.geplant)} / ${rdZahl(t.kap)} h</span></div>`; }).join('');
+  const ueber = teams.reduce((n, t) => n + (t.ueber || 0), 0);
+  const ab = rdJson('wb-anforderungsbuch-data'), abA = (ab && ab.auftraege) || {};
+  const l1offen = Object.keys(abA).reduce((n, k) => n + (abA[k].l1 || []).filter(x => x.formuliert === false).length, 0);
+  const tc = rdJson('wb-testcasemanager-data'), fail = tc && Array.isArray(tc.tests) ? tc.tests.filter(t => t.res === 'fail').length : 0;
+  const bc = rdJson('wb-kapa-bc'), bcs = bc && Array.isArray(bc.bcs) ? bc.bcs.filter(b => b.ziel && b.ziel >= heute).sort((x, y) => x.ziel.localeCompare(y.ziel)) : [];
+  const naechstBc = bcs[0];
+  return rdBlock('Product Owner · über dem V', '',
+      rdKarte({ k:'Aufträge im V', g:im.length, s:nichtV ? `<p class="rd-s">${nichtV} noch nicht im V</p>` : '' })
+    + rdKarte({ k:'Start überschritten', g:verzug, farbe:verzug ? 'rot' : '' })
+    + rdKarte({ k:'Schritte ohne Zuordnung', g:ohne, farbe:ohne ? 'amber' : '', ziel:'kapazitaetenplaner', zielTxt:'Zuordnen' }))
+    + `<div class="rd-raster"><div class="rd-karte w2"><h3>Aufträge im V</h3><div class="rd-wis">${zeilen || '<p class="rd-s">Keine Aufträge.</p>'}</div>
+        <p class="rd-legende">grün erledigt · gelb in Bearbeitung · rot eingeplant, nicht begonnen (Ring = Start überschritten) · leer niemand zugeordnet</p></div>
+      <div class="rd-karte"><h3>Kapazität je Team${sp && sp.sprint ? ' · Sprint ' + esc(String(sp.sprint.nr)) : ''}</h3>${teamBars || '<p class="rd-s">Noch keine Sprints im KapazitätenPlaner.</p>'}
+        ${ueber ? `<p class="rd-s rot">${ueber} ${ueber === 1 ? 'Person' : 'Personen'} über Kapazität</p>` : ''}
+        <button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Forecast im KapazitätenPlaner ↗</button></div></div>`
+    + `<div class="rd-raster">${rdKarte({ k:'L1 unformuliert · alle Aufträge', g:l1offen, farbe:l1offen ? 'amber' : '', ziel:'anforderungsbuch', zielTxt:'Anforderungsbuch' })}
+      ${rdKarte({ k:'Tests fehlgeschlagen', g:fail, farbe:fail ? 'rot' : '', ziel:'testcasemanager', tab:'matrix', zielTxt:'TestcaseManager' })}
+      ${rdKarte({ k:'Nächstes Release', s:naechstBc ? `<p class="rd-s">${esc(naechstBc.name)} · ${kpDatum(naechstBc.ziel)}${naechstBc.prognose ? '<br>Prognose ' + kpDatum(naechstBc.prognose) : ''}</p>` : '<p class="rd-s">Kein geplantes BC-Release.</p>', ziel:'contribution', zielTxt:'Contribution Dialog' })}</div>`;
+}
+
+function rdBinden(box){
+  box.querySelectorAll('[data-rd-ziel]').forEach(b => b.addEventListener('click', () => rdOeffnen(b.dataset.rdZiel, b, b.dataset.rdTab)));
+  box.querySelectorAll('[data-rd-buchen]').forEach(b => b.addEventListener('click', () => {
+    try { navigator.clipboard.writeText(b.dataset.rdBuchen); } catch (e) {}
+    rdOeffnen('zeiterfassung', b); }));
+  box.querySelectorAll('[data-rd-auftrag]').forEach(b => b.addEventListener('click', () => {
+    const d = kpLesen(), a = d && d.auftraege.find(x => x.id === b.dataset.rdAuftrag); if (!a) return;
+    try { localStorage.setItem('wb-aktiver-auftrag', JSON.stringify({ id:a.id, titel:a.titel, bc:a.bc || '', ordner:a.ordner && a.ordner.name ? a.ordner : null, von:'kontor', gesetzt:new Date().toISOString() })); } catch (e) {}
+    rollenDashBauen(); try { kpAufBauen(); } catch (e) {} }));
+}
+function rdAlleZahl(){ const n = $('#rdAlleN'); if (n) n.textContent = MEIN.length ? '· ' + MEIN.length + (MEIN.length === 1 ? ' Werkzeug' : ' Werkzeuge') : ''; }
+{
+  const alle = $('#rdAlle');
+  if (alle) {
+    try { alle.open = localStorage.getItem(RD_ALLE_LS) === '1' || location.hash.slice(1).startsWith('mein-'); } catch (e) {}
+    alle.addEventListener('toggle', () => { try { localStorage.setItem(RD_ALLE_LS, alle.open ? '1' : '0'); } catch (e) {} });
+  }
+}
+rollenDashBauen();
+window.addEventListener('storage', e => { if (!e.key || /^wb-(kapazitaetenplaner-|testcasemanager-data|anforderungsbuch-data|aktiver-auftrag|funktionsentwurf-stand|kapa-bc)/.test(e.key)) rollenDashBauen(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rollenDashBauen(); });
+
 /* ───────── Mein Werkzeugkasten ─────────
    Seit 12.11.2026. Zeigt nur die Werkzeuge, die die Lizenz auf diesem Gerät
    freischaltet (localStorage `wb-lizenz`, siehe lizenz.md). Geprüft wird wie in
@@ -3626,8 +3896,7 @@ function meinKacheln({ p, grund }){
   MEIN_ALLE = KATALOG.filter(w => alle || ids.has(w.id));
   const nWz = MEIN_ALLE.length;
   /* Überblick-Widgets vorne – nur, wenn die Lizenz ihre Quellen nennt. */
-  const freiK = lizenzIds(p);
-  MEIN_ALLE = KOMBI.filter(w => nWz && kombiFrei(w, freiK)).concat(MEIN_ALLE);
+  /* 06.12.2026: Überblick-Widgets entfallen – der Werkzeugkasten zeigt das Rollen-Dashboard. */
   const aus = kastenAus();
   MEIN = MEIN_ALLE.filter(w => aus.indexOf(w.id) < 0).map(w => Object.assign({}, w, {
     id:'mein-' + w.id, tag: abgelaufen ? 'nur lesen' : (w.id === 'belegbuch-privat' ? 'Privat · ' + w.tag : w.tag),
@@ -3649,6 +3918,7 @@ function meinKacheln({ p, grund }){
     return;
   }
   meinTiles = kastenBauen(MEIN, g);
+  rdAlleZahl();
   document.getElementById('ordnenLeiste').hidden = MEIN.length < 2;
   if (abgelaufen) meinTiles.forEach(t => t.el.classList.add('nurlesen'));
   zahlenZeigen();
@@ -4156,12 +4426,11 @@ const GROESSE_LS = 'wb-kontor-kasten-groesse', BEREICHE_LS = 'wb-kontor-kasten-b
 const GROESSEN = ['S','M','L','XL'];
 function groessen(){ try { const o = JSON.parse(store.get(GROESSE_LS) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
 function groesseVon(t, d){
-  const g = groessen()[basisId(t)];
-  if (GROESSEN.indexOf(g) >= 0) return g;
-  const L = LIVE[basisId(t)];
-  return d ? (L && L.breit ? 'L' : 'M') : 'S';
+  /* 06.12.2026: unter „Alle Werkzeuge“ stehen nur kompakte Kacheln – die Inhalte zeigt das Rollen-Dashboard. */
+  return 'S';
 }
-const nachBereichen = () => store.get(BEREICHE_LS) === '1';
+/* 06.12.2026: nach Bereichen ist die Voreinstellung */
+const nachBereichen = () => store.get(BEREICHE_LS) !== '0';
 
 function kachelNeu(t){
   const L = LIVE[basisId(t)];
@@ -4969,11 +5238,13 @@ function ziehenEnde(){
 
 let meinNachholen = false;
 {
-  const huelle = document.querySelector('.mein-i'), knopf = huelle.querySelector('.mein-i-btn');
+  const huelle = document.querySelector('.mein-i'), knopf = huelle && huelle.querySelector('.mein-i-btn');
+  if (huelle && knopf) {
   const zeigen = auf => { huelle.classList.toggle('offen', auf); knopf.setAttribute('aria-expanded', String(auf)); };
   knopf.addEventListener('click', e => { e.stopPropagation(); zeigen(!huelle.classList.contains('offen')); });
   document.addEventListener('click', e => { if (!e.target.closest('.mein-i')) zeigen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') zeigen(false); });
+  }
 }
 addEventListener('storage', e => { if (!e.key || e.key === LIZ_LS) meinBauen(); });
 
