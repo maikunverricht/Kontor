@@ -527,14 +527,44 @@ a.tile{color:inherit;text-decoration:none}
 .liz-ein textarea{width:100%;min-height:74px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:var(--void);color:var(--text);
   padding:10px 12px;font:12px/1.5 var(--mono);box-sizing:border-box}
 .liz-ein textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
-/* Einstellungen (seit 07.12.2026): Sicherungsordner */
-.ei-titel{margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3)}
-.liz-stat.warn{color:var(--amber)}
-.ei-knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ei-schritte{margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--text-2);line-height:1.55}
+/* Einstellungen (seit 07.12.2026) im Stil von „Meine Firma“: Bühne mit Satz, Chips und Ring,
+   darunter Glas-Kacheln. Der Ring zeigt, wie frisch die letzte Sicherung ist: voll = heute,
+   leer nach 30 Tagen; türkis bis 7 Tage, bernstein bis 30, rot danach. */
+dialog.bus-dlg.ei-dlg{max-width:min(800px,94vw)}
+.ei-buehne{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center}
+.ei-buehne .fa-lead{font-size:clamp(22px,2.6vw,30px);margin:14px 0 18px;max-width:19ch}
+.fa-chip.still{cursor:default}.fa-chip.still:hover{transform:none;background:color-mix(in srgb,var(--c) 13%,transparent)}
+.fa-chip.grau{--c:var(--text-3)}
+.fa-orb.ei-orb{--c:var(--text-3);width:232px;cursor:default}
+.ei-orb.ok{--c:var(--teal)}.ei-orb.warn{--c:var(--amber)}.ei-orb.rot{--c:var(--red-ink)}
+.fa-orb.ei-orb::before{background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 62%)}
+.ei-orb .fa-ring{background:conic-gradient(var(--c) 0deg,var(--c) calc(var(--p)*360deg),color-mix(in srgb,var(--text-3) 18%,transparent) calc(var(--p)*360deg + .5deg))}
+.ei-orb .fa-kopf i{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent),0 0 18px 4px color-mix(in srgb,var(--c) 60%,transparent)}
+.ei-orb .fa-skala{inset:17px}
+.ei-orb .fa-scheibe{inset:26px}
+.ei-orb .fa-orb-in{padding:0 20px}
+.ei-orb .fa-zustand{color:var(--c)}.ei-orb .fa-zustand i{background:var(--c)}
+.ei-orb .fa-zeit{font-size:40px}
+.ei-orb .fa-seit{font-size:12.5px;margin-bottom:10px}
+.ei-orb .fa-orb-knopf{height:38px;padding:0 16px;font-size:14px}
+.ei-kacheln{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:24px}
+.fa-k.ei-k{grid-row:auto;cursor:default;padding:16px 16px 15px;border-radius:20px}
+.fa-k.ei-k:hover{--ty:0px;border-color:var(--glass-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow)}
+.fa-k.ei-k::after{display:none}
+.fa-k.ei-k:hover::before{opacity:.7}
+.ei-k.tuerkis{--c:var(--teal)}
+.ei-k .fa-ic{width:40px;height:40px;border-radius:12px}.ei-k .fa-ic svg{width:20px;height:20px}
+.ei-k .fa-nm b{white-space:normal;overflow-wrap:anywhere}
+.ei-text{position:relative;margin:12px 0 0;font-size:13px;color:var(--text-2);line-height:1.5}
+.ei-knoepfe{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.ei-schritte{position:relative;margin:12px 0 0;padding-left:20px;font-size:13px;color:var(--text-2);line-height:1.5}
 .ei-schritte li{margin:4px 0}
-#eiOrt{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--void);color:var(--text);padding:10px 12px;font:14px/1.4 var(--mono);box-sizing:border-box}
+#eiOrt{position:relative;width:100%;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--void);color:var(--text);padding:10px 12px;font:14px/1.4 var(--mono);box-sizing:border-box}
 #eiOrt:focus{outline:2px solid var(--amber);outline-offset:1px}
+@media (max-width:640px){
+  .ei-buehne,.ei-kacheln{grid-template-columns:1fr}
+  .ei-buehne .fa-lead{max-width:none}
+}
 .sheet footer{padding-bottom:13px!important}
 .liz-msg{min-height:20px;margin:8px 0 0;font-size:13px}
 .liz-msg.ok{color:var(--teal-text,var(--teal))}.liz-msg.rot{color:var(--red-ink,#E8646E)}
@@ -1870,13 +1900,10 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
     <button class="pill primary" type="button" id="lizOk">Prüfen und übernehmen</button>
   </footer>
 </div></dialog>
-<dialog class="bus-dlg" id="dlgEinst" aria-labelledby="einstTitel"><div class="sheet">
+<dialog class="bus-dlg ei-dlg" id="dlgEinst" aria-labelledby="einstTitel"><div class="sheet">
   <header><h3 id="einstTitel">Einstellungen</h3>
     <button class="pill icon-btn" type="button" id="einstZu" aria-label="Schließen">✕</button></header>
   <div class="body" id="einstBody"></div>
-  <footer>
-    <button class="pill primary" type="button" id="einstSichern">Jetzt sichern</button>
-  </footer>
 </div></dialog>
 <dialog class="bus-dlg ia-dlg" id="dlgIa" aria-labelledby="iaTitel"><div class="sheet">
   <header><h3 id="iaTitel">Impact-Analyse</h3>
@@ -2950,35 +2977,62 @@ const SG_ORT_LS = 'wb-kontor-sicherungsort';
 const istFirefox = /Firefox\//.test(navigator.userAgent);
 const zeitDe = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE') + ', ' + d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }); };
 async function einstFuellen(){
-  const zeile = (k, v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
-  const zuletzt = store.get(GESICHERT_LS);
-  const wann = zuletzt ? zeitDe(zuletzt) + ' · ' + seitText(tageSeit(zuletzt)) : 'noch nie';
-  const dateien = 'kontor-aktuell.json und je Tag eine Datei in „Sicherungen“';
-  let html = '<p class="ei-titel">Sicherung</p>';
+  const zuletzt = store.get(GESICHERT_LS), n = tageSeit(zuletzt);
+  const d = zuletzt ? new Date(zuletzt) : null;
+  const uhr = d && !isNaN(d) ? d.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) : '';
+  /* Ring: Frische der letzten Sicherung – voll heute, leer nach 30 Tagen. */
+  const p = n == null ? 0 : Math.max(.04, 1 - n / 30);
+  const ton = n == null ? '' : n <= 7 ? 'ok' : n <= 30 ? 'warn' : 'rot';
+  const zustand = n == null ? 'Noch nie' : n <= 7 ? 'Gesichert' : n <= 30 ? 'Fällig' : 'Überfällig';
+  const gross = n == null ? '–' : n < 1 ? esc(uhr) : n + '<small> ' + (n === 1 ? 'Tag' : 'Tage') + '</small>';
+  const unter = n == null ? 'noch keine Sicherung' : n < 1 ? 'heute gesichert' : 'seit der letzten Sicherung';
+  const chip = (t, art, w) => w ? '<button type="button" class="fa-chip ' + (art || '') + '" data-ei="' + w + '"><i></i><span>' + t + '</span></button>'
+                                : '<span class="fa-chip still ' + (art || '') + '"><i></i><span>' + t + '</span></span>';
+  const kachel = (art, zeichen, klein, gross2, inhalt) => '<div class="fa-k ei-k ' + art + '"><div class="fa-kk"><span class="fa-ic">' + SVG(zeichen) + '</span>'
+    + '<div class="fa-nm"><small>' + klein + '</small><b>' + gross2 + '</b></div></div>' + inhalt + '</div>';
+  const ORDNER = '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>';
+  const DATEI = '<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>';
+  const LADEN = '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>';
+  const ZETTEL = '<path d="M12 20h8M16.4 4.1a2 2 0 0 1 2.9 2.9L8 18.3l-4 1 1-4z"/>';
+  let satz, chips = '', kacheln = '';
   if (sgKann()) {
-    const h = await sgHandle();
-    let p = 'ohne';
-    if (h) { try { p = await h.queryPermission({ mode:'readwrite' }); } catch (e) { p = 'prompt'; } }
-    const st = !h ? ['nein', 'kein Ordner'] : p === 'granted' ? ['ok', 'verbunden'] : p === 'denied' ? ['rot', 'kein Zugriff'] : ['warn', 'fragt beim Sichern'];
-    html += '<div class="liz-kopf"><b>' + (h ? 'Sicherungsordner „' + esc(h.name) + '“' : 'Noch kein Sicherungsordner') + '</b><span class="liz-stat ' + st[0] + '">' + st[1] + '</span></div>'
-      + '<dl class="kv">' + zeile('Dateien', dateien) + zeile('Zuletzt gesichert', wann) + '</dl>'
-      + '<div class="ei-knoepfe"><button class="pill" type="button" data-ei="waehlen">' + (h ? 'Ordner wechseln …' : 'Ordner wählen …') + '</button>'
-      + (h && p !== 'granted' ? '<button class="pill" type="button" data-ei="erlauben">Zugriff erlauben</button>' : '')
-      + (h ? '<button class="pill" type="button" data-ei="vergessen">Ordner vergessen</button>' : '') + '</div>'
-      + '<p class="hinweis">Der Browser zeigt nur den Namen des Ordners, nicht den Pfad. Ein Ordner in OneDrive oder iCloud Drive legt die Sicherung gleich in die Cloud.'
-      + (h && p !== 'granted' ? ' Nach einem Neustart fragt der Browser beim ersten Sichern einmal nach dem Zugriff.' : '') + '</p>';
+    const h = await sgHandle(), name = h ? esc(h.name) : '';
+    let z = 'ohne';
+    if (h) { try { z = await h.queryPermission({ mode:'readwrite' }); } catch (e) { z = 'prompt'; } }
+    satz = !h ? '<b>Noch kein Sicherungsordner</b> – wähle einen, dann sichert ein Klick alles dorthin.'
+      : n == null ? '<b>Ordner „' + name + '“ ist bereit</b> – sichere jetzt den ersten Stand.'
+      : n < 1 ? '<b>Heute um ' + esc(uhr) + ' gesichert</b> – in „' + name + '“, samt Tagesdatei.'
+      : n <= 7 ? '<b>' + (n === 1 ? 'Gestern' : 'Vor ' + n + ' Tagen') + ' gesichert</b> – in „' + name + '“.'
+      : '<b>Seit ' + n + ' Tagen keine Sicherung</b> – sichere jetzt, damit nichts verloren geht.';
+    chips = !h ? chip('Ordner wählen …', '', 'waehlen')
+      : chip('Ordner <b>' + name + '</b>', 'tuerkis')
+        + (z === 'granted' ? chip('Zugriff erteilt', 'tuerkis') : z === 'denied' ? chip('Kein Zugriff – neu wählen', 'rot', 'waehlen') : chip('Zugriff erlauben', '', 'erlauben'));
+    kacheln = kachel('', ORDNER, 'Ordner', h ? name : 'Noch keiner',
+        '<p class="ei-text">Der Browser zeigt nur den Namen, nicht den Pfad. Ein Ordner in OneDrive oder iCloud Drive legt die Sicherung gleich in die Cloud.</p>'
+        + (h ? '<div class="ei-knoepfe"><button class="fa-sp" type="button" data-ei="waehlen">Wechseln …</button>'
+          + '<button class="fa-sp" type="button" data-ei="vergessen">Vergessen</button></div>' : ''))
+      + kachel('tuerkis', DATEI, 'Dateien', 'kontor-aktuell.json',
+        '<p class="ei-text">Immer der neueste Stand – jedes Sichern überschreibt sie. Dazu je Tag eine Datei im Unterordner „Sicherungen“.</p>');
   } else {
-    const ort = store.get(SG_ORT_LS) || '', wer = istFirefox ? 'Firefox' : 'Dieser Browser';
-    html += '<div class="liz-kopf"><b>Den Ordner wählt ' + (istFirefox ? 'Firefox' : 'der Browser') + '</b><span class="liz-stat nein">herunterladen</span></div>'
-      + '<dl class="kv">' + zeile('Dateien', dateien) + zeile('Zuletzt gesichert', wann) + '</dl>'
-      + '<p class="hinweis">' + wer + ' lässt Webseiten keinen Ordner wählen. „Sichern“ lädt die beiden Dateien herunter.</p>'
-      + (istFirefox ? '<ol class="ei-schritte"><li>In den Firefox-Einstellungen unter <b>Allgemein › Downloads</b> „Immer fragen, wo Dateien gespeichert werden sollen“ einschalten.</li>'
-        + '<li>Beim nächsten Sichern deinen Sicherungsordner wählen. Firefox schlägt ihn für den Kontor danach wieder vor.</li></ol>' : '')
-      + '<div class="liz-ein"><label for="eiOrt">Mein Sicherungsordner · Merkzettel</label>'
-      + '<input id="eiOrt" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. OneDrive › Kontor › Sicherungen" value="' + esc(ort) + '">'
-      + '<p class="hinweis" style="margin:6px 0 0">Steht beim Sichern im Menü, damit im Dialog der richtige Ordner gewählt wird.</p></div>';
+    const ort = store.get(SG_ORT_LS) || '';
+    satz = istFirefox ? '<b>Firefox fragt nach dem Ordner</b> – Webseiten dürfen dort keinen festlegen.'
+      : '<b>Sichern lädt herunter</b> – dieser Browser lässt keinen Ordner festlegen.';
+    chips = chip('Herunterladen', 'grau') + (ort ? chip('Merkzettel <b>' + esc(ort) + '</b>', '') : '');
+    kacheln = (istFirefox ? kachel('', LADEN, 'In Firefox', 'Einmal einrichten',
+        '<ol class="ei-schritte"><li>Einstellungen › Allgemein › Downloads: „Immer fragen, wo Dateien gespeichert werden sollen“ einschalten.</li>'
+        + '<li>Beim nächsten Sichern den Sicherungsordner wählen. Firefox schlägt ihn für den Kontor danach wieder vor.</li></ol>') : '')
+      + kachel('tuerkis', ZETTEL, 'Merkzettel', 'Mein Sicherungsordner',
+        '<input id="eiOrt" type="text" autocomplete="off" spellcheck="false" aria-label="Mein Sicherungsordner" placeholder="z. B. OneDrive › Kontor › Sicherungen" value="' + esc(ort) + '">'
+        + '<p class="ei-text">Steht beim Sichern im Menü, damit du im Dialog den richtigen Ordner wählst.</p>');
   }
-  $('#einstBody').innerHTML = html;
+  $('#einstBody').innerHTML = '<section class="ei-buehne" aria-label="Sicherung"><div>'
+    + '<div class="eyebrow">Sicherung</div><p class="fa-lead">' + satz + '</p><div class="fa-chips">' + chips + '</div></div>'
+    + '<div class="fa-orb-wrap"><div class="fa-orb ei-orb ' + ton + '" style="--p:' + p.toFixed(3) + '">'
+    + '<div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>'
+    + '<div class="fa-orb-in"><div class="fa-zustand"><i></i><span>' + zustand + '</span></div>'
+    + '<div class="fa-zeit">' + gross + '</div><p class="fa-seit">' + unter + '</p>'
+    + '<button type="button" class="fa-orb-knopf" data-ei="sichern">Jetzt sichern</button></div></div></div></section>'
+    + '<div class="ei-kacheln">' + kacheln + '</div>';
 }
 function einstOeffnen(){ einstFuellen(); if (!$('#dlgEinst').open) $('#dlgEinst').showModal(); }
 $('#einstBtn').addEventListener('click', einstOeffnen);
@@ -2987,14 +3041,14 @@ $('#dlgEinst').addEventListener('click', async e => {
   if (e.target === e.currentTarget) { e.currentTarget.close(); return; }
   const b = e.target.closest('[data-ei]'); if (!b) return;
   try {
-    if (b.dataset.ei === 'waehlen') await sgOrdner(true);
+    if (b.dataset.ei === 'sichern') await alleSichernJson(false);
+    else if (b.dataset.ei === 'waehlen') await sgOrdner(true);
     else if (b.dataset.ei === 'erlauben') { const h = await sgHandle(); if (h) await h.requestPermission({ mode:'readwrite' }); }
     else if (b.dataset.ei === 'vergessen') await sgMerken(null);
   } catch (x) { if (!(x && x.name === 'AbortError')) fxHinweis('Ordner nicht möglich: ' + (x && x.message || x)); }
   einstFuellen();
 });
 $('#dlgEinst').addEventListener('input', e => { if (e.target.id === 'eiOrt') store.set(SG_ORT_LS, e.target.value.trim()); });
-$('#einstSichern').addEventListener('click', async () => { await alleSichernJson(false); einstFuellen(); });
 /* Laden: spielt eine Sicherung aus „Sichern“ wieder in den localStorage ein.
    Vorhandene Schlüssel gleichen Namens werden überschrieben, andere bleiben. */
 $('#alleLaden').addEventListener('click', ev => {
