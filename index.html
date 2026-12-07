@@ -3295,7 +3295,7 @@ const PRODUKTIV = [
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>' },
   /* Seit 19.11.2026 eigenes Werkzeug: dieselbe Datei wie der KapazitätenPlaner, nur mit dem Modul Zeit.
      Bucht auf Workitems und Abrechnungsnummern – nicht zu verwechseln mit der Stempeluhr der Firma. */
-  { id:'zeiterfassung', name:'Zeiterfassung', tag:'Workitem-Zeiten', url:'https://maikunverricht.github.io/KapazitaetenPlaner/?variante=zeit',
+  { id:'zeiterfassung', name:'Zeiterfassung', tag:'Workitem-Zeiten', url:'https://maikunverricht.github.io/KapazitaetenPlaner/zeit.html',
     desc:'Zeit auf Workitems und Abrechnungsnummern buchen – Timer, Nachbuchen, Soll/Ist und Monatsauswertung.',
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>' },
   { id:'auswertung', name:'Auswertung', tag:'Aufwand', url:'https://maikunverricht.github.io/Auswertung/',
@@ -3807,7 +3807,7 @@ function pvWahlImAblauf(){
 }
 
 /* ───────── Zweite Uhr: Zeiterfassung (seit 06.12.2026) ─────────
-   Liest die Buchungen der Zeiterfassung (KapazitätenPlaner ?variante=zeit, gleiche
+   Liest die Buchungen der Zeiterfassung (KapazitaetenPlaner/zeit.html, gleiche
    Herkunft): ptool_time_entries [{date,seconds,wiId}] und den laufenden Timer
    ptool_time_active {wiId,segments:[{from,to}]}. Ring = heute gegen 8 h. */
 const PV_SOLL_H = 8;
@@ -6798,7 +6798,7 @@ if (byId[startId]) {
 /* Zeit-Lasche (seit 07.12.2026). Unter der Notiz-Lasche am rechten Rand und Alt+Z in
    jedem Produktiv-Werkzeug: Issue wählen, Timer starten und stoppen oder 5 · 15 · 30 min
    buchen. Gebucht wird über den gemeinsamen Eingang 'wb-zeit-eingang'; die Zeiterfassung
-   im KapazitätenPlaner übernimmt ihn (Start und Stopp zur vermerkten Uhrzeit). Liest nur
+   (KapazitaetenPlaner/zeit.html, seit 07.12.2026 eigenes Werkzeug) übernimmt ihn (Start und Stopp zur vermerkten Uhrzeit). Liest nur
    die Lesekopie des Planers, den laufenden Timer und die Buchungen, schreibt nur den
    Eingang. Im Kontor als Rahmen zeigt nur das Kontor die Lasche. */
 (function(){
@@ -6944,7 +6944,7 @@ if (byId[startId]) {
     var b = feld.querySelector('[data-los]');
     b.className = z ? 'stopp' : 'voll'; b.textContent = z ? '■ Stoppen' : '▶ Starten';
     var n = offen().length;
-    feld.querySelector('.wbz-fuss').textContent = (n ? n + ' vorgemerkt · ' : '') + 'Die Zeiterfassung im KapazitätenPlaner übernimmt es beim nächsten Öffnen.';
+    feld.querySelector('.wbz-fuss').textContent = (n ? n + ' vorgemerkt · ' : '') + 'Die Zeiterfassung übernimmt es beim nächsten Öffnen.';
   }
   function auf(opt){
     fuerW = (opt && opt.w) || (typeof window.WBSchnellKontext === 'function' && window.WBSchnellKontext()) || null;
