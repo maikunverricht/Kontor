@@ -1132,6 +1132,25 @@ dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
 .vf-b.ia-teil .vf-ia{background:var(--amber);color:#1a1206}
 .vf-b.ia-ok .vf-ia{background:#2FB27A}
 .vf-b.ia-ok .vf-konzept{display:none}
+/* Zuschnitt (07.12.2026) */
+.ia-hin{align-self:center;font-size:12px;color:var(--amber-text,var(--amber))}
+.ia-zs{border-left-color:var(--amber)}
+.ia-zs .ia-kopf{cursor:default}
+.ia-vor-k{height:auto;padding:6px 12px;border-radius:12px;border:1px dashed var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--glass));color:var(--text);font-size:12.5px;cursor:pointer;text-align:left}
+.ia-zl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ia-zl li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:6px 8px 6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass)}
+.ia-zl li > span:first-child{font-size:13.5px}
+.ia-zl li em{font:600 11px var(--mono);font-style:normal;color:var(--info);margin-right:4px}
+.ia-zl li small{font:500 10px var(--mono);color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+.ia-zl li .ia-wahl{margin:0}
+.ia-zl li.weg{background:color-mix(in srgb,var(--text-3) 8%,var(--glass))}
+.ia-zl li.weg > span:first-child{text-decoration:line-through;color:var(--text-3)}
+.ia-zl li .ia-wahl button[data-zs-w="1"][aria-pressed="true"]{background:var(--text-2);border-color:var(--text-2);color:var(--void)}
+.ia-zl input{grid-column:1/-1;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--glass-2);color:var(--text);font:inherit;font-size:13px}
+.ia-zl li.fehlt input{border-color:var(--red-ink,#E8697D)}
+.vf-b.entfaellt{opacity:.38;filter:grayscale(1);border-style:dashed;box-shadow:none}
+.vf-b.entfaellt b{text-decoration:line-through}
+.vf-weg{position:absolute;right:10px;bottom:6px;z-index:1;font:700 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -3369,6 +3388,20 @@ const IA_PUNKTE = [
   { n:7, t:'Risiko und Aufwand', h:'Einstufung, offene Fragen an den Kunden → Aufwand je Schritt.' }
 ];
 const IA_NEBEN = ['Diagnose / DTC', 'OBD', 'ASIL', 'Abgas / Zulassung', 'Varianten'];
+/* Zuschnitt des Ablaufs (seit 07.12.2026): je Schritt durchführen oder entfällt (mit Begründung).
+   Vorschlag: Punkt 2 „nicht betroffen“ → SWE.1-Teile, Punkt 3 → SWE.2-Teile. Tests nur von Hand. */
+const IA_ZUSCHNITT = [
+  { k:'s1', t:'System L1·L2', key:'SWE.1', vor:2 }, { k:'s2', t:'Wirkkette', key:'SWE.2', vor:3 },
+  { k:'s3', t:'Interfaces · L3 · L4', key:'SWE.1', vor:2 }, { k:'s4', t:'im Cluster', key:'SWE.2', vor:3 },
+  { k:'s5', t:'Feinentwurf', key:'SWE.3' }, { k:'t4', t:'Unit-/Weakspottest', key:'SWE.4' },
+  { k:'t5', t:'Integrationstest', key:'SWE.5' }, { k:'t6', t:'Qualifikation', key:'SWE.6' }
+];
+const IA_NB_GRUND = { 2:'Anforderungen nicht betroffen (Impact-Analyse Punkt 2)', 3:'Architektur nicht betroffen (Impact-Analyse Punkt 3)' };
+function iaWeg(id){ const z = iaVon(id).zuschnitt || {}; return new Set(Object.keys(z).filter(k => z[k] && z[k].weg)); }
+/* Planer-Schritte, die ganz entfallen (SWE.1/2 nur, wenn beide Teile weg sind) – für Fortschritt */
+function iaWegKeys(id){ const w = iaWeg(id), out = new Set();
+  ['SWE.1','SWE.2','SWE.3','SWE.4','SWE.5','SWE.6'].forEach(key => { const t = IA_ZUSCHNITT.filter(z => z.key === key); if (t.length && t.every(z => w.has(z.k))) out.add(key); });
+  return out; }
 const iaAlle = () => { try { const x = JSON.parse(localStorage.getItem(IA_LS) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
 function iaVon(id){ const x = iaAlle()[id]; return x && x.p ? x : { p:{} }; }
 function iaSpeichern(id, ia){
@@ -3377,7 +3410,9 @@ function iaSpeichern(id, ia){
   all[id] = ia; try { localStorage.setItem(IA_LS, JSON.stringify(all)); } catch (e) {}
 }
 /* Stand: erledigte Pflichtpunkte von 7 */
-function iaStand(id){ const ia = iaVon(id); const ok = IA_PUNKTE.filter(q => ia.p[q.n] && ia.p[q.n].ok).length; return { ok, n:IA_PUNKTE.length, fertig:ok === IA_PUNKTE.length, begonnen:!!ia.geaendert }; }
+function iaStand(id){ const ia = iaVon(id); const ok = IA_PUNKTE.filter(q => ia.p[q.n] && ia.p[q.n].ok).length;
+  const z = ia.zuschnitt || {}, ohneGrund = Object.keys(z).filter(k => z[k] && z[k].weg && !(z[k].grund || '').trim()).length;
+  return { ok, n:IA_PUNKTE.length, fertig:ok === IA_PUNKTE.length && !ohneGrund, ohneGrund, weg:Object.keys(z).filter(k => z[k] && z[k].weg).length, begonnen:!!ia.geaendert }; }
 /* Vorschläge aus den Lesekopien – nur lesen, nie schreiben */
 function iaVorschlag(a, n){
   const j = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -3406,6 +3441,7 @@ function iaPunktHtml(a, ia, q){
   if (q.n === 1) feld = `<div class="ia-wahl" role="group" aria-label="Art">${['neu','Änderung','Fehlerbehebung'].map(t => `<button type="button" data-ia-art="${t}" aria-pressed="${p.art === t}">${t}</button>`).join('')}</div>`;
   if (q.n === 5) feld = `<div class="ia-neben">${IA_NEBEN.map((t, i) => { const v = (p.neben || {})[i] || '';
     return `<span><em>${esc(t)}</em>${['ja','nein'].map(w => `<button type="button" data-ia-neben="${i}" data-w="${w}" aria-pressed="${v === w}">${w}</button>`).join('')}</span>`; }).join('')}</div>`;
+  if (q.n === 2 || q.n === 3) feld = `<div class="ia-wahl"><button type="button" data-ia-nb aria-pressed="${!!p.nb}">${q.n === 2 ? 'Anforderungen' : 'Architektur'} nicht betroffen</button>${p.nb ? '<small class="ia-hin">→ Vorschlag im Zuschnitt unten</small>' : ''}</div>`;
   if (q.n === 7) feld = `<div class="ia-wahl" role="group" aria-label="Risiko">${['klein','mittel','groß'].map(t => `<button type="button" data-ia-risiko="${t}" aria-pressed="${p.risiko === t}">${t}</button>`).join('')}</div>`;
   return `<section class="ia-p${p.ok ? ' ok' : ''}" data-ia-p="${q.n}">
     <label class="ia-kopf"><input type="checkbox" data-ia-ok ${p.ok ? 'checked' : ''}><span class="ia-nr">${q.n}</span><b>${esc(q.t)}</b><small>${esc(q.h)}</small></label>
@@ -3419,7 +3455,7 @@ function iaOeffnen(a){
   const ia = iaVon(a.id), dlg = $('#dlgIa');
   $('#iaTitel').innerHTML = `Impact-Analyse <small>${esc(a.id)} · ${esc(a.titel || '')}</small>`;
   $('#iaBody').innerHTML = `<p class="ia-intro">Alle sieben Punkte sind Pflicht, bevor SWE.1 startet. Fehlt einer, warnen Ablauf, Dashboard und SWE.1 – starten geht trotzdem.</p>`
-    + IA_PUNKTE.map(q => iaPunktHtml(a, ia, q)).join('');
+    + IA_PUNKTE.map(q => iaPunktHtml(a, ia, q)).join('') + `<section class="ia-p ia-zs" id="iaZs"></section>`;
   const body = $('#iaBody');
   const p = n => (ia.p[n] = ia.p[n] || {});
   const merken = () => { iaSpeichern(a.id, ia); iaFuss(); };
@@ -3434,11 +3470,34 @@ function iaOeffnen(a){
       const i = b.dataset.iaNeben, w = b.dataset.w, nb = p(n).neben = p(n).neben || {};
       nb[i] = nb[i] === w ? '' : w; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', nb[i] === x.dataset.w)); merken(); }));
   });
+  body.querySelectorAll('[data-ia-nb]').forEach(b => b.addEventListener('click', () => {
+    const n = +b.closest('[data-ia-p]').dataset.iaP; p(n).nb = !p(n).nb; b.setAttribute('aria-pressed', p(n).nb);
+    const h = b.parentElement.querySelector('.ia-hin'); if (p(n).nb && !h) b.insertAdjacentHTML('afterend', '<small class="ia-hin">→ Vorschlag im Zuschnitt unten</small>'); if (!p(n).nb && h) h.remove();
+    merken(); iaZsBauen(a, ia, merken); }));
+  iaZsBauen(a, ia, merken);
   iaFuss();
   if (!dlg.open) dlg.showModal();
 }
+function iaZsBauen(a, ia, merken){
+  const box = $('#iaZs'); if (!box) return;
+  const z = ia.zuschnitt = ia.zuschnitt || {};
+  const vors = IA_ZUSCHNITT.filter(x => x.vor && ia.p[x.vor] && ia.p[x.vor].nb && !(z[x.k] && z[x.k].weg));
+  box.innerHTML = `<div class="ia-kopf"><span></span><span class="ia-nr">✂</span><b>Zuschnitt des Ablaufs</b>
+      <small>Welche Schritte braucht dieser Auftrag? „Entfällt“ nur mit Begründung – der Ablauf führt dann am Schritt vorbei.</small></div>
+    ${vors.length ? `<p class="ia-q"><button type="button" class="ia-vor-k" data-zs-vor>Vorschlag übernehmen: ${vors.map(x => esc(x.t)).join(', ')} entfallen</button></p>` : ''}
+    <ul class="ia-zl">${IA_ZUSCHNITT.map(x => { const e = z[x.k] || {}, test = /^t/.test(x.k);
+      return `<li class="${e.weg ? 'weg' : ''}${e.weg && !(e.grund || '').trim() ? ' fehlt' : ''}" data-zs="${x.k}"><span><em>${x.key}</em> ${esc(x.t)}${test ? ' <small>Test</small>' : ''}</span>
+        <span class="ia-wahl"><button type="button" data-zs-w="0" aria-pressed="${!e.weg}">durchführen</button><button type="button" data-zs-w="1" aria-pressed="${!!e.weg}">entfällt</button></span>
+        ${e.weg ? `<input type="text" data-zs-grund value="${esc(e.grund || '')}" placeholder="Begründung (Pflicht)${test ? ' – z. B. durch Regressionslauf abgedeckt' : ''}">` : ''}</li>`; }).join('')}</ul>`;
+  box.querySelectorAll('[data-zs]').forEach(li => { const k = li.dataset.zs;
+    li.querySelectorAll('[data-zs-w]').forEach(b => b.addEventListener('click', () => { z[k] = Object.assign({}, z[k], { weg:b.dataset.zsW === '1' }); merken(); iaZsBauen(a, ia, merken); }));
+    const g = li.querySelector('[data-zs-grund]');
+    if (g) g.addEventListener('input', () => { z[k].grund = g.value; li.classList.toggle('fehlt', !g.value.trim()); merken(); }); });
+  const vb = box.querySelector('[data-zs-vor]');
+  if (vb) vb.addEventListener('click', () => { vors.forEach(x => { z[x.k] = { weg:true, grund:(z[x.k] && z[x.k].grund) || IA_NB_GRUND[x.vor] }; }); merken(); iaZsBauen(a, ia, merken); });
+}
 function iaFuss(){ if (!IA_AKT) return; const st = iaStand(IA_AKT), el = $('#iaStand');
-  el.textContent = st.ok + ' von ' + st.n + ' erledigt'; el.className = 'ia-stand ' + (st.fertig ? 'ok' : st.ok ? 'teil' : ''); }
+  el.textContent = st.ok + ' von ' + st.n + ' erledigt' + (st.weg ? ' · ' + st.weg + ' Schritt' + (st.weg === 1 ? '' : 'e') + ' entfallen' : '') + (st.ohneGrund ? ' · ' + st.ohneGrund + ' ohne Begründung' : ''); el.className = 'ia-stand ' + (st.fertig ? 'ok' : st.ok ? 'teil' : ''); }
 /* Ergebnis als Markdown zum Herunterladen – gehört nach 00_Auftrag/ im Auftragsordner */
 function iaMarkdown(a){
   const ia = iaVon(a.id), z = [`# Impact-Analyse ${a.id}`, '', `${a.titel || ''}`, '', `Stand: ${new Date().toLocaleString('de-DE')} · ${iaStand(a.id).ok}/7 erledigt${ia.von ? ' · ' + ia.von : ''}`, ''];
@@ -3448,7 +3507,11 @@ function iaMarkdown(a){
     if (p.risiko) z.push(`Risiko: ${p.risiko}`);
     if (p.neben) z.push(IA_NEBEN.map((t, i) => p.neben[i] ? `- ${t}: ${p.neben[i]}` : '').filter(Boolean).join('\n'));
     if (q.n === 4) z.push(`FCs: ${(a.fcs || []).join(', ') || '–'}${a.bc ? ' → ' + a.bc : ''}`);
+    if (p.nb) z.push(q.n === 2 ? 'Anforderungen nicht betroffen.' : 'Architektur nicht betroffen.');
     z.push(p.txt || '', ''); });
+  const zs = ia.zuschnitt || {};
+  z.push('## Zuschnitt des Ablaufs');
+  IA_ZUSCHNITT.forEach(x => { const e = zs[x.k] || {}; z.push(`- ${x.key} ${x.t}: ${e.weg ? 'entfällt – ' + (e.grund || 'Begründung fehlt') : 'durchführen'}`); });
   return z.join('\n');
 }
 async function iaDatei(){
@@ -3560,7 +3623,8 @@ function pvBuehne(){
   wrap.hidden = !a;
   if (!a) return;
   let n = 0, ok = 0;
-  KP_SCHRITTE.forEach(s => { const z = a.schritte && a.schritte[s.k]; if (!z) return;
+  const wegK = iaWegKeys(a.id);
+  KP_SCHRITTE.forEach(s => { const z = a.schritte && a.schritte[s.k]; if (!z || wegK.has(s.k)) return;
     n++; if ((z.arbeit || z.status) === 'closed') ok += z.review ? .5 : 1;
     if (z.review) { n += 0; if (z.review.status === 'closed') ok += .5; } });
   const p = n ? ok / n : 0;
@@ -3784,17 +3848,22 @@ function vfBloecke(swe3){
   return out;
 }
 const VF_KETTE = ['ein','ia','aw','s1','s2','s3','s4','s5','code','t4','t5','t6','abs'];
-const VF_KANTEN = (() => {
+/* Seit 07.12.2026: entfallene Schritte (Zuschnitt aus der Impact-Analyse) fallen aus der Kette –
+   der Fluss läuft am Schritt vorbei, Nachweise von/zu ihm entfallen. */
+function vfKanten(weg){
+  weg = weg || new Set();
+  const kette = VF_KETTE.filter(n => !weg.has(n));
   const by = Object.fromEntries(VF_SCHRITTE.map(b => [b.k, b])), k = [];
-  VF_KETTE.forEach((n, i) => { const nx = VF_KETTE[i + 1]; if (!nx) return;
+  kette.forEach((n, i) => { const nx = kette[i + 1]; if (!nx) return;
     if (by[n].rev) { k.push([n, n + 'R', 'fluss']); k.push([n + 'R', nx, 'fluss', 'i.O.']); k.push([n + 'R', n, 'schleife', 'n.i.O.']); }
     else k.push([n, nx, 'fluss']); });
   return k.concat([
     ['t5','s5','rueck','Fehler'],
     ['s1','t6','nachweis','L2','anf'],['s2','t5','nachweis','L3','wk'],['s3','t4','nachweis','L4','anf'],
     ['doors','s1','ext'],['sdom','s2','ext'],
-    ['ia','s1','nachweis','betroffen'],['aw','abs','nachweis','Plan ↔ Ist']]);
-})();
+    ['ia','s1','nachweis','betroffen'],['aw','abs','nachweis','Plan ↔ Ist']].filter(([v, n]) => !weg.has(v) && !weg.has(n)));
+}
+const VF_KANTEN = vfKanten();
 const VF_FARBE = { fluss:'var(--amber)', schleife:'#F07067', rueck:'var(--lila,#9b7bf0)', nachweis:'var(--info)', ext:'var(--text-3)' };
 function vfPunkt(b, seite){ const { x, y, w, h } = b;
   return seite === 'r' ? [x + w, y + h / 2] : seite === 'l' ? [x, y + h / 2] : seite === 'o' ? [x + w / 2, y] : [x + w / 2, y + h]; }
@@ -3820,7 +3889,8 @@ function vpFluss(feld){
   const stand = a && a.stand;
   const istStand = b => !!(stand && stand.k && b.key === stand.k && ((stand.phase === 'review') === (b.form === 'review')));
   const aus = vfAus();
-  const kanten = VF_KANTEN.map(([v, n, art, txt, ltg]) => {
+  const weg = a ? iaWeg(a.id) : new Set(), KANTEN = vfKanten(weg);
+  const kanten = KANTEN.map(([v, n, art, txt, ltg]) => {
     const A = by[v], B = by[n]; if (!A || !B || aus.includes(art === 'ext' ? 'nachweis' : art === 'schleife' ? 'review' : art)) return '';
     const l = ltg && VM_LEITUNGEN.find(x => x.k === ltg), belegt = l ? vmLeitung(l).belegt : false;
     const d = vfPfad(A, B, art);
@@ -3830,7 +3900,7 @@ function vpFluss(feld){
       + (txt ? `<text class="vf-t ${art}" x="${mx + (art === 'nachweis' ? 6 : 0)}" y="${my - 5}" ${art === 'nachweis' ? '' : 'text-anchor="middle"'}>${esc(txt)}</text>` : '');
   }).join('');
   /* Hauptfluss als eine Linie: Glühen + wandernder Lichtpunkt wie in „Meine Firma“ */
-  const kette = aus.includes('fluss') ? '' : VF_KANTEN.filter(k => k[2] === 'fluss').map(([v, n]) => by[v] && by[n] ? vfPfad(by[v], by[n], 'fluss') : '').join(' ');
+  const kette = aus.includes('fluss') ? '' : KANTEN.filter(k => k[2] === 'fluss').map(([v, n]) => by[v] && by[n] ? vfPfad(by[v], by[n], 'fluss') : '').join(' ');
   const lauf = kette && !reduce ? `<animateMotion dur="14s" repeatCount="indefinite" path="${kette}"/>` : '';
   const glanz = kette ? `<path d="${kette}" fill="none" stroke="url(#vfLg)" stroke-width="6" opacity=".3" filter="url(#vfGl)"/>`
     + (lauf ? `<circle r="4.5" fill="#fff">${lauf}</circle><circle r="12" fill="var(--teal)" opacity=".45" filter="url(#vfGl)">${lauf}</circle>` : '') : '';
@@ -3856,6 +3926,8 @@ function vpFluss(feld){
     const kn = document.createElement(w && !zu || b.ext ? 'button' : 'div');
     kn.className = 'vf-b ' + (b.form || 'schritt') + (zu ? ' zu' : '');
     kn.style.left = b.x + 'px'; kn.style.top = b.y + 'px';
+    const wegK = b.form === 'review' ? b.zu : b.k;
+    if (weg.has(wegK)) { kn.classList.add('entfaellt'); if (b.form === 'review') { fl.appendChild(kn); kn.hidden = true; return; } }
     if (istStand(b)) { kn.classList.add('stand'); if (fl.querySelector('.vf-b.stand')) kn.classList.add('stand2'); }
     const sx = a && b.key ? a.schritte && a.schritte[b.key] : null, am = a && b.key ? kpAmpel(sx) : null;
     if (b.form === 'review') {
@@ -3880,6 +3952,8 @@ function vpFluss(feld){
         ${(b.key && /^SWE/.test(b.key)) || (am && sx && sx.start) ? `<span class="vf-fuss">${b.key && /^SWE/.test(b.key) ? `<em class="vp-swe">${b.key}</em>` : ''}${am && sx && sx.start ? `<em class="vf-dat">${kpDatum(sx.start)}–${kpDatum(sx.ende)}</em>` : ''}${am ? `<i class="vf-amp" title="${KP_TEXT[am.a]}"></i>` : ''}</span>` : ''}
       </span>`;
     kn.title = (b.titel ? b.titel + '\n' : '') + (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
+    if (weg.has(b.k)) { const g = (iaVon(a.id).zuschnitt || {})[b.k] || {};
+      kn.insertAdjacentHTML('beforeend', '<span class="vf-weg">entfällt</span>'); kn.title = 'Entfällt laut Impact-Analyse' + (g.grund ? ': ' + g.grund : ' – Begründung fehlt'); }
     if (b.konzept) { kn.classList.add('konzept'); kn.insertAdjacentHTML('beforeend', '<span class="vf-konzept">Details offen</span>'); }
     if (a && b.k === 'ia') { const st = iaStand(a.id);
       kn.classList.add('ia-' + (st.fertig ? 'ok' : st.ok ? 'teil' : 'offen'));
