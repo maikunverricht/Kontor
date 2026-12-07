@@ -1100,6 +1100,38 @@ button.vf-b:hover::after{opacity:1}
 .vf-fc-k{position:absolute;right:36px;top:7px;z-index:1;font:700 9.5px/1 var(--mono);letter-spacing:.04em;padding:3px 6px;border-radius:6px;color:#fff;background:var(--text-3)}
 .vf-fc-k.rot{background:var(--red-ink,#E8697D)}.vf-fc-k.gelb{background:var(--amber);color:#1a1206}
 .rd-karte.w3{grid-column:1/-1}
+/* Impact-Analyse (07.12.2026) */
+dialog.bus-dlg.ia-dlg{max-width:min(780px,94vw)}
+.ia-dlg .body{max-height:min(70vh,720px);overflow:auto}
+.ia-dlg h3 small{display:block;font:500 12px var(--mono);color:var(--text-3);margin-top:3px}
+.ia-intro{margin:0 0 12px;font-size:13px;color:var(--text-2)}
+.ia-p{padding:12px 14px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:var(--glass-2);border-left:3px solid var(--line-hi)}
+.ia-p.ok{border-left-color:#5BD39A}
+.ia-kopf{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;align-items:center;cursor:pointer}
+.ia-kopf input{width:18px;height:18px;accent-color:#2FB27A}
+.ia-nr{font:700 12px var(--mono);color:var(--amber-text,var(--amber))}
+.ia-kopf b{font-size:15px}
+.ia-kopf small{grid-column:2/-1;font-size:12px;color:var(--text-3)}
+.ia-vor{margin:8px 0 6px}
+.ia-q{margin:0 0 4px;font-size:12.5px;color:var(--text-2)}
+.ia-q.leer{color:var(--text-3)}
+.ia-q q{font-style:italic}
+.ia-q code,.ia-ids code{font:500 11.5px var(--mono);padding:1px 5px;border-radius:5px;background:var(--glass)}
+.ia-q .rot,.ia-ids .rot{color:var(--red-ink,#E8697D)}
+.ia-ids{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px}
+.ia-wahl,.ia-neben{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.ia-neben span{display:inline-flex;align-items:center;gap:3px;padding:3px 4px 3px 10px;border-radius:100px;border:1px solid var(--line)}
+.ia-neben em{font-style:normal;font-size:12px;margin-right:4px}
+.ia-wahl button,.ia-neben button{height:28px;padding:0 11px;border-radius:100px;border:1px solid var(--line);background:var(--glass);color:var(--text);font-size:12.5px;cursor:pointer}
+.ia-wahl button[aria-pressed="true"],.ia-neben button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1a1206}
+.ia-neben button[data-w="nein"][aria-pressed="true"]{background:var(--glass-2);border-color:var(--teal);color:var(--teal)}
+.ia-p textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--text);font:inherit;font-size:13px}
+.ia-stand{margin-right:auto;font:600 12.5px var(--mono);color:var(--red-ink,#E8697D)}
+.ia-stand.teil{color:var(--amber-text,var(--amber))}.ia-stand.ok{color:#2FB27A}
+.vf-ia{position:absolute;left:12px;bottom:6px;z-index:1;font:700 10.5px/1 var(--mono);padding:3px 6px;border-radius:6px;background:var(--red-ink,#E8697D);color:#fff}
+.vf-b.ia-teil .vf-ia{background:var(--amber);color:#1a1206}
+.vf-b.ia-ok .vf-ia{background:#2FB27A}
+.vf-b.ia-ok .vf-konzept{display:none}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -1806,6 +1838,16 @@ button.vf-b:hover::after{opacity:1}
   <footer>
     <button class="pill" type="button" id="lizWeg" style="display:none">Schlüssel entfernen</button>
     <button class="pill primary" type="button" id="lizOk">Prüfen und übernehmen</button>
+  </footer>
+</div></dialog>
+<dialog class="bus-dlg ia-dlg" id="dlgIa" aria-labelledby="iaTitel"><div class="sheet">
+  <header><h3 id="iaTitel">Impact-Analyse</h3>
+    <button class="pill icon-btn" type="button" id="iaZu" aria-label="Schließen">✕</button></header>
+  <div class="body" id="iaBody"></div>
+  <footer>
+    <span class="ia-stand" id="iaStand"></span>
+    <button class="pill" type="button" id="iaDatei">Als Datei sichern</button>
+    <button class="pill primary" type="button" id="iaFertig">Fertig</button>
   </footer>
 </div></dialog>
 <dialog class="bus-dlg" id="dlgBus"><div class="sheet">
@@ -3310,6 +3352,118 @@ function vModellBauen(){
   box.querySelectorAll('[data-ltg]').forEach(el => el.addEventListener('click', () => { UI_VM.wahl = UI_VM.wahl === el.dataset.ltg ? null : el.dataset.ltg; vModellBauen(); }));
 }
 
+/* ───────── Impact-Analyse je Auftrag (seit 07.12.2026) ─────────
+   Checkliste mit sieben Pflichtpunkten vor SWE.1 (Festlegung Maik 07.12.2026).
+   Geführt im Kontor, Speicher `wb-impact-analyse` { <IssueID>: { p:{1..7:{ok,txt,…}}, geaendert, von } };
+   der KapazitätenPlaner kann mitlesen. Vorschläge aus den Lesekopien (KapazitätenPlaner,
+   Anforderungsbuch, Schaltplan, TestcaseManager). Unvollständig → Warnung an SWE.1,
+   Start bleibt möglich. */
+const IA_LS = 'wb-impact-analyse';
+const IA_PUNKTE = [
+  { n:1, t:'Auslöser und Ziel', h:'L1 in einem Satz, Art der Änderung, was ausdrücklich nicht dazugehört.' },
+  { n:2, t:'Anforderungen', h:'Betroffene L2/L3/L4 und neu nötige (Anforderungsbuch).' },
+  { n:3, t:'Architektur', h:'Cluster, Komponenten, Prozesse; geänderte Messages/Signale und wer sie liest/schreibt; Varianten, PaVaSt/Kennwerte (Schaltplan).' },
+  { n:4, t:'Funktionen und Releases', h:'Geänderte Funktionen → FCs → Ziel-BC; andere Aufträge in derselben FC; Laufzeit/Speicher.' },
+  { n:5, t:'Nebenwirkungen', h:'Diagnose, OBD, ASIL, Abgas-/Zulassungsrelevanz, Varianten.' },
+  { n:6, t:'Tests und Nachweise', h:'Regression und neue Tests je Ebene (TestcaseManager).' },
+  { n:7, t:'Risiko und Aufwand', h:'Einstufung, offene Fragen an den Kunden → Aufwand je Schritt.' }
+];
+const IA_NEBEN = ['Diagnose / DTC', 'OBD', 'ASIL', 'Abgas / Zulassung', 'Varianten'];
+const iaAlle = () => { try { const x = JSON.parse(localStorage.getItem(IA_LS) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
+function iaVon(id){ const x = iaAlle()[id]; return x && x.p ? x : { p:{} }; }
+function iaSpeichern(id, ia){
+  const all = iaAlle(); ia.geaendert = new Date().toISOString();
+  try { ia.von = (kpLesen() || {}).angemeldet || ''; } catch (e) {}
+  all[id] = ia; try { localStorage.setItem(IA_LS, JSON.stringify(all)); } catch (e) {}
+}
+/* Stand: erledigte Pflichtpunkte von 7 */
+function iaStand(id){ const ia = iaVon(id); const ok = IA_PUNKTE.filter(q => ia.p[q.n] && ia.p[q.n].ok).length; return { ok, n:IA_PUNKTE.length, fertig:ok === IA_PUNKTE.length, begonnen:!!ia.geaendert }; }
+/* Vorschläge aus den Lesekopien – nur lesen, nie schreiben */
+function iaVorschlag(a, n){
+  const j = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const ab = j('wb-anforderungsbuch-data'), aa = ab && ab.auftraege && ab.auftraege[a.id];
+  if (n === 1) { const l1 = (a.l1 && a.l1[0] && a.l1[0].t) || (aa && aa.l1 && aa.l1[0] && (aa.l1[0].t || aa.l1[0].text)) || '';
+    return l1 ? `<p class="ia-q">Kunde (L1): <q>${esc(l1.length > 400 ? l1.slice(0, 400) + '…' : l1)}</q></p>` : '<p class="ia-q leer">Kein L1-Freitext im KapazitätenPlaner.</p>'; }
+  if (n === 2) { if (!aa) return '<p class="ia-q leer">Im Anforderungsbuch noch keine Anforderungen zu diesem Auftrag.</p>';
+    const r = aa.reqs || [], je = e => r.filter(x => +x.ebene === e);
+    return `<p class="ia-q">Anforderungsbuch: ${[2,3,4].map(e => `<b>L${e}</b> ${je(e).length}`).join(' · ')}${(aa.l1 || []).some(x => x.formuliert === false) ? ' · <span class="rot">L1 unformuliert</span>' : ''}</p>
+      ${r.length ? `<p class="ia-ids">${r.slice(0, 12).map(x => `<code>${esc(x.id)}</code>`).join(' ')}${r.length > 12 ? ' …' : ''}</p>` : ''}`; }
+  if (n === 3) { const cl = new Set(); (aa && aa.reqs || []).forEach(x => { const c = x.cl || x.cluster; if (c) cl.add(c); });
+    const sp = j('wb-schaltplan-data');
+    return `<p class="ia-q">${cl.size ? 'Cluster aus den L3: ' + [...cl].map(c => `<code>${esc(c)}</code>`).join(' ') : 'Noch keine L3 mit Cluster.'}${sp && sp.anzahl ? ` · Schaltplan: ${sp.anzahl.komponenten} Komponenten, ${sp.anzahl.messages} Messages` : ' · Schaltplan noch nicht analysiert'}</p>`; }
+  if (n === 4) { const d = kpLesen(), fk = fcKonflikte(d, a);
+    return `<p class="ia-q">FCs: ${(a.fcs || []).length ? a.fcs.map(f => `<code>${esc(f)}</code>`).join(' ') : '<span class="rot">keine im Import</span>'}${a.bc ? ` → BC <code>${esc(a.bc)}</code>` : ''}</p>
+      ${fk.length ? `<ul class="fc-liste">${fk.map(z => fcZeileHtml(z, false)).join('')}</ul>` : '<p class="ia-q">Keine anderen offenen Aufträge in diesen FCs.</p>'}`; }
+  if (n === 6) { const T = kpTests(a.id);
+    return T ? `<p class="ia-q">${T.je ? 'Tests auf die Anforderungen des Auftrags' : 'Tests gesamt (Auftrag hat noch keine Anforderungen)'}: Unit ${T.kom.n} · Integration ${T.cl.n} · Qualifikation ${T.sys.n}${T.kom.f + T.cl.f + T.sys.f ? ` · <span class="rot">${T.kom.f + T.cl.f + T.sys.f} fehlgeschlagen</span>` : ''}</p>` : '<p class="ia-q leer">Noch keine Testfälle im TestcaseManager.</p>'; }
+  if (n === 7) { const st = KP_SCHRITTE.filter(x => /^SWE/.test(x.k)).map(x => { const z = a.schritte && a.schritte[x.k]; return z ? `${x.k} ${z.start ? kpDatum(z.start) + '–' + kpDatum(z.ende) : 'ungeplant'}` : null; }).filter(Boolean);
+    return `<p class="ia-q">Auftragsaufwand im Planer: <b>${a.aufwand ? nf1.format(+a.aufwand) + ' h' : '–'}</b>${st.length ? ' · ' + esc(st.join(' · ')) : ''}</p>`; }
+  return '';
+}
+function iaPunktHtml(a, ia, q){
+  const p = ia.p[q.n] || {};
+  let feld = '';
+  if (q.n === 1) feld = `<div class="ia-wahl" role="group" aria-label="Art">${['neu','Änderung','Fehlerbehebung'].map(t => `<button type="button" data-ia-art="${t}" aria-pressed="${p.art === t}">${t}</button>`).join('')}</div>`;
+  if (q.n === 5) feld = `<div class="ia-neben">${IA_NEBEN.map((t, i) => { const v = (p.neben || {})[i] || '';
+    return `<span><em>${esc(t)}</em>${['ja','nein'].map(w => `<button type="button" data-ia-neben="${i}" data-w="${w}" aria-pressed="${v === w}">${w}</button>`).join('')}</span>`; }).join('')}</div>`;
+  if (q.n === 7) feld = `<div class="ia-wahl" role="group" aria-label="Risiko">${['klein','mittel','groß'].map(t => `<button type="button" data-ia-risiko="${t}" aria-pressed="${p.risiko === t}">${t}</button>`).join('')}</div>`;
+  return `<section class="ia-p${p.ok ? ' ok' : ''}" data-ia-p="${q.n}">
+    <label class="ia-kopf"><input type="checkbox" data-ia-ok ${p.ok ? 'checked' : ''}><span class="ia-nr">${q.n}</span><b>${esc(q.t)}</b><small>${esc(q.h)}</small></label>
+    <div class="ia-vor">${iaVorschlag(a, q.n)}</div>${feld}
+    <textarea data-ia-txt rows="2" placeholder="Ergebnis, Begründung, offene Fragen …">${esc(p.txt || '')}</textarea></section>`;
+}
+let IA_AKT = null;
+function iaOeffnen(a){
+  if (!a) return;
+  IA_AKT = a.id;
+  const ia = iaVon(a.id), dlg = $('#dlgIa');
+  $('#iaTitel').innerHTML = `Impact-Analyse <small>${esc(a.id)} · ${esc(a.titel || '')}</small>`;
+  $('#iaBody').innerHTML = `<p class="ia-intro">Alle sieben Punkte sind Pflicht, bevor SWE.1 startet. Fehlt einer, warnen Ablauf, Dashboard und SWE.1 – starten geht trotzdem.</p>`
+    + IA_PUNKTE.map(q => iaPunktHtml(a, ia, q)).join('');
+  const body = $('#iaBody');
+  const p = n => (ia.p[n] = ia.p[n] || {});
+  const merken = () => { iaSpeichern(a.id, ia); iaFuss(); };
+  body.querySelectorAll('[data-ia-p]').forEach(sec => {
+    const n = +sec.dataset.iaP;
+    sec.querySelector('[data-ia-ok]').addEventListener('change', e => { p(n).ok = e.target.checked; sec.classList.toggle('ok', e.target.checked); merken(); });
+    sec.querySelector('[data-ia-txt]').addEventListener('input', e => { p(n).txt = e.target.value; merken(); });
+    sec.querySelectorAll('[data-ia-art],[data-ia-risiko]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.iaArt != null ? 'art' : 'risiko', v = b.dataset.iaArt != null ? b.dataset.iaArt : b.dataset.iaRisiko;
+      p(n)[k] = p(n)[k] === v ? '' : v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && p(n)[k] === v)); merken(); }));
+    sec.querySelectorAll('[data-ia-neben]').forEach(b => b.addEventListener('click', () => {
+      const i = b.dataset.iaNeben, w = b.dataset.w, nb = p(n).neben = p(n).neben || {};
+      nb[i] = nb[i] === w ? '' : w; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', nb[i] === x.dataset.w)); merken(); }));
+  });
+  iaFuss();
+  if (!dlg.open) dlg.showModal();
+}
+function iaFuss(){ if (!IA_AKT) return; const st = iaStand(IA_AKT), el = $('#iaStand');
+  el.textContent = st.ok + ' von ' + st.n + ' erledigt'; el.className = 'ia-stand ' + (st.fertig ? 'ok' : st.ok ? 'teil' : ''); }
+/* Ergebnis als Markdown zum Herunterladen – gehört nach 00_Auftrag/ im Auftragsordner */
+function iaMarkdown(a){
+  const ia = iaVon(a.id), z = [`# Impact-Analyse ${a.id}`, '', `${a.titel || ''}`, '', `Stand: ${new Date().toLocaleString('de-DE')} · ${iaStand(a.id).ok}/7 erledigt${ia.von ? ' · ' + ia.von : ''}`, ''];
+  IA_PUNKTE.forEach(q => { const p = ia.p[q.n] || {};
+    z.push(`## ${q.n}. ${q.t} ${p.ok ? '✓' : '○'}`);
+    if (p.art) z.push(`Art: ${p.art}`);
+    if (p.risiko) z.push(`Risiko: ${p.risiko}`);
+    if (p.neben) z.push(IA_NEBEN.map((t, i) => p.neben[i] ? `- ${t}: ${p.neben[i]}` : '').filter(Boolean).join('\n'));
+    if (q.n === 4) z.push(`FCs: ${(a.fcs || []).join(', ') || '–'}${a.bc ? ' → ' + a.bc : ''}`);
+    z.push(p.txt || '', ''); });
+  return z.join('\n');
+}
+async function iaDatei(){
+  const d = kpLesen(), a = d && d.auftraege.find(x => x.id === IA_AKT); if (!a) return;
+  const name = `${a.id}_Impact-Analyse.md`, blob = new Blob([iaMarkdown(a)], { type:'text/markdown' });
+  const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+(() => { const dlg = $('#dlgIa'); if (!dlg) return;
+  const zu = () => { dlg.close(); IA_AKT = null; try { if ($('#s-produktiv').classList.contains('v-an')) vModellBauen(); else pvBuehne(); } catch (e) {} try { rollenDashBauen(); } catch (e) {} };
+  $('#iaZu').addEventListener('click', zu); $('#iaFertig').addEventListener('click', zu);
+  $('#iaDatei').addEventListener('click', iaDatei);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); zu(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) zu(); });
+})();
+
 /* ───────── FC-Konflikte (seit 07.12.2026) ─────────
    Teil der Impact-Analyse: welche anderen offenen Aufträge ändern dieselbe FC?
    FCs je Auftrag aus der Lesekopie des KapazitätenPlaners (`fcs`, aus den
@@ -3384,13 +3538,16 @@ function pvBuehne(){
     if (spaet) chips.push({ art:'rot', zu:'kapazitaetenplaner', t:`<b>${spaet}</b> über dem Plandatum` });
     const T = a ? kpTests(a.id) : null, f = T ? T.kom.f + T.cl.f + T.sys.f : 0;
     if (f) chips.push({ art:'rot', zu:'testcasemanager', t:`<b>${f}</b> Test${f === 1 ? '' : 's'} fehlgeschlagen` });
+    if (a && fcOffen(a)) { const st = iaStand(a.id), s1 = a.schritte && a.schritte['SWE.1'];
+      if (!st.fertig) chips.push({ art:s1 && s1.status !== 'new' ? 'rot' : '', zu:'', ia:true, t:`Impact-Analyse <b>${st.ok}/${st.n}</b>` }); }
     const fk = a ? fcKonflikte(d, a) : [], fs = fcStufe(fk);
     if (fk.length) chips.push({ art:fs === 'rot' ? 'rot' : fs === 'gelb' ? '' : 'blau', zu:'', fc:true, t:`<b>${fk.length}</b> FC-Konflikt${fk.length === 1 ? '' : 'e'}` });
     if (meine.length > 1) chips.push({ art:'blau', zu:'', t:`<b>${meine.length}</b> Aufträge mit dir` });
   }
   const ch = $('#pvChips');
-  ch.innerHTML = chips.slice(0, 4).map(c => `<button type="button" class="fa-chip ${c.art}" data-pv-zu="${c.zu}"${c.fc ? ' data-pv-fc' : ''}><i></i><span>${c.t}</span></button>`).join('');
+  ch.innerHTML = chips.slice(0, 4).map(c => `<button type="button" class="fa-chip ${c.art}" data-pv-zu="${c.zu}"${c.fc ? ' data-pv-fc' : ''}${c.ia ? ' data-pv-ia' : ''}><i></i><span>${c.t}</span></button>`).join('');
   ch.querySelectorAll('[data-pv-zu]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.pvIa != null) { iaOeffnen(vmAuftrag() || (kpMeine(kpLesen())[0])); return; }
     if (b.dataset.pvFc != null) { UI_VM.fcOffen = true; const s = $('#s-produktiv [data-pv="ablauf"]'); if (s) s.click(); else vModellBauen();
       setTimeout(() => { const k = $('#vModell .vf-fc'); if (k) k.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120); return; }
     if (b.dataset.pvZu && byId[b.dataset.pvZu] && !byId[b.dataset.pvZu].gesperrt) vmOeffnen(b.dataset.pvZu, b);
@@ -3593,8 +3750,8 @@ const vfSpX = r => 16 + r * VF_SP, vfZY = z => VF_Y0 + z * VF_Z;
    (im Planer noch kein eigener Schritt, daher ohne Status). */
 const VF_SCHRITTE = [
   { k:'ein', z:0, r:'po', id:'kapazitaetenplaner', name:'Auftragseingang', key:'EIN', art:'Ereignis', form:'ereignis' },
-  { k:'ia', z:1, r:'po', id:'kapazitaetenplaner', nr:'1', name:'Impact-Analyse', art:'PO / Entwickler', konzept:true, rev:true,
-    titel:'Was ist betroffen: Anforderungen, Cluster, Funktionen, Tests, Releases. Inhalt noch zu erarbeiten.' },
+  { k:'ia', z:1, r:'po', id:'kapazitaetenplaner', nr:'1', name:'Impact-Analyse', art:'PO / Entwickler', rev:true,
+    titel:'Sieben Pflichtpunkte vor SWE.1 – Checkliste je Auftrag im Kontor.' },
   { k:'aw', z:2, r:'po', id:'kapazitaetenplaner', nr:'2', name:'Aufwand je Schritt', art:'PO / Entwickler', konzept:true, rev:true,
     titel:'Abschätzung je Prozessschritt – Grundlage für die Workitems im Planer. Inhalt noch zu erarbeiten.' },
   { k:'doors', z:3, r:'po', ext:'ext-anf', name:'DOORS · RQ1', art:'Nach außen · geplant', form:'ext' },
@@ -3724,8 +3881,15 @@ function vpFluss(feld){
       </span>`;
     kn.title = (b.titel ? b.titel + '\n' : '') + (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
     if (b.konzept) { kn.classList.add('konzept'); kn.insertAdjacentHTML('beforeend', '<span class="vf-konzept">Details offen</span>'); }
+    if (a && b.k === 'ia') { const st = iaStand(a.id);
+      kn.classList.add('ia-' + (st.fertig ? 'ok' : st.ok ? 'teil' : 'offen'));
+      kn.insertAdjacentHTML('beforeend', `<span class="vf-ia">${st.ok}/${st.n}</span>`);
+      kn.title = 'Impact-Analyse ' + st.ok + '/' + st.n + ' – antippen zum Bearbeiten'; }
+    if (a && b.k === 's1') { const st = iaStand(a.id);
+      if (!st.fertig) { kn.insertAdjacentHTML('beforeend', `<span class="vf-fc-k gelb" title="Impact-Analyse offen (${st.ok}/${st.n}) – SWE.1 kann trotzdem starten">⚠ IA ${st.ok}/${st.n}</span>`); } }
     if (fk.length && (b.k === 'ia' || b.k === 's5')) { kn.insertAdjacentHTML('beforeend', `<span class="vf-fc-k ${fs}" title="${fk.length} FC-Konflikt(e): ${esc(fk.map(z => z.x.id + ' (' + z.grund + ')').join(', '))}">⚠ ${fk.length} FC</span>`); }
     if (b.ext) { kn.type = 'button'; kn.dataset.ltg = b.ext; }
+    else if (b.k === 'ia' && a) { kn.type = 'button'; kn.addEventListener('click', () => iaOeffnen(a)); }
     else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
     fl.appendChild(kn);
   });
@@ -4373,6 +4537,9 @@ function rdPo(d, heute){
         <button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Forecast im KapazitätenPlaner ↗</button></div></div>`
     + fcBlock
     + `<div class="rd-raster">${rdKarte({ k:'L1 unformuliert · alle Aufträge', g:l1offen, farbe:l1offen ? 'amber' : '', ziel:'anforderungsbuch', zielTxt:'Anforderungsbuch' })}
+      ${(() => { const off = im.filter(x => fcOffen(x) && !iaStand(x.id).fertig), gest = off.filter(x => x.schritte && x.schritte['SWE.1'] && x.schritte['SWE.1'].status !== 'new');
+        return rdKarte({ k:'Impact-Analyse offen', g:off.length, farbe:gest.length ? 'rot' : off.length ? 'amber' : '',
+          s:gest.length ? `<p class="rd-s rot">${gest.length} davon mit SWE.1 gestartet</p>` : '<p class="rd-s">7 Pflichtpunkte vor SWE.1</p>' }); })()}
       ${rdKarte({ k:'Tests fehlgeschlagen', g:fail, farbe:fail ? 'rot' : '', ziel:'testcasemanager', tab:'matrix', zielTxt:'TestcaseManager' })}
       ${rdKarte({ k:'Nächstes Release', s:naechstBc ? `<p class="rd-s">${esc(naechstBc.name)} · ${kpDatum(naechstBc.ziel)}${naechstBc.prognose ? '<br>Prognose ' + kpDatum(naechstBc.prognose) : ''}</p>` : '<p class="rd-s">Kein geplantes BC-Release.</p>', ziel:'contribution', zielTxt:'Contribution Dialog' })}</div>`;
 }
