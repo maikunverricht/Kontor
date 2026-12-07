@@ -1080,6 +1080,26 @@ button.vf-b:hover::after{opacity:1}
 .pv-sb li.ok small{color:var(--teal)}
 .pv-sb-fuss{margin:10px 2px 0;font-size:11.5px;color:var(--text-3)}
 @media (max-width:900px){.vf-ecke .pv-orb{width:180px}}
+/* FC-Konflikte (07.12.2026) */
+.vf-fc{margin:0 4px 12px;border-radius:18px;border:1px solid var(--glass-edge);background:var(--glass-2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);--fc:var(--text-3)}
+.vf-fc.rot{--fc:var(--red-ink,#E8697D)}.vf-fc.gelb{--fc:var(--amber)}
+.vf-fc{border-left:3px solid var(--fc)}
+.vf-fc summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:11px 14px;cursor:pointer;list-style:none}
+.vf-fc summary::-webkit-details-marker{display:none}
+.vf-fc summary i{width:9px;height:9px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 4px color-mix(in srgb,var(--fc) 22%,transparent)}
+.vf-fc summary span{font-size:13px;color:var(--text-2)}
+.vf-fc ul,.fc-liste{list-style:none;margin:0;padding:0 14px 6px;display:flex;flex-direction:column;gap:6px}
+.fc-liste{padding:0}
+.fc-z{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--text-2);--fc:var(--text-3)}
+.fc-z.rot{--fc:var(--red-ink,#E8697D)}.fc-z.gelb{--fc:var(--amber)}
+.fc-z > i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--fc)}
+.fc-z b{font:600 12.5px var(--mono);color:var(--text)}
+.fc-z small{color:var(--text-3)}
+.fc-z em{font-style:normal;font-family:var(--mono);color:var(--fc)}
+.vf-fc-leg{margin:4px 14px 12px;font-size:11.5px;color:var(--text-3)}
+.vf-fc-k{position:absolute;right:36px;top:7px;z-index:1;font:700 9.5px/1 var(--mono);letter-spacing:.04em;padding:3px 6px;border-radius:6px;color:#fff;background:var(--text-3)}
+.vf-fc-k.rot{background:var(--red-ink,#E8697D)}.vf-fc-k.gelb{background:var(--amber);color:#1a1206}
+.rd-karte.w3{grid-column:1/-1}
 /* ═══ Produktiv als V-Modell (17.11.2026) ═══
    Zweite Ansicht im Reiter Produktiv: die Werkzeuge an ihrer Stelle im V
    (Software-Ebene, angelehnt an ASPICE SWE.1–6). Links festlegen, rechts prüfen,
@@ -3290,6 +3310,42 @@ function vModellBauen(){
   box.querySelectorAll('[data-ltg]').forEach(el => el.addEventListener('click', () => { UI_VM.wahl = UI_VM.wahl === el.dataset.ltg ? null : el.dataset.ltg; vModellBauen(); }));
 }
 
+/* ───────── FC-Konflikte (seit 07.12.2026) ─────────
+   Teil der Impact-Analyse: welche anderen offenen Aufträge ändern dieselbe FC?
+   FCs je Auftrag aus der Lesekopie des KapazitätenPlaners (`fcs`, aus den
+   ClearQuest-Components). Ampel:
+     rot  – dasselbe BC und keiner fertig
+     gelb – SWE.3-Zeiträume überschneiden sich
+     grau – nur dieselbe FC
+   Auf Funktionsebene (Funktionsentwurf) erst ab SWE.3 – hier bewusst nicht. */
+function fcOffen(x){ return !(x.stand && x.stand.phase === 'fertig') && !(x.schritte && x.schritte.ABS && x.schritte.ABS.status === 'closed'); }
+function fcKonflikte(d, a){
+  if (!d || !a || !Array.isArray(a.fcs) || !a.fcs.length || !fcOffen(a)) return [];
+  const s3 = x => (x.schritte && x.schritte['SWE.3']) || {};
+  const A = s3(a);
+  return (d.auftraege || []).filter(x => x.id !== a.id && fcOffen(x) && Array.isArray(x.fcs)).map(x => {
+    const fcs = x.fcs.filter(f => a.fcs.includes(f)); if (!fcs.length) return null;
+    const B = s3(x), zeit = !!(A.start && A.ende && B.start && B.ende && A.start <= B.ende && B.start <= A.ende);
+    const bc = !!(a.bc && x.bc && a.bc === x.bc);
+    const stufe = bc ? 'rot' : zeit ? 'gelb' : 'grau';
+    const grund = bc ? 'gleiches BC ' + x.bc : zeit ? 'SWE.3 überschneidet sich' : 'gleiche FC';
+    return { x, fcs, stufe, grund, s3:B };
+  }).filter(Boolean).sort((p, q) => ['rot','gelb','grau'].indexOf(p.stufe) - ['rot','gelb','grau'].indexOf(q.stufe));
+}
+const fcStufe = k => k.some(z => z.stufe === 'rot') ? 'rot' : k.some(z => z.stufe === 'gelb') ? 'gelb' : k.length ? 'grau' : '';
+/* Alle Paare über alle offenen Aufträge, jedes Paar einmal (für das PO-Dashboard) */
+function fcAllePaare(d){
+  const out = [], seen = new Set();
+  (d && d.auftraege || []).forEach(a => fcKonflikte(d, a).forEach(z => {
+    const key = [a.id, z.x.id].sort().join('|'); if (seen.has(key)) return; seen.add(key); out.push(Object.assign({ a }, z)); }));
+  return out.sort((p, q) => ['rot','gelb','grau'].indexOf(p.stufe) - ['rot','gelb','grau'].indexOf(q.stufe));
+}
+function fcZeileHtml(z, mitA){
+  const st = z.x.stand && z.x.stand.text ? z.x.stand.text : 'kein Stand';
+  return `<li class="fc-z ${z.stufe}"><i></i><span><b>${mitA ? esc(z.a.id) + ' ↔ ' : ''}${esc(z.x.id)}</b> <small>${esc(z.x.titel || '')}</small><br>
+    <em>${esc(z.fcs.join(', '))}</em> · ${esc(z.grund)} · steht bei ${esc(st)}${z.s3.start ? ' · SWE.3 ' + kpDatum(z.s3.start) + '–' + kpDatum(z.s3.ende) : ''}${z.x.bc ? ' · ' + esc(z.x.bc) : ''}</span></li>`;
+}
+
 /* ───────── Bühne im Reiter Produktiv (seit 06.12.2026) ─────────
    Aufbau wie „Meine Firma“: Datum, ein Satz zum Stand des Auftrags, Chips mit dem,
    was auf dich wartet, rechts der Ring – Fortschritt durch die Schritte, innen der Stand. */
@@ -3328,11 +3384,15 @@ function pvBuehne(){
     if (spaet) chips.push({ art:'rot', zu:'kapazitaetenplaner', t:`<b>${spaet}</b> über dem Plandatum` });
     const T = a ? kpTests(a.id) : null, f = T ? T.kom.f + T.cl.f + T.sys.f : 0;
     if (f) chips.push({ art:'rot', zu:'testcasemanager', t:`<b>${f}</b> Test${f === 1 ? '' : 's'} fehlgeschlagen` });
+    const fk = a ? fcKonflikte(d, a) : [], fs = fcStufe(fk);
+    if (fk.length) chips.push({ art:fs === 'rot' ? 'rot' : fs === 'gelb' ? '' : 'blau', zu:'', fc:true, t:`<b>${fk.length}</b> FC-Konflikt${fk.length === 1 ? '' : 'e'}` });
     if (meine.length > 1) chips.push({ art:'blau', zu:'', t:`<b>${meine.length}</b> Aufträge mit dir` });
   }
   const ch = $('#pvChips');
-  ch.innerHTML = chips.slice(0, 4).map(c => `<button type="button" class="fa-chip ${c.art}" data-pv-zu="${c.zu}"><i></i><span>${c.t}</span></button>`).join('');
+  ch.innerHTML = chips.slice(0, 4).map(c => `<button type="button" class="fa-chip ${c.art}" data-pv-zu="${c.zu}"${c.fc ? ' data-pv-fc' : ''}><i></i><span>${c.t}</span></button>`).join('');
   ch.querySelectorAll('[data-pv-zu]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.pvFc != null) { UI_VM.fcOffen = true; const s = $('#s-produktiv [data-pv="ablauf"]'); if (s) s.click(); else vModellBauen();
+      setTimeout(() => { const k = $('#vModell .vf-fc'); if (k) k.scrollIntoView({ behavior:'smooth', block:'center' }); }, 120); return; }
     if (b.dataset.pvZu && byId[b.dataset.pvZu] && !byId[b.dataset.pvZu].gesperrt) vmOeffnen(b.dataset.pvZu, b);
     else { UI_VM.kpOffen = true; $('#s-produktiv [data-pv="ablauf"]').click(); } }));
   /* Ring: Anteil erledigter Schritte (Arbeit und Review) */
@@ -3621,7 +3681,12 @@ function vpFluss(feld){
   const standZeile = !a ? '<p class="vf-stand leer">Auftrag oben wählen – dann zeigt der Ablauf, wo er steht und wer dran ist.</p>'
     : !stand ? `<p class="vf-stand leer">${esc(a.id)}: Noch kein Stand – KapazitätenPlaner ab v3.36.0 öffnen oder Mitarbeiter zuordnen.</p>`
     : '';
-  feld.innerHTML = standZeile + `<div class="vf-leiste">
+  const fk = a ? fcKonflikte(d, a) : [], fs = fcStufe(fk);
+  const fcKarte = !fk.length ? '' : `<details class="vf-fc ${fs}"${UI_VM.fcOffen || fs === 'rot' ? ' open' : ''}><summary><i></i><b>${fk.length} FC-Konflikt${fk.length === 1 ? '' : 'e'}</b>
+      <span>${esc(a.id)} ändert ${esc(a.fcs.join(', '))} – weitere offene Aufträge in derselben FC</span></summary>
+      <ul>${fk.map(z => fcZeileHtml(z, false)).join('')}</ul>
+      <p class="vf-fc-leg">rot gleiches BC · gelb SWE.3 überschneidet sich · grau nur dieselbe FC</p></details>`;
+  feld.innerHTML = standZeile + fcKarte + `<div class="vf-leiste">
       ${[['fluss','Fluss der Arbeit'],['review','Review · n.i.O.-Schleife'],['rueck','Fehler aus Test'],['nachweis','Nachweis · Verfolgbarkeit']].map(([k, t]) => `<button type="button" class="vf-leg" data-vf-art="${k}" aria-pressed="${!vfAus().includes(k)}"><i class="${k}"></i>${t}</button>`).join('')}
       <span class="vf-zoom"><button type="button" data-z="-1" aria-label="Verkleinern">−</button><button type="button" data-z="0">Einpassen</button><button type="button" data-z="1" aria-label="Vergrößern">+</button></span></div>
     <div class="vf-rahmen"><div class="vf-flaeche" style="width:${VF_W}px;height:${VF_H}px">
@@ -3659,6 +3724,7 @@ function vpFluss(feld){
       </span>`;
     kn.title = (b.titel ? b.titel + '\n' : '') + (w ? w.name + ' öffnen' : b.name) + (am ? ' · ' + KP_TEXT[am.a] + (am.verzug ? ', überfällig' : '') : '');
     if (b.konzept) { kn.classList.add('konzept'); kn.insertAdjacentHTML('beforeend', '<span class="vf-konzept">Details offen</span>'); }
+    if (fk.length && (b.k === 'ia' || b.k === 's5')) { kn.insertAdjacentHTML('beforeend', `<span class="vf-fc-k ${fs}" title="${fk.length} FC-Konflikt(e): ${esc(fk.map(z => z.x.id + ' (' + z.grund + ')').join(', '))}">⚠ ${fk.length} FC</span>`); }
     if (b.ext) { kn.type = 'button'; kn.dataset.ltg = b.ext; }
     else if (w && !zu) { kn.type = 'button'; kn.addEventListener('click', () => vmOeffnen(w.id, VM_SHOT[w.id] || kn, b.tab)); }
     fl.appendChild(kn);
@@ -4291,6 +4357,11 @@ function rdPo(d, heute){
   const tc = rdJson('wb-testcasemanager-data'), fail = tc && Array.isArray(tc.tests) ? tc.tests.filter(t => t.res === 'fail').length : 0;
   const bc = rdJson('wb-kapa-bc'), bcs = bc && Array.isArray(bc.bcs) ? bc.bcs.filter(b => b.ziel && b.ziel >= heute).sort((x, y) => x.ziel.localeCompare(y.ziel)) : [];
   const naechstBc = bcs[0];
+  const fcP = fcAllePaare(d), fcR = fcP.filter(z => z.stufe === 'rot').length, fcG = fcP.filter(z => z.stufe === 'gelb').length;
+  const fcBlock = `<div class="rd-raster"><div class="rd-karte w3"><h3>FC-Konflikte · Impact-Analyse</h3>
+      ${fcP.length ? `<ul class="fc-liste">${fcP.slice(0, 6).map(z => fcZeileHtml(z, true)).join('')}</ul>${fcP.length > 6 ? `<p class="rd-s">… und ${fcP.length - 6} weitere</p>` : ''}
+        <p class="rd-legende">rot gleiches BC · gelb SWE.3 überschneidet sich · grau nur dieselbe FC${fcR ? ` · <b>${fcR} rot</b>` : ''}${fcG ? ` · ${fcG} gelb` : ''}</p>`
+        : '<p class="rd-s">Keine zwei offenen Aufträge in derselben FC.</p>'}</div></div>`;
   return rdBlock('Product Owner · über dem V', '',
       rdKarte({ k:'Aufträge im V', g:im.length, s:nichtV ? `<p class="rd-s">${nichtV} noch nicht im V</p>` : '' })
     + rdKarte({ k:'Start überschritten', g:verzug, farbe:verzug ? 'rot' : '' })
@@ -4300,6 +4371,7 @@ function rdPo(d, heute){
       <div class="rd-karte"><h3>Kapazität je Team${sp && sp.sprint ? ' · Sprint ' + esc(String(sp.sprint.nr)) : ''}</h3>${teamBars || '<p class="rd-s">Noch keine Sprints im KapazitätenPlaner.</p>'}
         ${ueber ? `<p class="rd-s rot">${ueber} ${ueber === 1 ? 'Person' : 'Personen'} über Kapazität</p>` : ''}
         <button type="button" class="rd-link" data-rd-ziel="kapazitaetenplaner">Forecast im KapazitätenPlaner ↗</button></div></div>`
+    + fcBlock
     + `<div class="rd-raster">${rdKarte({ k:'L1 unformuliert · alle Aufträge', g:l1offen, farbe:l1offen ? 'amber' : '', ziel:'anforderungsbuch', zielTxt:'Anforderungsbuch' })}
       ${rdKarte({ k:'Tests fehlgeschlagen', g:fail, farbe:fail ? 'rot' : '', ziel:'testcasemanager', tab:'matrix', zielTxt:'TestcaseManager' })}
       ${rdKarte({ k:'Nächstes Release', s:naechstBc ? `<p class="rd-s">${esc(naechstBc.name)} · ${kpDatum(naechstBc.ziel)}${naechstBc.prognose ? '<br>Prognose ' + kpDatum(naechstBc.prognose) : ''}</p>` : '<p class="rd-s">Kein geplantes BC-Release.</p>', ziel:'contribution', zielTxt:'Contribution Dialog' })}</div>`;
