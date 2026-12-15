@@ -90,6 +90,74 @@ mark{background:var(--amber);color:#12171F;border-radius:3px;padding:0 2px}
 .leer{padding:28px 16px;text-align:center;color:var(--text-2)}
 .quelle{font-size:12px;color:var(--text-2);margin-top:18px}
 </style>
+<script>
+/* ═══ WBBeispiel-Start: Band „Beispieldaten“ – gleich in allen Werkzeugen ═══
+   Solange kein eigener Bestand geladen ist, zeigt das Werkzeug erfundene
+   Beispieldaten, damit man seine Absicht sofort sieht. Dieses Band macht das
+   unübersehbar: unten links (die Mitte gehört dem Dock), bernsteinfarben, mit „Eigene Daten laden“ und
+   „Ausblenden“. Beispieldaten landen nie im echten Speicher.
+   WBBeispiel.setzen(an, { laden:fn, leeren:fn, text:'…' }) – idempotent,
+   darf bei jedem Zeichnen aufgerufen werden. Im Schaufenster (ohne Lizenz)
+   sagt das Lizenzband dasselbe; dann bleibt dieses Band weg. */
+(function () {
+  'use strict';
+  if (window.WBBeispiel) return;
+  var el = null, o = {};
+  function stil() {
+    if (document.getElementById('wbb-stil')) return;
+    var st = document.createElement('style'); st.id = 'wbb-stil';
+    st.textContent =
+      '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
+      'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
+      'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
+      '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
+      '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
+      'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
+      '.wbb button:hover{background:rgba(255,255,255,.5)}' +
+      '.wbb button.wbb-h{background:#1A1204;color:var(--amber,var(--accent,#F2B33D));border-color:transparent}' +
+      '@keyframes wbbP{50%{opacity:.25}}' +
+      '@media (max-width:1100px){.wbb .wbb-t{display:none}}' +
+      '@media (max-width:760px){.wbb{max-width:calc(100vw - 28px);bottom:84px}}' +
+      '@media print{.wbb{display:none}}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function schaufenster() {
+    try { return !!(window.WBTor && WBTor.beispiel && WBTor.beispiel()); } catch (e) { return false; }
+  }
+  function bauen() {
+    stil();
+    el = document.createElement('div');
+    el.className = 'wbb'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="wbb-p" aria-hidden="true"></span><b>Beispieldaten</b>' +
+      '<span class="wbb-t"></span>' +
+      '<button type="button" class="wbb-h" data-wbb="laden">Eigene Daten laden</button>' +
+      '<button type="button" data-wbb="leeren" title="Beispiel ausblenden und leer beginnen">Ausblenden</button>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wbb]'); if (!b) return;
+      var f = o[b.getAttribute('data-wbb')]; if (typeof f === 'function') f();
+    });
+    document.body.appendChild(el);
+  }
+  function setzen(an, opt) {
+    o = opt || o || {};
+    if (an && schaufenster()) an = false;
+    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
+    if (!el) bauen();
+    var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
+    el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
+    el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
+    el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+  }
+  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+})();
+/* ═══ WBBeispiel-Ende ═══ */
+</script>
 </head>
 <body>
 <div class="bg"><i class="g1"></i><i class="g2"></i></div>
@@ -212,7 +280,42 @@ mark{background:var(--amber);color:#12171F;border-radius:3px;padding:0 2px}
       var s = STAND[q.w] || (STAND[q.w] = { n:0, quellen:[] });
       s.n += INDEX.length - vorher; s.quellen.push(q.teil);
     });
+    /* Beispiel (Dez 2026, Maik): Liegt außer dem Verlauf noch kein Stand eines Werkzeugs vor,
+       sucht die Suche in erfundenen Ständen – deutlich als Beispieldaten markiert, nie
+       gespeichert. Sobald ein Werkzeug echte Daten meldet, gilt nur noch das Echte. */
+    BSP = !BSP_AUS && !Object.keys(STAND).some(function(w){ return w !== 'Verlauf'; });
+    if (BSP) {
+      INDEX = []; STAND = {};
+      BEISPIEL.forEach(function(b){
+        var q = QUELLEN.filter(function(x){ return x.k === b.k; })[0]; if (!q) return;
+        var vorher = INDEX.length; zerlegen(b.d, [], q, INDEX, 0);
+        var s = STAND[q.w] || (STAND[q.w] = { n:0, quellen:[] });
+        s.n += INDEX.length - vorher; s.quellen.push(q.teil + ' (Beispiel)');
+      });
+    }
+    if (window.WBBeispiel) WBBeispiel.setzen(BSP, { text:'erfundene Stände aus sechs Werkzeugen · such z. B. „SCRDos“',
+      leeren:function(){ BSP_AUS = true; frisch(); } });
   }
+  var BSP = false, BSP_AUS = false;
+  var BEISPIEL = [
+    { k:'wb-kapazitaetenplaner-auftraege', d:{ auftraege:[
+      { id:'RQONE00012345', titel:'SCR-Dosierung bei Kaltstart anpassen', bc:'Release 2.0 · AT7', beteiligt:['Anna Mueller','Klaus Schmidt'], stand:{ k:'SWE.3', text:'Feinentwurf' } },
+      { id:'RQONE00012377', titel:'Plausibilisierung Abgastemperatur', bc:'Release 1.5 · EAT2', beteiligt:['Anna Mueller'], stand:{ k:'SWE.4', text:'Unit-Test' } } ] } },
+    { k:'ptool_employees', d:[ { name:'Anna Mueller', role:'Softwareentwicklung' }, { name:'Klaus Schmidt', role:'Systemtechnik' }, { name:'Sara Weber', role:'Test' } ] },
+    { k:'wb-anforderungsbuch-data', d:{ reqs:[
+      { id:'SWR-SCRDos-010', titel:'SCRDos_mfDosDes muss 0 sein, solange ExhTSens_tUs unter 423 K liegt.', status:'geändert', komponente:'SCRDos' },
+      { id:'SWR-ExhTSens-001', titel:'ExhTSens muss die Rohwerte mit einem PT1-Filter glätten.', status:'abgestimmt', komponente:'ExhTSens' },
+      { id:'SWR-NOxSens-003', titel:'NOxSens_stRdy darf erst gesetzt werden, wenn ExhTSens_tDs 30 s über der Taupunktschwelle liegt.', status:'neu', komponente:'NOxSens' } ] } },
+    { k:'wb-schaltplan-data', d:{ fcs:[
+      { id:'SCRDos', titel:'Harnstoffdosierung', cluster:'SCR', signale:['SCRDos_mfDosDes','ExhTSens_tUs','NOxSens_rNOxUs'] },
+      { id:'ExhTSens', titel:'Abgastemperatur', cluster:'Sensorik', signale:['ExhTSens_tUs','ExhTSens_tDs'] },
+      { id:'DosVlv', titel:'Dosierventil', cluster:'SCR', signale:['DosVlv_stVlv','SCRDos_mfDosDes'] } ] } },
+    { k:'wb-codecompare-stand', d:{ vergleiche:[ { id:'SCRDos_Calc.c', titel:'SCRDos_Calc.c gegen SCRDos_Calc_neu.c', ergebnis:'funktional gleich bei SCRDOS_HEATER_SC = 1' } ] } },
+    { k:'wb-testcasemanager-data', d:{ tests:[
+      { id:'TC-SCR-021', titel:'Dosierung gesperrt unter 423 K', req:'SWR-SCRDos-010', status:'offen' },
+      { id:'TC-EXH-004', titel:'PT1-Filter Abgastemperatur', req:'SWR-ExhTSens-001', status:'bestanden' } ] } },
+    { k:'wb-prozessbuch-data', d:{ steps:[ { id:'SWE.3', titel:'Feinentwurf und Implementierung', rollen:['Entwicklung','Review'] } ] } }
+  ];
 
   var aus = {};
   try { aus = JSON.parse(localStorage.getItem('wb-suche-aus') || '{}') || {}; } catch(e){}
