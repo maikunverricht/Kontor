@@ -24,6 +24,8 @@ document.documentElement.setAttribute('data-theme',t);})();
 
 /* ── Im Arbeitsplatz (html.im-ap, seit 18.12.2026): Hell/Dunkel führt der Arbeitsplatz ── */
 html.im-ap #bTheme{display:none!important}
+/* 18.12.2026 (Maik, Review): im Arbeitsplatz stehen Suche und Verlauf schon im Dock – der Querverweis wäre doppelt */
+html.im-ap a.pill[href="../verlauf/"]{display:none!important}
 </style>
 <style>
 :root{
