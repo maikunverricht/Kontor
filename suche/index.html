@@ -114,13 +114,13 @@ mark{background:var(--amber);color:#12171F;border-radius:3px;padding:0 2px}
     var st = document.createElement('style'); st.id = 'wbb-stil';
     st.textContent =
       '.wbb{position:fixed;left:14px;bottom:14px;z-index:2147482000;' +
-      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(50vw - 160px);' +
+      'display:flex;align-items:center;gap:10px;white-space:nowrap;justify-content:center;max-width:calc(100vw - 28px);' +
       'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
       'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
       'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
       '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
       '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
-      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+      '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:min(30vw,380px)}' +
       '.wbb b,.wbb button,.wbb .wbb-p{flex:none}' +
       '.wbb button{font:inherit;font-size:12px;cursor:pointer;border-radius:999px;padding:5px 11px;min-height:26px;' +
       'border:1px solid rgba(26,18,4,.35);background:rgba(255,255,255,.28);color:#1A1204}' +
@@ -149,9 +149,23 @@ mark{background:var(--amber);color:#12171F;border-radius:3px;padding:0 2px}
     });
     document.body.appendChild(el);
   }
+  /* Seit 18.12.2026 (Review): im Arbeitsplatz zeigt das Werkzeug kein eigenes Band mehr.
+     Es meldet den Zustand nach oben; der Arbeitsplatz zeigt ihn schmal im Werkzeugkopf und
+     ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
+  var imAp = false, an0 = false, t0 = '';
+  try { imAp = /[?&]im=arbeitsplatz(&|$)/.test(location.search) && window.parent !== window && !!window.parent.document; } catch (e) { imAp = false; }
+  function melden() {
+    try { window.parent.postMessage({ typ:'wb-beispiel', an:an0, text:t0, laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }, location.origin); } catch (e) {}
+  }
   function setzen(an, opt) {
     o = opt || o || {};
     if (an && schaufenster()) an = false;
+    if (imAp) {
+      var t = an ? (o.text || '') : '';
+      if (an !== an0 || t !== t0) { an0 = !!an; t0 = t; melden(); }
+      document.documentElement.classList.toggle('wbb-an', an0);
+      return;
+    }
     if (!an) { if (el) { el.remove(); el = null; } return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
     if (!el) bauen();
@@ -160,7 +174,9 @@ mark{background:var(--amber);color:#12171F;border-radius:3px;padding:0 2px}
     el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
     el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
   }
-  window.WBBeispiel = { setzen: setzen, an: function () { return !!el; } };
+  window.WBBeispiel = { setzen: setzen, an: function () { return imAp ? an0 : !!el; },
+    info: function () { return { an:imAp ? an0 : !!el, text:imAp ? t0 : (o.text || ''), laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }; },
+    tun: function (k) { var f = o[k]; if (typeof f === 'function') f(); } };
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
