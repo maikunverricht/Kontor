@@ -19,6 +19,7 @@ button{min-width:24px}
 
 /* Design-Check 19.11.2026: Akzentfarben als Text im hellen Modus dunkler */
 html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
+#lizBtn.liz-ok .hide-sm{display:none}#lizBtn.liz-ok{padding-left:10px;padding-right:10px}
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kontor · Werkbank Unverricht</title>
@@ -2613,7 +2614,16 @@ function lizenzIds(p){
 async function meinBauen(){
   LIZ = await lizenzLesen();
   ansichtenAnwenden();
+  lizenzKopf();
   if ($('#dlgLiz').open) lizenzSeiteFuellen();
+}
+/* Seit 18.12.2026 (Review): mit gültiger Lizenz nur noch das Schlüssel-Zeichen statt „Lizenz“ in der Kopfzeile */
+function lizenzKopf(){
+  const p = LIZ && LIZ.p, vorbei = !!(p && p.b && isoTag(Date.now()) > p.b && p.m === 'miete'), ok = !!p && !vorbei;
+  const b = $('#lizBtn'); if (!b) return;
+  b.classList.toggle('liz-ok', ok);
+  b.title = ok ? 'Lizenz gültig' + (p.n ? ' · ' + p.n : '') + ' – ansehen oder ändern' : 'Lizenz: freigeschaltete Werkzeuge, Schlüssel eintragen';
+  b.setAttribute('aria-label', ok ? 'Lizenz (gültig)' : 'Lizenz');
 }
 
 /* ───────── Lizenz-Seite ─────────
