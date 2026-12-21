@@ -1016,186 +1016,212 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .bereich-wahl button:hover{color:var(--text)}
 .bereich-wahl button.an{background:#F2B33D;color:var(--ink,#12171F);font-weight:600}
 
-/* ═══ Business-Stil (seit 21.12.2026) ═══
-   Klar und hell wie ein Kontorbuch: ruhige Grundfläche, weiße Blätter darauf.
-   Tiefe entsteht nur aus drei Ebenen – Grund (vertieft), Blatt (aufliegend),
-   Leiste (schwebend). Kein Glas, kein Leuchten, keine Kugel.
+/* ═══ Kontor-Stil „Leitstand“ (seit 21.12.2026) ═══
+   Vorbild: moderne Leitstand-Dashboards. Oben ein weiches Farbband, auf dem
+   Titel und Tageslage stehen; darunter weiße, runde Karten, die auf dem Grund
+   schweben. Große Zahlen in leichter Schrift, Knöpfe als Pillen, dunkle Pille
+   für die Hauptaktion. Die Navigation ist eine Pille oben in der Mitte.
    Werkzeuge laufen randlos über die volle Bildschirmbreite. */
 :root{
-  --b-grund:#E9EDF2; --b-blatt:#FFFFFF; --b-mulde:#F3F5F8;
-  --b-tinte:#162332; --b-tinte-2:#465466; --b-tinte-3:#667386;
-  --b-linie:#D3DAE2; --b-linie-2:#BCC6D1;
-  --b-navy:#1D3A5C; --b-navy-hover:#264B75;
-  --b-gold:#C98A0C;
-  --e-mulde:inset 0 1px 2px rgba(16,32,52,.07);
-  --e1:0 1px 0 rgba(16,32,52,.04),0 1px 3px rgba(16,32,52,.09);
-  --e2:0 1px 2px rgba(16,32,52,.06),0 6px 16px -4px rgba(16,32,52,.12);
-  --e3:0 2px 4px rgba(16,32,52,.06),0 16px 32px -10px rgba(16,32,52,.22);
-  --b-r:6px; --b-r-blatt:8px;
-  --b-kopf:56px; --b-reiter:46px;
+  --k-grund:#EEF1F6; --k-band-1:#B9CEEB; --k-band-2:#D6E3F5; --k-karte:#FFFFFF; --k-mulde:#F3F6FA;
+  --k-tinte:#121A26; --k-tinte-2:#4D5A6B; --k-tinte-3:#7A8697;
+  --k-linie:rgba(18,26,38,.08); --k-linie-2:rgba(18,26,38,.14);
+  --k-dunkel:#141A22; --k-blau:#2F62C9; --k-gruen:#2E9E6B; --k-rot:#D2525C; --k-gold:#D99A1A;
+  --k-s1:0 1px 2px rgba(25,45,80,.05),0 4px 14px -4px rgba(25,45,80,.10);
+  --k-s2:0 2px 4px rgba(25,45,80,.05),0 14px 34px -10px rgba(25,45,80,.20);
+  --k-s3:0 4px 8px rgba(25,45,80,.06),0 26px 56px -16px rgba(25,45,80,.28);
+  --k-r:20px; --k-r-s:12px;
+  --k-kopf:68px;
 }
 html[data-theme="dark"]{
-  --b-grund:#0E141B; --b-blatt:#16202B; --b-mulde:#121A23;
-  --b-tinte:#E8EDF2; --b-tinte-2:#A9B4C0; --b-tinte-3:#8794A3;
-  --b-linie:#26323F; --b-linie-2:#34424F;
-  --b-navy:#5B8BC4; --b-navy-hover:#76A0D2;
-  --b-gold:#E0A21F;
-  --e1:0 1px 0 rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.4);
-  --e2:0 1px 2px rgba(0,0,0,.35),0 6px 16px -4px rgba(0,0,0,.5);
-  --e3:0 2px 4px rgba(0,0,0,.35),0 16px 32px -10px rgba(0,0,0,.6);
+  --k-grund:#0D131B; --k-band-1:#1C3557; --k-band-2:#132539; --k-karte:#161F2A; --k-mulde:#111922;
+  --k-tinte:#EAF0F6; --k-tinte-2:#A8B4C2; --k-tinte-3:#8492A3;
+  --k-linie:rgba(255,255,255,.07); --k-linie-2:rgba(255,255,255,.13);
+  --k-dunkel:#EAF0F6; --k-blau:#6F9BEA;
+  --k-s1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -4px rgba(0,0,0,.5);
+  --k-s2:0 2px 4px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);
+  --k-s3:0 4px 8px rgba(0,0,0,.3),0 26px 56px -16px rgba(0,0,0,.7);
 }
 html[data-theme="light"]{
-  --void:var(--b-grund);
-  --text:var(--b-tinte); --text-2:var(--b-tinte-2); --text-3:var(--b-tinte-3);
-  --line:var(--b-linie); --line-strong:var(--b-linie-2); --line-hi:var(--b-linie-2);
-  --amber:#E0A21F; --em-1:var(--b-tinte); --em-2:var(--b-tinte); --em-3:var(--b-tinte);
+  --void:var(--k-grund);
+  --text:var(--k-tinte); --text-2:var(--k-tinte-2); --text-3:var(--k-tinte-3);
+  --line:var(--k-linie); --line-strong:var(--k-linie-2); --line-hi:var(--k-linie-2);
+  --em-1:var(--k-tinte); --em-2:var(--k-tinte); --em-3:var(--k-tinte);
 }
 html{
-  --glass:var(--b-blatt); --glass-2:var(--b-blatt); --surface:var(--b-blatt); --film:var(--b-mulde);
-  --glass-edge:var(--b-linie); --shadow:var(--e2); --shadow-lg:var(--e2);
-  --max:1360px;
+  --glass:var(--k-karte); --glass-2:var(--k-karte); --surface:var(--k-karte); --film:var(--k-mulde);
+  --glass-edge:var(--k-linie); --shadow:var(--k-s1); --shadow-lg:var(--k-s2);
 }
-html body{background:var(--b-grund);color:var(--b-tinte);font-size:15px;line-height:1.55}
+html:root{--mono:"Archivo","Helvetica Neue",Arial,sans-serif}
+html body{background:var(--k-grund);color:var(--k-tinte);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
 html body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html :focus-visible{outline:2px solid var(--k-blau);outline-offset:2px}
 
-/* Hintergrund: kein Leuchten, kein Raster */
-html .bg{background:var(--b-grund)}
+/* Farbband oben statt Leuchtkugeln und Raster */
+html .bg{position:absolute;bottom:auto;height:460px;
+  background:radial-gradient(90% 120% at 62% 0%,rgba(255,255,255,.55),transparent 60%),
+             linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
 html .bg i,html .bg::after{display:none}
 
-/* Kopfzeile: volle Breite, weiß, schwebt über allem */
-html .nav{padding:env(safe-area-inset-top) 0 0;background:var(--b-blatt);border-bottom:1px solid var(--b-linie);box-shadow:var(--e2)}
-html .nav-in{max-width:none;height:var(--b-kopf);padding:0 clamp(12px,2vw,28px);border:0;border-radius:0;background:none;box-shadow:none}
-html .brand{font-size:16px}
-html .brand b{font-variation-settings:normal;font-weight:700}
-html .clock{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:0;font-size:13px}
-html .pill{height:34px;padding:0 12px;border-radius:var(--b-r);border:1px solid var(--b-linie);background:var(--b-blatt);
-  font-size:13.5px;color:var(--b-tinte);box-shadow:0 1px 0 rgba(16,32,52,.04)}
-html .pill:hover{background:var(--b-mulde);border-color:var(--b-linie-2)}
-html .pill.primary,html .fa-orb-knopf{background:var(--b-navy);border-color:var(--b-navy);color:#fff;box-shadow:var(--e1)}
-html .pill.primary:hover,html .fa-orb-knopf:hover{background:var(--b-navy-hover);transform:none}
-html :focus-visible{outline:2px solid var(--b-navy);outline-offset:2px}
+/* Kopf: Marke links, Navigation als Pille in der Mitte, runde Knöpfe rechts */
+html .nav{padding:calc(12px + env(safe-area-inset-top)) clamp(14px,2.4vw,36px) 0;background:none;border:0;box-shadow:none;pointer-events:none}
+html .nav-in{max-width:none;height:48px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:auto}
+html .brand{font-size:18px;font-weight:500;gap:12px;max-width:184px;overflow:hidden}
+html .brand b{font-variation-settings:normal;font-weight:600}
+html .mark{width:38px;height:38px;padding:9px;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:var(--k-s1)}
+html .nav-r{gap:8px}
+html .nav-r .hide-sm:not(a){display:none}
+html .clock{font-family:var(--display);letter-spacing:0;font-size:13px;color:var(--k-tinte-2)}
+html .pill{height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--k-karte);color:var(--k-tinte);
+  font-size:13.5px;font-weight:500;box-shadow:var(--k-s1)}
+html .pill:hover{background:var(--k-karte);box-shadow:var(--k-s2)}
+html .nav-r .pill:not(.hide-sm):not(#ansBtn){width:40px;padding:0;justify-content:center}
+html #ansBtn{width:40px;padding:0;justify-content:center}
+html #ansBtn .ans-pfeil{display:none}
+html .pill.primary,html .fa-orb-knopf{background:var(--k-dunkel);color:var(--k-karte);box-shadow:var(--k-s2)}
+html .pill.primary:hover,html .fa-orb-knopf:hover{transform:none;opacity:.9}
 
-/* Firma | Privat als Umschalter mit Mulde */
-html .bereich-wahl{border-radius:var(--b-r);border:1px solid var(--b-linie);background:var(--b-mulde);box-shadow:var(--e-mulde);padding:2px;gap:2px}
-html .bereich-wahl button{height:28px;border-radius:4px;font-size:13px;color:var(--b-tinte-2)}
-html .bereich-wahl button.an,html .bereich-wahl button[data-bereich=privat].an{background:var(--b-blatt);color:var(--b-tinte);font-weight:600;box-shadow:var(--e1)}
+/* Firma | Privat */
+html .bereich-wahl{height:40px;align-items:center;border:0;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);padding:4px;gap:2px}
+html .bereich-wahl button{height:32px;padding:0 14px;border-radius:999px;font-size:13.5px;color:var(--k-tinte-2)}
+html .bereich-wahl button.an,html .bereich-wahl button[data-bereich=privat].an{background:var(--k-karte);color:var(--k-tinte);font-weight:600;box-shadow:var(--k-s1)}
 
-/* Reiterleiste: das Dock wird zur festen Leiste unter der Kopfzeile, mit Namen */
-html .dock{left:0;right:0;top:calc(var(--b-kopf) + env(safe-area-inset-top) + 1px);bottom:auto;transform:none;filter:none;
-  width:auto!important;height:var(--b-reiter)!important;background:var(--b-mulde);border-bottom:1px solid var(--b-linie);z-index:39}
+/* Reiter: das Dock wird zur Pille oben in der Mitte; der aktive Reiter zeigt seinen Namen */
+html .dock{left:calc(clamp(14px,2.4vw,36px) + 200px);top:calc(12px + env(safe-area-inset-top));bottom:auto;transform:none;filter:none;
+  width:auto!important;height:48px!important;padding:4px;border-radius:999px;z-index:41;
+  background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),var(--k-s1)}
+html[data-theme="dark"] .dock,html[data-theme="dark"] .bereich-wahl{background:rgba(22,31,42,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 html body.zoomed .dock{transform:none}
 html .dock-wash,html .dock-blur,html .dock-skin,html .dock-bead,html .dock-name,html .dock-hint,html .wipe{display:none!important}
-html .dock-row{position:static;top:auto!important;left:auto!important;width:auto!important;height:100%!important;
-  padding:0 clamp(12px,2vw,28px);gap:2px;overflow-x:auto;scrollbar-width:none}
+html .dock-row{position:static;top:auto!important;left:auto!important;width:auto!important;height:100%!important;gap:2px;max-width:calc(100vw - 720px);overflow-x:auto;scrollbar-width:none}
 html .dock-row::-webkit-scrollbar{display:none}
-html .dock-btn{width:auto!important;flex:none;display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;
-  font-size:13.5px;font-weight:500;color:var(--b-tinte-2);border-bottom:2px solid transparent;border-radius:0;opacity:1}
-html .dock-btn::after{content:attr(data-label);white-space:nowrap}
-html .dock-btn svg{width:17px;height:17px}
-html .dock-btn:hover{color:var(--b-tinte);background:rgba(16,32,52,.04)}
-html .dock-btn.is-active{opacity:1;transform:none;pointer-events:auto;color:var(--b-tinte);font-weight:600;
-  background:var(--b-blatt);border-bottom-color:var(--b-gold);box-shadow:1px 0 0 var(--b-linie),-1px 0 0 var(--b-linie)}
-html .dock-btn[data-key="Firma"]::after{content:"Übersicht"}
-html .dock-btn[data-key="Privat"]::after{content:"Übersicht"}
-html .dock-btn:focus-visible{outline:2px solid var(--b-navy);outline-offset:-3px;border-radius:2px}
+html .dock-btn{width:40px!important;flex:none;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+  color:var(--k-tinte-2);opacity:1;font-size:13.5px;font-weight:600}
+html .dock-btn svg{width:18px;height:18px}
+html .dock-btn:hover{color:var(--k-tinte);background:rgba(255,255,255,.6)}
+html .dock-btn.is-active{width:auto!important;padding:0 16px 0 13px;opacity:1;transform:none;pointer-events:auto;
+  background:var(--k-karte);color:var(--k-tinte);box-shadow:var(--k-s1)}
+html .dock-btn.is-active::after{content:attr(data-label);white-space:nowrap}
+html .dock-btn.is-active[data-key="Firma"]::after,html .dock-btn.is-active[data-key="Privat"]::after{content:"Übersicht"}
+html .dock-btn:focus-visible{outline:2px solid var(--k-blau);outline-offset:1px}
 html footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 
-/* Inhalt: breiter, enger gesetzt */
-html main{max-width:none;padding:0 clamp(12px,2vw,28px)}
-html .slide > *{max-width:1320px;margin-left:auto;margin-right:auto}
+/* Bühne */
+html main{max-width:none;padding:0 clamp(14px,2.4vw,36px)}
+html .slides{margin:0 calc(clamp(14px,2.4vw,36px) * -1)}
+html .slide{padding:0 clamp(14px,2.4vw,36px)}
+html .slide > *,html footer{max-width:1400px;margin-left:auto;margin-right:auto}
 html .slide.w-slide > *{max-width:none}
-html footer{max-width:1320px;margin-left:auto;margin-right:auto}
-html .slides{margin:0 calc(clamp(12px,2vw,28px) * -1)}
-html .slide{padding:0 clamp(12px,2vw,28px)}
-html .hero{padding:calc(var(--b-kopf) + var(--b-reiter) + 28px + env(safe-area-inset-top)) 0 8px}
-html h1{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.015em;line-height:1.2;font-weight:700}
-html h1 span{font-variation-settings:normal}
-html h1 em{font-style:normal;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;padding:0}
-html .eyebrow,html .fa-zustand,html .w-kopf .w-nm small,html .t-idx,html .tag,html .role{font-family:var(--display);
-  text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--b-tinte-3)}
+html .eyebrow,html .fa-zustand,html .w-kopf .w-nm small,html .t-idx,html .tag,html .role,html .fa-nm small,html .kv dt,html .liz-kopf .liz-stat,
+html .liz-ein label,html .ans-kopf,html .more,html .push,html .buslegend,html .liz-wz small,html .ans-zeile small{text-transform:none;letter-spacing:0;font-family:var(--display)}
+html .eyebrow{font-size:13.5px;color:var(--k-tinte-2)}
 html .eyebrow::before{display:none}
-html:root{--mono:"Archivo","Helvetica Neue",Arial,sans-serif}
-html body{font-variant-numeric:tabular-nums}
-html .kv dt,html .liz-kopf .liz-stat,html .liz-ein label,html .ans-kopf,html .more,html .push,html .buslegend,html .liz-wz small,html .ans-zeile small{text-transform:none;letter-spacing:0}
-html .desc,html .meta,html .t-idx b,html .fa-aus,html .a-wo,html .s-txt,html .stats,html footer *{font-family:var(--display);letter-spacing:0}
+html .desc,html .meta,html .t-idx b,html .a-wo,html .s-txt,html .stats,html footer *{font-family:var(--display);letter-spacing:0}
 
-/* Kacheln: weiße Blätter, die auf dem Grund liegen und sich beim Zeigen heben */
-html .tile{border-radius:var(--b-r-blatt)}
-html .tile-bg{border-radius:var(--b-r-blatt);border:1px solid var(--b-linie);background:var(--b-blatt);box-shadow:var(--e1)}
-html .tile:hover .tile-bg,html .tile:focus-within .tile-bg{border-color:var(--b-linie-2);box-shadow:var(--e3)}
-html .tile.platz .tile-bg{background:var(--b-mulde);box-shadow:var(--e-mulde);border-style:dashed}
-html .grid{row-gap:20px;column-gap:16px;padding:20px 0 40px}
-html .t-head h2{font-variation-settings:normal}
+/* Privat: Titel groß und leicht auf dem Band */
+html .hero{padding:calc(var(--k-kopf) + 44px + env(safe-area-inset-top)) 0 28px}
+html h1{font-size:clamp(38px,5vw,64px);font-weight:300;letter-spacing:-.035em;line-height:1.05}
+html h1 span{font-variation-settings:normal;font-weight:300}
+html h1 em{font-style:normal;font-weight:300;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;padding:0}
 
-/* Firma: Kopf mit Tageslage und schlichter Zeitkarte statt Ring */
-html .fa-buehne{grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:24px;align-items:stretch;
-  padding:calc(var(--b-kopf) + var(--b-reiter) + 24px + env(safe-area-inset-top)) 0 0}
-html .fa-buehne > div:first-child{background:var(--b-blatt);border:1px solid var(--b-linie);border-radius:var(--b-r-blatt);box-shadow:var(--e1);padding:22px 24px}
-html .fa-lead{font-size:clamp(20px,2vw,26px);font-variation-settings:normal;letter-spacing:-.01em;line-height:1.3;max-width:34ch;margin:8px 0 18px;color:var(--b-tinte-2)}
-html .fa-lead b{font-weight:700;color:var(--b-tinte)}
-html .fa-chip{border-radius:var(--b-r);min-height:32px;font-size:13.5px;background:var(--b-mulde);border:1px solid var(--b-linie)}
-html .fa-chip:hover{background:var(--b-blatt);box-shadow:var(--e1);transform:none}
+/* Kacheln */
+html .tile{border-radius:var(--k-r);padding:16px 18px}
+html .tile-bg{border-radius:var(--k-r);border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .tile:hover .tile-bg,html .tile:focus-within .tile-bg{box-shadow:var(--k-s3)}
+html .tile.platz .tile-bg{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1.5px var(--k-linie-2);border:0}
+html .shot{border-radius:14px}
+html .grid{row-gap:22px;column-gap:18px;padding:8px 0 40px}
+html .t-head h2{font-variation-settings:normal;font-weight:600}
+
+/* Firma: links die Tageslage groß auf dem Band, rechts die Uhr als feiner Ring */
+html .fa-buehne{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:32px;align-items:center;
+  padding:calc(var(--k-kopf) + 36px + env(safe-area-inset-top)) 0 8px}
+html .fa-lead{font-size:clamp(30px,3.6vw,52px);font-weight:300;font-variation-settings:normal;letter-spacing:-.03em;line-height:1.08;
+  max-width:20ch;margin:10px 0 24px;color:var(--k-tinte-2)}
+html .fa-lead b{font-weight:400;color:var(--k-tinte)}
+html .fa-chip{min-height:38px;padding:6px 16px 6px 12px;border-radius:999px;font-size:13.5px;border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .fa-chip:hover{background:var(--k-karte);box-shadow:var(--k-s2);transform:none}
 html .fa-chip i{box-shadow:none}
-html .fa-orb-wrap{display:block}
-html .fa-orb{width:100%;aspect-ratio:auto;height:100%;border-radius:var(--b-r-blatt);background:var(--b-blatt);border:1px solid var(--b-linie);
-  box-shadow:var(--e1);display:block;padding:20px 24px 26px;overflow:hidden}
-html .fa-orb:hover{box-shadow:var(--e3)}
-html .fa-orb::before,html .fa-skala,html .fa-scheibe,html .fa-kopf{display:none}
-html .fa-ring{inset:auto 0 0 0;height:5px;border-radius:0;-webkit-mask:none;mask:none;
-  background:linear-gradient(90deg,var(--b-gold) calc(var(--p)*100%),var(--b-mulde) calc(var(--p)*100%))}
-html .fa-orb-in{text-align:left;padding:0;width:100%;max-width:none}
+html .fa-orb{width:min(330px,72vw)}
+html .fa-orb::before{background:radial-gradient(circle,rgba(255,255,255,.9),transparent 64%);filter:blur(20px);opacity:.9;animation:none}
+html .fa-ring{background:conic-gradient(from 0deg,var(--k-dunkel) calc(var(--p)*360deg),rgba(18,26,38,.12) calc(var(--p)*360deg + .5deg));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+html[data-theme="dark"] .fa-ring{background:conic-gradient(from 0deg,var(--k-blau) calc(var(--p)*360deg),rgba(255,255,255,.12) calc(var(--p)*360deg + .5deg))}
+html .fa-skala{inset:16px;background:repeating-conic-gradient(rgba(18,26,38,.16) 0 .5deg,transparent .5deg 6deg)}
+html .fa-scheibe{inset:30px;background:var(--k-karte);border:0;box-shadow:var(--k-s3)}
+html .fa-scheibe::after{display:none}
+html .fa-kopf i{width:14px;height:14px;margin-left:-7px;top:-5px;background:var(--k-karte);box-shadow:0 0 0 3px var(--k-dunkel),var(--k-s1)}
+html .fa-orb:not(.laeuft) .fa-kopf i{box-shadow:0 0 0 3px var(--k-tinte-3),var(--k-s1)}
+html .fa-zustand{font-size:12.5px;color:var(--k-tinte-3)}
 html .fa-zustand i{box-shadow:none}
-html .fa-zeit{font-family:var(--display);font-weight:700;font-size:clamp(34px,3.4vw,44px);letter-spacing:-.02em}
-html .fa-orb-knopf{height:38px;border-radius:var(--b-r);font-size:14px;padding:0 16px}
-html .fa-soll{position:absolute;right:24px;bottom:22px;font-family:var(--display)}
-html .fa-soll b{font-weight:700}
-html .fa-orb-wrap{position:relative}
-html .fa-leiste{margin:24px auto 12px}
-html .lw-knopf{border-radius:var(--b-r);background:var(--b-blatt);border:1px solid var(--b-linie);color:var(--b-tinte-2)}
-html .lw-knopf:hover{border-color:var(--b-linie-2);color:var(--b-tinte)}
-html .lw-knopf.an{background:var(--b-navy);border-color:var(--b-navy);color:#fff}
+html .fa-zeit{font-family:var(--display);font-weight:300;font-size:clamp(48px,5vw,66px);letter-spacing:-.04em}
+html .fa-zeit small{font-weight:400}
+html .fa-orb-knopf{height:42px;border-radius:999px;font-size:14px;padding:0 20px}
+html .fa-soll{font-family:var(--display);padding:10px 14px;border-radius:var(--k-r-s);background:var(--k-karte);box-shadow:var(--k-s1)}
+html .fa-soll b{font-weight:300;font-size:26px;letter-spacing:-.02em}
 
-/* Ablauf-Karten */
-html .fa-bento{gap:14px;grid-auto-rows:minmax(86px,auto)}
-html .fa-k{border-radius:var(--b-r-blatt);background:var(--b-blatt);border:1px solid var(--b-linie);box-shadow:var(--e1);
-  transform:translateY(var(--ty,0px));padding:18px 18px 16px}
+/* Leiste und Umschalter */
+html .fa-leiste{margin:28px auto 14px}
+html .fa-leiste .eyebrow{font-size:17px;font-weight:600;color:var(--k-tinte)}
+html .pv-wahl{gap:4px;padding:4px;border-radius:999px;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .lw-knopf,html .pv-wahl .lw-knopf{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--k-tinte-2);font-size:13px}
+html .lw-knopf:hover{color:var(--k-tinte);background:var(--k-mulde)}
+html .lw-knopf.an{background:var(--k-dunkel);color:var(--k-karte);font-weight:600}
+
+/* Karten im Ablauf */
+html .fa-bento{gap:18px;grid-auto-rows:minmax(96px,auto)}
+html .fa-k{border-radius:var(--k-r);border:0;background:var(--k-karte);box-shadow:var(--k-s1);padding:20px 22px 20px;transform:translateY(var(--ty,0px))}
 html .fa-k::before,html .fa-k::after{display:none}
-html .fa-k:hover{--ty:-2px;border-color:var(--b-linie-2);box-shadow:var(--e3)}
-html .fa-bento.erst .fa-k{animation:none}
-html .fa-ic{width:40px;height:40px;border-radius:var(--b-r);background:color-mix(in srgb,var(--c) 14%,var(--b-blatt));color:color-mix(in srgb,var(--c) 75%,#000);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
-html .fa-ic svg{filter:none}
-html .fa-zahl{font-family:var(--display);border-color:var(--b-blatt)}
-html .fa-nm small{font-family:var(--display);text-transform:none;letter-spacing:0}
+html .fa-k:hover{--ty:-3px;box-shadow:var(--k-s3);border:0}
+html .fa-bento.erst .fa-k{animation-name:kRein;animation-duration:.6s}
+@keyframes kRein{from{opacity:0;transform:translateY(12px)}to{opacity:1}}
+html .fa-ic{width:40px;height:40px;border-radius:50%;background:var(--k-mulde);color:color-mix(in srgb,var(--c) 80%,#000);box-shadow:inset 0 0 0 1px var(--k-linie)}
+html[data-theme="dark"] .fa-ic{color:var(--c)}
+html .fa-ic svg{width:19px;height:19px;filter:none}
+html .fa-nm small{font-size:12.5px;color:var(--k-tinte-3)}
+html .fa-nm b{font-variation-settings:normal;font-weight:600;font-size:16.5px}
+html .fa-pfeil{border:0;background:var(--k-mulde);box-shadow:inset 0 0 0 1px var(--k-linie)}
+html .fa-k:hover .fa-pfeil{background:var(--k-dunkel);color:var(--k-karte)}
+html .fa-gross{font-weight:300;font-variation-settings:normal;font-size:clamp(40px,4vw,56px);letter-spacing:-.04em}
+html .fa-gross span{font-weight:400}
+html .fa-zahl{font-family:var(--display);border-color:var(--k-karte)}
 html .fa-aus{opacity:.8}
+html .bus{opacity:.5}
 
-/* Werkzeug im Reiter: randlos, volle Breite, direkt unter der Reiterleiste */
-html .w-slide{padding:calc(var(--b-kopf) + var(--b-reiter) + env(safe-area-inset-top)) 0 0}
-html .w-kopf{height:40px;margin:0;padding:0 clamp(12px,2vw,28px);background:var(--b-blatt);border-bottom:1px solid var(--b-linie)}
-html .w-kopf .w-zeichen{width:26px;height:26px;border-radius:var(--b-r);background:var(--b-mulde)}
-html .w-kopf .w-zeichen svg{width:15px;height:15px}
+/* Werkzeug im Reiter: randlos über die volle Breite */
+html .w-slide{padding:calc(var(--k-kopf) + env(safe-area-inset-top)) 0 0}
+html .w-kopf{height:44px;margin:0;padding:0 clamp(14px,2.4vw,36px)}
+html .w-kopf .w-zeichen{width:30px;height:30px;border-radius:50%;border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .w-kopf .w-zeichen svg{width:16px;height:16px}
 html .w-kopf .w-nm{flex-direction:row;align-items:baseline;gap:10px}
-html .w-kopf .w-nm b{font-size:15px}
-html .w-kopf .pill{height:28px}
-html .frame.im-reiter{border:0;border-radius:0;box-shadow:none;background:var(--b-blatt);
-  height:calc(100dvh - var(--b-kopf) - var(--b-reiter) - 40px - env(safe-area-inset-top))!important}
+html .w-kopf .w-nm b{font-size:16px}
+html .w-kopf .pill{height:32px}
+html .frame.im-reiter{border:0;border-radius:0;background:var(--k-karte);box-shadow:0 -1px 0 var(--k-linie),var(--k-s2);
+  height:calc(100dvh - var(--k-kopf) - 44px - env(safe-area-inset-top))!important}
 
-/* Dialoge, Menüs, Hinweise: deckend, oberste Ebene */
-html .sheet,html .ans-panel,html #sichernWahl,html #fxBlatt .in,html #fxHinweis{background:var(--b-blatt);border:1px solid var(--b-linie);border-radius:var(--b-r-blatt);box-shadow:var(--e3)}
-html #sichernWahl button{border-radius:4px}
+/* Menüs und Dialoge */
+html .sheet,html .ans-panel,html #sichernWahl,html #fxBlatt .in,html #fxHinweis{background:var(--k-karte);border:0;border-radius:var(--k-r);box-shadow:var(--k-s3)}
+html #sichernWahl button{border-radius:var(--k-r-s)}
 
-/* Leitungen im Schaltbild leiser */
-html .bus{opacity:.55}
+html footer{border-top:1px solid var(--k-linie);font-size:12.5px}
 
-html footer{border-top:1px solid var(--b-linie);font-family:var(--display);font-size:12.5px}
-
-@media (max-width:720px){
-  html{--b-kopf:52px;--b-reiter:44px}
+/* Schmale Schirme: Navigation wandert als schwebende Pille nach unten */
+@media (max-width:900px){
+  html .dock{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--k-karte);box-shadow:var(--k-s3)}
+  html .dock-row{max-width:calc(100vw - 40px)}
+  html .dock{left:50%;transform:translateX(-50%)}
+  html body.zoomed .dock{transform:translateX(-50%)}
+  html footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+  html .frame.im-reiter{height:calc(100dvh - var(--k-kopf) - 44px - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
   html .fa-buehne{grid-template-columns:1fr}
-  html .fa-orb{min-height:150px}
-  html .dock-btn{padding:0 11px}
+  html .fa-orb-wrap{justify-items:center}
 }
-@media (prefers-reduced-motion:reduce){html .tile-bg,html .fa-k{transition:none}}
+@media (max-width:1480px){html .clock{display:none}}
+@media (max-width:1200px){html .nav-r a.pill.hide-sm{display:none}}
+@media (max-width:620px){
+  html .nav-r .pill.hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){html .tile-bg,html .fa-k{transition:none;animation:none}}
 </style>
 </head>
 <body>
