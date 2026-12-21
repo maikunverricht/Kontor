@@ -24,11 +24,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kontor · Werkbank Unverricht</title>
 <meta name="description" content="Alle Werkzeuge von Maik Unverricht auf einen Blick – live als Kacheln.">
-<meta name="theme-color" content="#06090E">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2306090E'/%3E%3Cg%20transform='translate%2816%2016%29%20scale%280.19%29%20translate%28-60%20-56%29'%3E%3Cpath%20d='M26%2C16%20V62%20A34%2C34%200%200%200%2094%2C62%20V16'%20fill='none'%20stroke='%23EDF0F3'%20stroke-width='22'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='60'%20cy='64'%20r='18.5'%20fill='%23F2B33D'/%3E%3C/g%3E%3C/svg%3E">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('wb-cockpit-theme')}catch(e){}
-if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
+if(t!=='light'&&t!=='dark'){t='light'}
 document.documentElement.setAttribute('data-theme',t);
 document.documentElement.classList.add('wb-vorab');})();
 </script>
@@ -1015,6 +1015,187 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .bereich-wahl button{height:28px;padding:0 12px;border:0;border-radius:100px;background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer}
 .bereich-wahl button:hover{color:var(--text)}
 .bereich-wahl button.an{background:#F2B33D;color:var(--ink,#12171F);font-weight:600}
+
+/* ═══ Business-Stil (seit 21.12.2026) ═══
+   Klar und hell wie ein Kontorbuch: ruhige Grundfläche, weiße Blätter darauf.
+   Tiefe entsteht nur aus drei Ebenen – Grund (vertieft), Blatt (aufliegend),
+   Leiste (schwebend). Kein Glas, kein Leuchten, keine Kugel.
+   Werkzeuge laufen randlos über die volle Bildschirmbreite. */
+:root{
+  --b-grund:#E9EDF2; --b-blatt:#FFFFFF; --b-mulde:#F3F5F8;
+  --b-tinte:#162332; --b-tinte-2:#465466; --b-tinte-3:#667386;
+  --b-linie:#D3DAE2; --b-linie-2:#BCC6D1;
+  --b-navy:#1D3A5C; --b-navy-hover:#264B75;
+  --b-gold:#C98A0C;
+  --e-mulde:inset 0 1px 2px rgba(16,32,52,.07);
+  --e1:0 1px 0 rgba(16,32,52,.04),0 1px 3px rgba(16,32,52,.09);
+  --e2:0 1px 2px rgba(16,32,52,.06),0 6px 16px -4px rgba(16,32,52,.12);
+  --e3:0 2px 4px rgba(16,32,52,.06),0 16px 32px -10px rgba(16,32,52,.22);
+  --b-r:6px; --b-r-blatt:8px;
+  --b-kopf:56px; --b-reiter:46px;
+}
+html[data-theme="dark"]{
+  --b-grund:#0E141B; --b-blatt:#16202B; --b-mulde:#121A23;
+  --b-tinte:#E8EDF2; --b-tinte-2:#A9B4C0; --b-tinte-3:#8794A3;
+  --b-linie:#26323F; --b-linie-2:#34424F;
+  --b-navy:#5B8BC4; --b-navy-hover:#76A0D2;
+  --b-gold:#E0A21F;
+  --e1:0 1px 0 rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.4);
+  --e2:0 1px 2px rgba(0,0,0,.35),0 6px 16px -4px rgba(0,0,0,.5);
+  --e3:0 2px 4px rgba(0,0,0,.35),0 16px 32px -10px rgba(0,0,0,.6);
+}
+html[data-theme="light"]{
+  --void:var(--b-grund);
+  --text:var(--b-tinte); --text-2:var(--b-tinte-2); --text-3:var(--b-tinte-3);
+  --line:var(--b-linie); --line-strong:var(--b-linie-2); --line-hi:var(--b-linie-2);
+  --amber:#E0A21F; --em-1:var(--b-tinte); --em-2:var(--b-tinte); --em-3:var(--b-tinte);
+}
+html{
+  --glass:var(--b-blatt); --glass-2:var(--b-blatt); --surface:var(--b-blatt); --film:var(--b-mulde);
+  --glass-edge:var(--b-linie); --shadow:var(--e2); --shadow-lg:var(--e2);
+  --max:1360px;
+}
+html body{background:var(--b-grund);color:var(--b-tinte);font-size:15px;line-height:1.55}
+html body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Hintergrund: kein Leuchten, kein Raster */
+html .bg{background:var(--b-grund)}
+html .bg i,html .bg::after{display:none}
+
+/* Kopfzeile: volle Breite, weiß, schwebt über allem */
+html .nav{padding:env(safe-area-inset-top) 0 0;background:var(--b-blatt);border-bottom:1px solid var(--b-linie);box-shadow:var(--e2)}
+html .nav-in{max-width:none;height:var(--b-kopf);padding:0 clamp(12px,2vw,28px);border:0;border-radius:0;background:none;box-shadow:none}
+html .brand{font-size:16px}
+html .brand b{font-variation-settings:normal;font-weight:700}
+html .clock{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:0;font-size:13px}
+html .pill{height:34px;padding:0 12px;border-radius:var(--b-r);border:1px solid var(--b-linie);background:var(--b-blatt);
+  font-size:13.5px;color:var(--b-tinte);box-shadow:0 1px 0 rgba(16,32,52,.04)}
+html .pill:hover{background:var(--b-mulde);border-color:var(--b-linie-2)}
+html .pill.primary,html .fa-orb-knopf{background:var(--b-navy);border-color:var(--b-navy);color:#fff;box-shadow:var(--e1)}
+html .pill.primary:hover,html .fa-orb-knopf:hover{background:var(--b-navy-hover);transform:none}
+html :focus-visible{outline:2px solid var(--b-navy);outline-offset:2px}
+
+/* Firma | Privat als Umschalter mit Mulde */
+html .bereich-wahl{border-radius:var(--b-r);border:1px solid var(--b-linie);background:var(--b-mulde);box-shadow:var(--e-mulde);padding:2px;gap:2px}
+html .bereich-wahl button{height:28px;border-radius:4px;font-size:13px;color:var(--b-tinte-2)}
+html .bereich-wahl button.an,html .bereich-wahl button[data-bereich=privat].an{background:var(--b-blatt);color:var(--b-tinte);font-weight:600;box-shadow:var(--e1)}
+
+/* Reiterleiste: das Dock wird zur festen Leiste unter der Kopfzeile, mit Namen */
+html .dock{left:0;right:0;top:calc(var(--b-kopf) + env(safe-area-inset-top) + 1px);bottom:auto;transform:none;filter:none;
+  width:auto!important;height:var(--b-reiter)!important;background:var(--b-mulde);border-bottom:1px solid var(--b-linie);z-index:39}
+html body.zoomed .dock{transform:none}
+html .dock-wash,html .dock-blur,html .dock-skin,html .dock-bead,html .dock-name,html .dock-hint,html .wipe{display:none!important}
+html .dock-row{position:static;top:auto!important;left:auto!important;width:auto!important;height:100%!important;
+  padding:0 clamp(12px,2vw,28px);gap:2px;overflow-x:auto;scrollbar-width:none}
+html .dock-row::-webkit-scrollbar{display:none}
+html .dock-btn{width:auto!important;flex:none;display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;
+  font-size:13.5px;font-weight:500;color:var(--b-tinte-2);border-bottom:2px solid transparent;border-radius:0;opacity:1}
+html .dock-btn::after{content:attr(data-label);white-space:nowrap}
+html .dock-btn svg{width:17px;height:17px}
+html .dock-btn:hover{color:var(--b-tinte);background:rgba(16,32,52,.04)}
+html .dock-btn.is-active{opacity:1;transform:none;pointer-events:auto;color:var(--b-tinte);font-weight:600;
+  background:var(--b-blatt);border-bottom-color:var(--b-gold);box-shadow:1px 0 0 var(--b-linie),-1px 0 0 var(--b-linie)}
+html .dock-btn[data-key="Firma"]::after{content:"Übersicht"}
+html .dock-btn[data-key="Privat"]::after{content:"Übersicht"}
+html .dock-btn:focus-visible{outline:2px solid var(--b-navy);outline-offset:-3px;border-radius:2px}
+html footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+
+/* Inhalt: breiter, enger gesetzt */
+html main{max-width:none;padding:0 clamp(12px,2vw,28px)}
+html .slide > *{max-width:1320px;margin-left:auto;margin-right:auto}
+html .slide.w-slide > *{max-width:none}
+html footer{max-width:1320px;margin-left:auto;margin-right:auto}
+html .slides{margin:0 calc(clamp(12px,2vw,28px) * -1)}
+html .slide{padding:0 clamp(12px,2vw,28px)}
+html .hero{padding:calc(var(--b-kopf) + var(--b-reiter) + 28px + env(safe-area-inset-top)) 0 8px}
+html h1{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.015em;line-height:1.2;font-weight:700}
+html h1 span{font-variation-settings:normal}
+html h1 em{font-style:normal;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;padding:0}
+html .eyebrow,html .fa-zustand,html .w-kopf .w-nm small,html .t-idx,html .tag,html .role{font-family:var(--display);
+  text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--b-tinte-3)}
+html .eyebrow::before{display:none}
+html:root{--mono:"Archivo","Helvetica Neue",Arial,sans-serif}
+html body{font-variant-numeric:tabular-nums}
+html .kv dt,html .liz-kopf .liz-stat,html .liz-ein label,html .ans-kopf,html .more,html .push,html .buslegend,html .liz-wz small,html .ans-zeile small{text-transform:none;letter-spacing:0}
+html .desc,html .meta,html .t-idx b,html .fa-aus,html .a-wo,html .s-txt,html .stats,html footer *{font-family:var(--display);letter-spacing:0}
+
+/* Kacheln: weiße Blätter, die auf dem Grund liegen und sich beim Zeigen heben */
+html .tile{border-radius:var(--b-r-blatt)}
+html .tile-bg{border-radius:var(--b-r-blatt);border:1px solid var(--b-linie);background:var(--b-blatt);box-shadow:var(--e1)}
+html .tile:hover .tile-bg,html .tile:focus-within .tile-bg{border-color:var(--b-linie-2);box-shadow:var(--e3)}
+html .tile.platz .tile-bg{background:var(--b-mulde);box-shadow:var(--e-mulde);border-style:dashed}
+html .grid{row-gap:20px;column-gap:16px;padding:20px 0 40px}
+html .t-head h2{font-variation-settings:normal}
+
+/* Firma: Kopf mit Tageslage und schlichter Zeitkarte statt Ring */
+html .fa-buehne{grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:24px;align-items:stretch;
+  padding:calc(var(--b-kopf) + var(--b-reiter) + 24px + env(safe-area-inset-top)) 0 0}
+html .fa-buehne > div:first-child{background:var(--b-blatt);border:1px solid var(--b-linie);border-radius:var(--b-r-blatt);box-shadow:var(--e1);padding:22px 24px}
+html .fa-lead{font-size:clamp(20px,2vw,26px);font-variation-settings:normal;letter-spacing:-.01em;line-height:1.3;max-width:34ch;margin:8px 0 18px;color:var(--b-tinte-2)}
+html .fa-lead b{font-weight:700;color:var(--b-tinte)}
+html .fa-chip{border-radius:var(--b-r);min-height:32px;font-size:13.5px;background:var(--b-mulde);border:1px solid var(--b-linie)}
+html .fa-chip:hover{background:var(--b-blatt);box-shadow:var(--e1);transform:none}
+html .fa-chip i{box-shadow:none}
+html .fa-orb-wrap{display:block}
+html .fa-orb{width:100%;aspect-ratio:auto;height:100%;border-radius:var(--b-r-blatt);background:var(--b-blatt);border:1px solid var(--b-linie);
+  box-shadow:var(--e1);display:block;padding:20px 24px 26px;overflow:hidden}
+html .fa-orb:hover{box-shadow:var(--e3)}
+html .fa-orb::before,html .fa-skala,html .fa-scheibe,html .fa-kopf{display:none}
+html .fa-ring{inset:auto 0 0 0;height:5px;border-radius:0;-webkit-mask:none;mask:none;
+  background:linear-gradient(90deg,var(--b-gold) calc(var(--p)*100%),var(--b-mulde) calc(var(--p)*100%))}
+html .fa-orb-in{text-align:left;padding:0;width:100%;max-width:none}
+html .fa-zustand i{box-shadow:none}
+html .fa-zeit{font-family:var(--display);font-weight:700;font-size:clamp(34px,3.4vw,44px);letter-spacing:-.02em}
+html .fa-orb-knopf{height:38px;border-radius:var(--b-r);font-size:14px;padding:0 16px}
+html .fa-soll{position:absolute;right:24px;bottom:22px;font-family:var(--display)}
+html .fa-soll b{font-weight:700}
+html .fa-orb-wrap{position:relative}
+html .fa-leiste{margin:24px auto 12px}
+html .lw-knopf{border-radius:var(--b-r);background:var(--b-blatt);border:1px solid var(--b-linie);color:var(--b-tinte-2)}
+html .lw-knopf:hover{border-color:var(--b-linie-2);color:var(--b-tinte)}
+html .lw-knopf.an{background:var(--b-navy);border-color:var(--b-navy);color:#fff}
+
+/* Ablauf-Karten */
+html .fa-bento{gap:14px;grid-auto-rows:minmax(86px,auto)}
+html .fa-k{border-radius:var(--b-r-blatt);background:var(--b-blatt);border:1px solid var(--b-linie);box-shadow:var(--e1);
+  transform:translateY(var(--ty,0px));padding:18px 18px 16px}
+html .fa-k::before,html .fa-k::after{display:none}
+html .fa-k:hover{--ty:-2px;border-color:var(--b-linie-2);box-shadow:var(--e3)}
+html .fa-bento.erst .fa-k{animation:none}
+html .fa-ic{width:40px;height:40px;border-radius:var(--b-r);background:color-mix(in srgb,var(--c) 14%,var(--b-blatt));color:color-mix(in srgb,var(--c) 75%,#000);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+html .fa-ic svg{filter:none}
+html .fa-zahl{font-family:var(--display);border-color:var(--b-blatt)}
+html .fa-nm small{font-family:var(--display);text-transform:none;letter-spacing:0}
+html .fa-aus{opacity:.8}
+
+/* Werkzeug im Reiter: randlos, volle Breite, direkt unter der Reiterleiste */
+html .w-slide{padding:calc(var(--b-kopf) + var(--b-reiter) + env(safe-area-inset-top)) 0 0}
+html .w-kopf{height:40px;margin:0;padding:0 clamp(12px,2vw,28px);background:var(--b-blatt);border-bottom:1px solid var(--b-linie)}
+html .w-kopf .w-zeichen{width:26px;height:26px;border-radius:var(--b-r);background:var(--b-mulde)}
+html .w-kopf .w-zeichen svg{width:15px;height:15px}
+html .w-kopf .w-nm{flex-direction:row;align-items:baseline;gap:10px}
+html .w-kopf .w-nm b{font-size:15px}
+html .w-kopf .pill{height:28px}
+html .frame.im-reiter{border:0;border-radius:0;box-shadow:none;background:var(--b-blatt);
+  height:calc(100dvh - var(--b-kopf) - var(--b-reiter) - 40px - env(safe-area-inset-top))!important}
+
+/* Dialoge, Menüs, Hinweise: deckend, oberste Ebene */
+html .sheet,html .ans-panel,html #sichernWahl,html #fxBlatt .in,html #fxHinweis{background:var(--b-blatt);border:1px solid var(--b-linie);border-radius:var(--b-r-blatt);box-shadow:var(--e3)}
+html #sichernWahl button{border-radius:4px}
+
+/* Leitungen im Schaltbild leiser */
+html .bus{opacity:.55}
+
+html footer{border-top:1px solid var(--b-linie);font-family:var(--display);font-size:12.5px}
+
+@media (max-width:720px){
+  html{--b-kopf:52px;--b-reiter:44px}
+  html .fa-buehne{grid-template-columns:1fr}
+  html .fa-orb{min-height:150px}
+  html .dock-btn{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){html .tile-bg,html .fa-k{transition:none}}
 </style>
 </head>
 <body>
