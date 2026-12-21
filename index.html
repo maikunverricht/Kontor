@@ -1222,6 +1222,78 @@ html footer{border-top:1px solid var(--k-linie);font-size:12.5px}
   html .nav-r .pill.hide-sm{display:none}
 }
 @media (prefers-reduced-motion:reduce){html .tile-bg,html .fa-k{transition:none;animation:none}}
+
+/* ═══ Verdichtet (seit 21.12.2026, zweiter Durchgang) ═══
+   Kopf als eine Zeile, darunter die Kennzahlen; Uhr klein in der Zeile.
+   Tiefe: Umschalter, Navigation und Listen liegen in Mulden, Karten schweben darüber. */
+:root{--k-mulde-tief:#E2E8F0;--k-innen:inset 0 1px 3px rgba(25,45,80,.12),inset 0 0 0 1px rgba(25,45,80,.05)}
+html[data-theme="dark"]{--k-mulde-tief:#0A1017;--k-innen:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.04)}
+html .bg{height:300px}
+
+/* Mulden */
+html .bereich-wahl,html .dock,html .pv-wahl{background:color-mix(in srgb,var(--k-mulde-tief) 80%,transparent);box-shadow:var(--k-innen)}
+html .pv-wahl{background:var(--k-mulde-tief)}
+html[data-theme="dark"] .dock,html[data-theme="dark"] .bereich-wahl{background:var(--k-mulde-tief);box-shadow:var(--k-innen)}
+html .dock-btn:hover{background:rgba(255,255,255,.5)}
+html .fa-liste{background:var(--k-mulde);border-radius:14px;box-shadow:var(--k-innen);padding:4px 10px;margin-top:14px}
+
+/* Kopfzeile */
+html .fa-buehne{display:block;padding:calc(var(--k-kopf) + 18px + env(safe-area-inset-top)) 0 0}
+html .fa-kopfzeile{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+html .fa-lead{font-size:clamp(22px,2vw,28px);font-weight:400;letter-spacing:-.02em;line-height:1.2;max-width:none;margin:4px 0 0}
+html .fa-lead b{font-weight:600}
+html .fa-chips{gap:6px}
+html .fa-chip{min-height:32px;padding:4px 12px 4px 10px;font-size:13px}
+
+/* Kennzahlenzeile */
+html .fa-kpis{display:grid;grid-template-columns:minmax(290px,1.45fr) minmax(0,5fr);gap:14px;margin-top:18px}
+html .fa-kpi-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+html .fa-kpi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:118px;padding:14px 16px 16px;border:0;border-radius:18px;
+  background:var(--k-karte);box-shadow:var(--k-s1);text-align:left;cursor:pointer;font:inherit;color:var(--k-tinte);transition:box-shadow .25s,transform .25s}
+html .fa-kpi:hover{box-shadow:var(--k-s3);transform:translateY(-2px)}
+html .fa-kpi small{font-size:12.5px;color:var(--k-tinte-3)}
+html .fa-kpi b{font-size:clamp(26px,2.3vw,34px);font-weight:300;letter-spacing:-.035em;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .fa-kpi b span{font-size:14px;font-weight:400;letter-spacing:0;color:var(--k-tinte-2);margin-left:5px}
+html .fa-kpi em{font-style:normal;font-size:12.5px;color:var(--k-tinte-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .fa-kpi.rot em{color:var(--k-rot)}
+html .fa-kpi-spur{display:block;width:100%;height:6px;margin-top:auto;border-radius:99px;background:var(--k-mulde-tief);box-shadow:var(--k-innen);overflow:hidden}
+html .fa-kpi-spur i{display:block;height:100%;border-radius:inherit;background:var(--k-dunkel)}
+
+/* Uhr als Kennzahl mit kleinem Ring */
+html .fa-orb-wrap{position:relative;display:block}
+html .fa-orb{width:100%;height:100%;min-height:118px;aspect-ratio:auto;border-radius:18px;background:var(--k-karte);box-shadow:var(--k-s1);display:block;padding:0}
+html .fa-orb:hover{box-shadow:var(--k-s3)}
+html .fa-orb::before,html .fa-scheibe{display:none}
+html .fa-ring,html .fa-skala,html .fa-kopf{inset:auto;left:18px;top:50%;width:76px;height:76px;margin-top:-38px}
+html .fa-skala{left:26px;width:60px;height:60px;margin-top:-30px}
+html .fa-kopf i{width:10px;height:10px;margin-left:-5px;top:-3px;box-shadow:0 0 0 2px var(--k-dunkel)}
+html .fa-orb:not(.laeuft) .fa-kopf i{box-shadow:0 0 0 2px var(--k-tinte-3)}
+html .fa-orb-in{position:absolute;left:112px;right:16px;top:50%;transform:translateY(-50%);text-align:left;padding:0}
+html .fa-zeit{font-size:clamp(28px,2.4vw,36px);margin:2px 0 0;line-height:1.05}
+html .fa-seit{display:none}
+html .fa-orb-knopf{height:30px;padding:0 13px;font-size:12.5px;margin-top:8px}
+html .fa-soll{position:absolute;right:12px;top:12px;bottom:auto;padding:0;background:none;box-shadow:none;font-size:12px;color:var(--k-tinte-3);text-align:right}
+html .fa-soll b{font-size:13px;font-weight:600;display:inline;margin-left:4px;color:var(--k-tinte-2)}
+
+/* Karten nur so hoch wie ihr Inhalt */
+html .fa-leiste{margin:22px auto 12px}
+html .fa-bento{grid-auto-rows:auto;gap:14px}
+html .fa-k{grid-row:auto;padding:16px 18px;border-radius:18px}
+html .fa-leer{margin-top:10px;padding-top:0}
+html .fa-gross{padding-top:10px;font-size:clamp(32px,3vw,44px)}
+html .fa-belege{display:none}
+html .hero{padding:calc(var(--k-kopf) + 22px + env(safe-area-inset-top)) 0 16px}
+html h1,html h1 span,html h1 em{font-size:clamp(24px,2.2vw,30px);font-weight:400;letter-spacing:-.02em}
+html .fa-k .fa-balken{margin-top:12px}
+
+@media (max-width:1100px){
+  html .fa-kpis{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  html .fa-kpi-rest{grid-template-columns:1fr 1fr}
+  html .fa-kpi{min-height:100px}
+}
+@media (prefers-reduced-motion:reduce){html .fa-kpi{transition:none}}
 </style>
 </head>
 <body>
@@ -1265,22 +1337,27 @@ html footer{border-top:1px solid var(--k-linie);font-size:12.5px}
   <div class="slides" id="slides">
     <div class="slide" id="s-kontor" aria-label="Meine Firma">
       <section class="fa-buehne" aria-label="Heute">
-        <div>
-          <div class="eyebrow" id="faDatum"></div>
-          <p class="fa-lead" id="faLead"></p>
+        <div class="fa-kopfzeile">
+          <div>
+            <div class="eyebrow" id="faDatum"></div>
+            <p class="fa-lead" id="faLead"></p>
+          </div>
           <div class="fa-chips" id="faChips"></div>
         </div>
-        <div class="fa-orb-wrap">
-          <div class="fa-orb" id="faOrb" role="button" tabindex="0" aria-label="Stempeluhr öffnen">
-            <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
-            <div class="fa-orb-in">
-              <div class="fa-zustand"><i></i><span id="faZustand">Uhr steht</span></div>
-              <div class="fa-zeit" id="faZeit">0:00</div>
-              <p class="fa-seit" id="faSeit"></p>
-              <button type="button" class="fa-orb-knopf" id="faOrbKnopf">Zur Stempeluhr</button>
+        <div class="fa-kpis" id="faKpis">
+          <div class="fa-orb-wrap">
+            <div class="fa-orb" id="faOrb" role="button" tabindex="0" aria-label="Stempeluhr öffnen">
+              <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
+              <div class="fa-orb-in">
+                <div class="fa-zustand"><i></i><span id="faZustand">Uhr steht</span></div>
+                <div class="fa-zeit" id="faZeit">0:00</div>
+                <p class="fa-seit" id="faSeit"></p>
+                <button type="button" class="fa-orb-knopf" id="faOrbKnopf">Zur Stempeluhr</button>
+              </div>
             </div>
+            <div class="fa-soll" id="faSoll"></div>
           </div>
-          <div class="fa-soll" id="faSoll"></div>
+          <div class="fa-kpi-rest" id="faKpiRest"></div>
         </div>
       </section>
       <div class="fa-leiste">
@@ -3350,6 +3427,7 @@ function faBauen(){
   chips.innerHTML = posten.slice(0, 5).map(x => '<button type="button" class="fa-chip ' + x.art + '" data-zu="' + x.zu + '"><i></i><span>' + x.text + '</span></button>').join('');
   chips.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
   faUhrZeigen(u);
+  faKpiBauen(u, au, te, re, be);
 
   /* Kacheln */
   const k = [];
@@ -3422,6 +3500,32 @@ function faBauen(){
   if (faErst && !reduce) faZaehlen(bento);
   faErst = false;
   requestAnimationFrame(faFluss);
+}
+
+/* Seit 21.12.2026: Kennzahlenzeile unter der Kopfzeile – je Werkzeug eine Zahl,
+   damit der Tag auf einen Blick lesbar ist. Ein Tipp öffnet das Werkzeug. */
+function faKpiBauen(u, au, te, re, be){
+  const ziel = document.getElementById('faKpiRest'); if (!ziel) return;
+  const k = [], spur = p => '<span class="fa-kpi-spur"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></span>';
+  if (faDa('stempeluhr')) k.push({ zu:'stempeluhr', l:'Stunden diese Woche', z:nf1.format(u.woche / 3600), e:'h',
+    s:'Soll ' + FA_SOLL * 5 + ' h', sp:spur(u.woche / (FA_SOLL * 5 * 3600) * 100) });
+  if (faDa('auftragsbuch') || faDa('auftragsstatus')) {
+    const knapp = au.zeilen.filter(x => x.p != null && x.p >= 80).length;
+    k.push({ zu: faDa('auftragsstatus') ? 'auftragsstatus' : 'auftragsbuch', l:'Aktive Aufträge', z:String(au.zeilen.length), e:'',
+      s: knapp ? knapp + ' knapp am Budget' : au.nAgb + ' Auftraggeber', rot: knapp > 0 });
+  }
+  if (faDa('rechnungsbuch')) k.push({ zu:'rechnungsbuch', l:'Offene Rechnungen', z:nfE.format(re.offen + re.spaet), e:'',
+    s: re.nSpaet ? re.nSpaet + ' überfällig' : 'nichts überfällig', rot: re.nSpaet > 0,
+    sp: (re.bezahlt + re.offen + re.spaet) > 0 ? spur(re.bezahlt / (re.bezahlt + re.offen + re.spaet) * 100) : '' });
+  if (faDa('terminbuch')) { const t = te && te.liste[0];
+    k.push({ zu:'terminbuch', l:'Nächster Termin', z: t ? faTag(t.datum) : '—', e: t && t.von ? t.von : '',
+      s: t ? (t.titel || 'Termin') : 'nichts geplant', rot: !!(te && te.spaet.length) }); }
+  if (faDa('belegbuch')) k.push({ zu:'belegbuch', l:'Belege im Eingang', z:String(be ? be.eingang : 0), e:'',
+    s: be && be.ueber ? be.ueber + ' überfällig' : be ? be.offen + ' offen' : 'Ablage leer', rot: !!(be && be.ueber) });
+  ziel.innerHTML = k.map(x => '<button type="button" class="fa-kpi' + (x.rot ? ' rot' : '') + '" data-zu="' + x.zu + '">'
+    + '<small>' + x.l + '</small><b>' + esc(x.z) + (x.e ? '<span>' + esc(x.e) + '</span>' : '') + '</b>'
+    + '<em>' + esc(x.s) + '</em>' + (x.sp || '') + '</button>').join('');
+  ziel.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
 }
 
 function faOeffnen(id, von){
