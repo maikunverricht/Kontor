@@ -24,11 +24,11 @@ html[data-theme="light"]{--amber-text:#8A5A00;--teal-text:#0F6E5E}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kontor · Werkbank Unverricht</title>
 <meta name="description" content="Alle Werkzeuge von Maik Unverricht auf einen Blick – live als Kacheln.">
-<meta name="theme-color" content="#06090E">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2306090E'/%3E%3Cg%20transform='translate%2816%2016%29%20scale%280.19%29%20translate%28-60%20-56%29'%3E%3Cpath%20d='M26%2C16%20V62%20A34%2C34%200%200%200%2094%2C62%20V16'%20fill='none'%20stroke='%23EDF0F3'%20stroke-width='22'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='60'%20cy='64'%20r='18.5'%20fill='%23F2B33D'/%3E%3C/g%3E%3C/svg%3E">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('wb-cockpit-theme')}catch(e){}
-if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
+if(t!=='light'&&t!=='dark'){t='light'}
 document.documentElement.setAttribute('data-theme',t);
 document.documentElement.classList.add('wb-vorab');})();
 </script>
@@ -1015,6 +1015,285 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .bereich-wahl button{height:28px;padding:0 12px;border:0;border-radius:100px;background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer}
 .bereich-wahl button:hover{color:var(--text)}
 .bereich-wahl button.an{background:#F2B33D;color:var(--ink,#12171F);font-weight:600}
+
+/* ═══ Kontor-Stil „Leitstand“ (seit 21.12.2026) ═══
+   Vorbild: moderne Leitstand-Dashboards. Oben ein weiches Farbband, auf dem
+   Titel und Tageslage stehen; darunter weiße, runde Karten, die auf dem Grund
+   schweben. Große Zahlen in leichter Schrift, Knöpfe als Pillen, dunkle Pille
+   für die Hauptaktion. Die Navigation ist eine Pille oben in der Mitte.
+   Werkzeuge laufen randlos über die volle Bildschirmbreite. */
+:root{
+  --k-grund:#EEF1F6; --k-band-1:#B9CEEB; --k-band-2:#D6E3F5; --k-karte:#FFFFFF; --k-mulde:#F3F6FA;
+  --k-tinte:#121A26; --k-tinte-2:#4D5A6B; --k-tinte-3:#7A8697;
+  --k-linie:rgba(18,26,38,.08); --k-linie-2:rgba(18,26,38,.14);
+  --k-dunkel:#141A22; --k-blau:#2F62C9; --k-gruen:#2E9E6B; --k-rot:#D2525C; --k-gold:#D99A1A;
+  --k-s1:0 1px 2px rgba(25,45,80,.05),0 4px 14px -4px rgba(25,45,80,.10);
+  --k-s2:0 2px 4px rgba(25,45,80,.05),0 14px 34px -10px rgba(25,45,80,.20);
+  --k-s3:0 4px 8px rgba(25,45,80,.06),0 26px 56px -16px rgba(25,45,80,.28);
+  --k-r:20px; --k-r-s:12px;
+  --k-kopf:68px;
+}
+html[data-theme="dark"]{
+  --k-grund:#0D131B; --k-band-1:#1C3557; --k-band-2:#132539; --k-karte:#161F2A; --k-mulde:#111922;
+  --k-tinte:#EAF0F6; --k-tinte-2:#A8B4C2; --k-tinte-3:#8492A3;
+  --k-linie:rgba(255,255,255,.07); --k-linie-2:rgba(255,255,255,.13);
+  --k-dunkel:#EAF0F6; --k-blau:#6F9BEA;
+  --k-s1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -4px rgba(0,0,0,.5);
+  --k-s2:0 2px 4px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);
+  --k-s3:0 4px 8px rgba(0,0,0,.3),0 26px 56px -16px rgba(0,0,0,.7);
+}
+html[data-theme="light"]{
+  --void:var(--k-grund);
+  --text:var(--k-tinte); --text-2:var(--k-tinte-2); --text-3:var(--k-tinte-3);
+  --line:var(--k-linie); --line-strong:var(--k-linie-2); --line-hi:var(--k-linie-2);
+  --em-1:var(--k-tinte); --em-2:var(--k-tinte); --em-3:var(--k-tinte);
+}
+html{
+  --glass:var(--k-karte); --glass-2:var(--k-karte); --surface:var(--k-karte); --film:var(--k-mulde);
+  --glass-edge:var(--k-linie); --shadow:var(--k-s1); --shadow-lg:var(--k-s2);
+}
+html:root{--mono:"Archivo","Helvetica Neue",Arial,sans-serif}
+html body{background:var(--k-grund);color:var(--k-tinte);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+html body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html :focus-visible{outline:2px solid var(--k-blau);outline-offset:2px}
+
+/* Farbband oben statt Leuchtkugeln und Raster */
+html .bg{position:absolute;bottom:auto;height:460px;
+  background:radial-gradient(90% 120% at 62% 0%,rgba(255,255,255,.55),transparent 60%),
+             linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
+html .bg i,html .bg::after{display:none}
+
+/* Kopf: Marke links, Navigation als Pille in der Mitte, runde Knöpfe rechts */
+html .nav{padding:calc(12px + env(safe-area-inset-top)) clamp(14px,2.4vw,36px) 0;background:none;border:0;box-shadow:none;pointer-events:none}
+html .nav-in{max-width:none;height:48px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:auto}
+html .brand{font-size:18px;font-weight:500;gap:12px;max-width:184px;overflow:hidden}
+html .brand b{font-variation-settings:normal;font-weight:600}
+html .mark{width:38px;height:38px;padding:9px;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:var(--k-s1)}
+html .nav-r{gap:8px}
+html .nav-r .hide-sm:not(a){display:none}
+html .clock{font-family:var(--display);letter-spacing:0;font-size:13px;color:var(--k-tinte-2)}
+html .pill{height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--k-karte);color:var(--k-tinte);
+  font-size:13.5px;font-weight:500;box-shadow:var(--k-s1)}
+html .pill:hover{background:var(--k-karte);box-shadow:var(--k-s2)}
+html .nav-r .pill:not(.hide-sm):not(#ansBtn){width:40px;padding:0;justify-content:center}
+html #ansBtn{width:40px;padding:0;justify-content:center}
+html #ansBtn .ans-pfeil{display:none}
+html .pill.primary,html .fa-orb-knopf{background:var(--k-dunkel);color:var(--k-karte);box-shadow:var(--k-s2)}
+html .pill.primary:hover,html .fa-orb-knopf:hover{transform:none;opacity:.9}
+
+/* Firma | Privat */
+html .bereich-wahl{height:40px;align-items:center;border:0;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);padding:4px;gap:2px}
+html .bereich-wahl button{height:32px;padding:0 14px;border-radius:999px;font-size:13.5px;color:var(--k-tinte-2)}
+html .bereich-wahl button.an,html .bereich-wahl button[data-bereich=privat].an{background:var(--k-karte);color:var(--k-tinte);font-weight:600;box-shadow:var(--k-s1)}
+
+/* Reiter: das Dock wird zur Pille oben in der Mitte; der aktive Reiter zeigt seinen Namen */
+html .dock{left:calc(clamp(14px,2.4vw,36px) + 200px);top:calc(12px + env(safe-area-inset-top));bottom:auto;transform:none;filter:none;
+  width:auto!important;height:48px!important;padding:4px;border-radius:999px;z-index:41;
+  background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),var(--k-s1)}
+html[data-theme="dark"] .dock,html[data-theme="dark"] .bereich-wahl{background:rgba(22,31,42,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html body.zoomed .dock{transform:none}
+html .dock-wash,html .dock-blur,html .dock-skin,html .dock-bead,html .dock-name,html .dock-hint,html .wipe{display:none!important}
+html .dock-row{position:static;top:auto!important;left:auto!important;width:auto!important;height:100%!important;gap:2px;max-width:calc(100vw - 720px);overflow-x:auto;scrollbar-width:none}
+html .dock-row::-webkit-scrollbar{display:none}
+html .dock-btn{width:40px!important;flex:none;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+  color:var(--k-tinte-2);opacity:1;font-size:13.5px;font-weight:600}
+html .dock-btn svg{width:18px;height:18px}
+html .dock-btn:hover{color:var(--k-tinte);background:rgba(255,255,255,.6)}
+html .dock-btn.is-active{width:auto!important;padding:0 16px 0 13px;opacity:1;transform:none;pointer-events:auto;
+  background:var(--k-karte);color:var(--k-tinte);box-shadow:var(--k-s1)}
+html .dock-btn.is-active::after{content:attr(data-label);white-space:nowrap}
+html .dock-btn.is-active[data-key="Firma"]::after,html .dock-btn.is-active[data-key="Privat"]::after{content:"Übersicht"}
+html .dock-btn:focus-visible{outline:2px solid var(--k-blau);outline-offset:1px}
+html footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+
+/* Bühne */
+html main{max-width:none;padding:0 clamp(14px,2.4vw,36px)}
+html .slides{margin:0 calc(clamp(14px,2.4vw,36px) * -1)}
+html .slide{padding:0 clamp(14px,2.4vw,36px)}
+html .slide > *,html footer{max-width:1400px;margin-left:auto;margin-right:auto}
+html .slide.w-slide > *{max-width:none}
+html .eyebrow,html .fa-zustand,html .w-kopf .w-nm small,html .t-idx,html .tag,html .role,html .fa-nm small,html .kv dt,html .liz-kopf .liz-stat,
+html .liz-ein label,html .ans-kopf,html .more,html .push,html .buslegend,html .liz-wz small,html .ans-zeile small{text-transform:none;letter-spacing:0;font-family:var(--display)}
+html .eyebrow{font-size:13.5px;color:var(--k-tinte-2)}
+html .eyebrow::before{display:none}
+html .desc,html .meta,html .t-idx b,html .a-wo,html .s-txt,html .stats,html footer *{font-family:var(--display);letter-spacing:0}
+
+/* Privat: Titel groß und leicht auf dem Band */
+html .hero{padding:calc(var(--k-kopf) + 44px + env(safe-area-inset-top)) 0 28px}
+html h1{font-size:clamp(38px,5vw,64px);font-weight:300;letter-spacing:-.035em;line-height:1.05}
+html h1 span{font-variation-settings:normal;font-weight:300}
+html h1 em{font-style:normal;font-weight:300;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;padding:0}
+
+/* Kacheln */
+html .tile{border-radius:var(--k-r);padding:16px 18px}
+html .tile-bg{border-radius:var(--k-r);border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .tile:hover .tile-bg,html .tile:focus-within .tile-bg{box-shadow:var(--k-s3)}
+html .tile.platz .tile-bg{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1.5px var(--k-linie-2);border:0}
+html .shot{border-radius:14px}
+html .grid{row-gap:22px;column-gap:18px;padding:8px 0 40px}
+html .t-head h2{font-variation-settings:normal;font-weight:600}
+
+/* Firma: links die Tageslage groß auf dem Band, rechts die Uhr als feiner Ring */
+html .fa-buehne{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:32px;align-items:center;
+  padding:calc(var(--k-kopf) + 36px + env(safe-area-inset-top)) 0 8px}
+html .fa-lead{font-size:clamp(30px,3.6vw,52px);font-weight:300;font-variation-settings:normal;letter-spacing:-.03em;line-height:1.08;
+  max-width:20ch;margin:10px 0 24px;color:var(--k-tinte-2)}
+html .fa-lead b{font-weight:400;color:var(--k-tinte)}
+html .fa-chip{min-height:38px;padding:6px 16px 6px 12px;border-radius:999px;font-size:13.5px;border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .fa-chip:hover{background:var(--k-karte);box-shadow:var(--k-s2);transform:none}
+html .fa-chip i{box-shadow:none}
+html .fa-orb{width:min(330px,72vw)}
+html .fa-orb::before{background:radial-gradient(circle,rgba(255,255,255,.9),transparent 64%);filter:blur(20px);opacity:.9;animation:none}
+html .fa-ring{background:conic-gradient(from 0deg,var(--k-dunkel) calc(var(--p)*360deg),rgba(18,26,38,.12) calc(var(--p)*360deg + .5deg));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+html[data-theme="dark"] .fa-ring{background:conic-gradient(from 0deg,var(--k-blau) calc(var(--p)*360deg),rgba(255,255,255,.12) calc(var(--p)*360deg + .5deg))}
+html .fa-skala{inset:16px;background:repeating-conic-gradient(rgba(18,26,38,.16) 0 .5deg,transparent .5deg 6deg)}
+html .fa-scheibe{inset:30px;background:var(--k-karte);border:0;box-shadow:var(--k-s3)}
+html .fa-scheibe::after{display:none}
+html .fa-kopf i{width:14px;height:14px;margin-left:-7px;top:-5px;background:var(--k-karte);box-shadow:0 0 0 3px var(--k-dunkel),var(--k-s1)}
+html .fa-orb:not(.laeuft) .fa-kopf i{box-shadow:0 0 0 3px var(--k-tinte-3),var(--k-s1)}
+html .fa-zustand{font-size:12.5px;color:var(--k-tinte-3)}
+html .fa-zustand i{box-shadow:none}
+html .fa-zeit{font-family:var(--display);font-weight:300;font-size:clamp(48px,5vw,66px);letter-spacing:-.04em}
+html .fa-zeit small{font-weight:400}
+html .fa-orb-knopf{height:42px;border-radius:999px;font-size:14px;padding:0 20px}
+html .fa-soll{font-family:var(--display);padding:10px 14px;border-radius:var(--k-r-s);background:var(--k-karte);box-shadow:var(--k-s1)}
+html .fa-soll b{font-weight:300;font-size:26px;letter-spacing:-.02em}
+
+/* Leiste und Umschalter */
+html .fa-leiste{margin:28px auto 14px}
+html .fa-leiste .eyebrow{font-size:17px;font-weight:600;color:var(--k-tinte)}
+html .pv-wahl{gap:4px;padding:4px;border-radius:999px;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .lw-knopf,html .pv-wahl .lw-knopf{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--k-tinte-2);font-size:13px}
+html .lw-knopf:hover{color:var(--k-tinte);background:var(--k-mulde)}
+html .lw-knopf.an{background:var(--k-dunkel);color:var(--k-karte);font-weight:600}
+
+/* Karten im Ablauf */
+html .fa-bento{gap:18px;grid-auto-rows:minmax(96px,auto)}
+html .fa-k{border-radius:var(--k-r);border:0;background:var(--k-karte);box-shadow:var(--k-s1);padding:20px 22px 20px;transform:translateY(var(--ty,0px))}
+html .fa-k::before,html .fa-k::after{display:none}
+html .fa-k:hover{--ty:-3px;box-shadow:var(--k-s3);border:0}
+html .fa-bento.erst .fa-k{animation-name:kRein;animation-duration:.6s}
+@keyframes kRein{from{opacity:0;transform:translateY(12px)}to{opacity:1}}
+html .fa-ic{width:40px;height:40px;border-radius:50%;background:var(--k-mulde);color:color-mix(in srgb,var(--c) 80%,#000);box-shadow:inset 0 0 0 1px var(--k-linie)}
+html[data-theme="dark"] .fa-ic{color:var(--c)}
+html .fa-ic svg{width:19px;height:19px;filter:none}
+html .fa-nm small{font-size:12.5px;color:var(--k-tinte-3)}
+html .fa-nm b{font-variation-settings:normal;font-weight:600;font-size:16.5px}
+html .fa-pfeil{border:0;background:var(--k-mulde);box-shadow:inset 0 0 0 1px var(--k-linie)}
+html .fa-k:hover .fa-pfeil{background:var(--k-dunkel);color:var(--k-karte)}
+html .fa-gross{font-weight:300;font-variation-settings:normal;font-size:clamp(40px,4vw,56px);letter-spacing:-.04em}
+html .fa-gross span{font-weight:400}
+html .fa-zahl{font-family:var(--display);border-color:var(--k-karte)}
+html .fa-aus{opacity:.8}
+html .bus{opacity:.5}
+
+/* Werkzeug im Reiter: randlos über die volle Breite */
+html .w-slide{padding:calc(var(--k-kopf) + env(safe-area-inset-top)) 0 0}
+html .w-kopf{height:44px;margin:0;padding:0 clamp(14px,2.4vw,36px)}
+html .w-kopf .w-zeichen{width:30px;height:30px;border-radius:50%;border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .w-kopf .w-zeichen svg{width:16px;height:16px}
+html .w-kopf .w-nm{flex-direction:row;align-items:baseline;gap:10px}
+html .w-kopf .w-nm b{font-size:16px}
+html .w-kopf .pill{height:32px}
+html .frame.im-reiter{border:0;border-radius:0;background:var(--k-karte);box-shadow:0 -1px 0 var(--k-linie),var(--k-s2);
+  height:calc(100dvh - var(--k-kopf) - 44px - env(safe-area-inset-top))!important}
+
+/* Menüs und Dialoge */
+html .sheet,html .ans-panel,html #sichernWahl,html #fxBlatt .in,html #fxHinweis{background:var(--k-karte);border:0;border-radius:var(--k-r);box-shadow:var(--k-s3)}
+html #sichernWahl button{border-radius:var(--k-r-s)}
+
+html footer{border-top:1px solid var(--k-linie);font-size:12.5px}
+
+/* Schmale Schirme: Navigation wandert als schwebende Pille nach unten */
+@media (max-width:900px){
+  html .dock{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--k-karte);box-shadow:var(--k-s3)}
+  html .dock-row{max-width:calc(100vw - 40px)}
+  html .dock{left:50%;transform:translateX(-50%)}
+  html body.zoomed .dock{transform:translateX(-50%)}
+  html footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+  html .frame.im-reiter{height:calc(100dvh - var(--k-kopf) - 44px - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+  html .fa-buehne{grid-template-columns:1fr}
+  html .fa-orb-wrap{justify-items:center}
+}
+@media (max-width:1480px){html .clock{display:none}}
+@media (max-width:1200px){html .nav-r a.pill.hide-sm{display:none}}
+@media (max-width:620px){
+  html .nav-r .pill.hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){html .tile-bg,html .fa-k{transition:none;animation:none}}
+
+/* ═══ Verdichtet (seit 21.12.2026, zweiter Durchgang) ═══
+   Kopf als eine Zeile, darunter die Kennzahlen; Uhr klein in der Zeile.
+   Tiefe: Umschalter, Navigation und Listen liegen in Mulden, Karten schweben darüber. */
+:root{--k-mulde-tief:#E2E8F0;--k-innen:inset 0 1px 3px rgba(25,45,80,.12),inset 0 0 0 1px rgba(25,45,80,.05)}
+html[data-theme="dark"]{--k-mulde-tief:#0A1017;--k-innen:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.04)}
+html .bg{height:300px}
+
+/* Mulden */
+html .bereich-wahl,html .dock,html .pv-wahl{background:color-mix(in srgb,var(--k-mulde-tief) 80%,transparent);box-shadow:var(--k-innen)}
+html .pv-wahl{background:var(--k-mulde-tief)}
+html[data-theme="dark"] .dock,html[data-theme="dark"] .bereich-wahl{background:var(--k-mulde-tief);box-shadow:var(--k-innen)}
+html .dock-btn:hover{background:rgba(255,255,255,.5)}
+html .fa-liste{background:var(--k-mulde);border-radius:14px;box-shadow:var(--k-innen);padding:4px 10px;margin-top:14px}
+
+/* Kopfzeile */
+html .fa-buehne{display:block;padding:calc(var(--k-kopf) + 18px + env(safe-area-inset-top)) 0 0}
+html .fa-kopfzeile{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+html .fa-lead{font-size:clamp(22px,2vw,28px);font-weight:400;letter-spacing:-.02em;line-height:1.2;max-width:none;margin:4px 0 0}
+html .fa-lead b{font-weight:600}
+html .fa-chips{gap:6px}
+html .fa-chip{min-height:32px;padding:4px 12px 4px 10px;font-size:13px}
+
+/* Kennzahlenzeile */
+html .fa-kpis{display:grid;grid-template-columns:minmax(290px,1.45fr) minmax(0,5fr);gap:14px;margin-top:18px}
+html .fa-kpi-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+html .fa-kpi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:118px;padding:14px 16px 16px;border:0;border-radius:18px;
+  background:var(--k-karte);box-shadow:var(--k-s1);text-align:left;cursor:pointer;font:inherit;color:var(--k-tinte);transition:box-shadow .25s,transform .25s}
+html .fa-kpi:hover{box-shadow:var(--k-s3);transform:translateY(-2px)}
+html .fa-kpi small{font-size:12.5px;color:var(--k-tinte-3)}
+html .fa-kpi b{font-size:clamp(26px,2.3vw,34px);font-weight:300;letter-spacing:-.035em;line-height:1.1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .fa-kpi b span{font-size:14px;font-weight:400;letter-spacing:0;color:var(--k-tinte-2);margin-left:5px}
+html .fa-kpi em{font-style:normal;font-size:12.5px;color:var(--k-tinte-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .fa-kpi.rot em{color:var(--k-rot)}
+html .fa-kpi-spur{display:block;width:100%;height:6px;margin-top:auto;border-radius:99px;background:var(--k-mulde-tief);box-shadow:var(--k-innen);overflow:hidden}
+html .fa-kpi-spur i{display:block;height:100%;border-radius:inherit;background:var(--k-dunkel)}
+
+/* Uhr als Kennzahl mit kleinem Ring */
+html .fa-orb-wrap{position:relative;display:block}
+html .fa-orb{width:100%;height:100%;min-height:118px;aspect-ratio:auto;border-radius:18px;background:var(--k-karte);box-shadow:var(--k-s1);display:block;padding:0}
+html .fa-orb:hover{box-shadow:var(--k-s3)}
+html .fa-orb::before,html .fa-scheibe{display:none}
+html .fa-ring,html .fa-skala,html .fa-kopf{inset:auto;left:18px;top:50%;width:76px;height:76px;margin-top:-38px}
+html .fa-skala{left:26px;width:60px;height:60px;margin-top:-30px}
+html .fa-kopf i{width:10px;height:10px;margin-left:-5px;top:-3px;box-shadow:0 0 0 2px var(--k-dunkel)}
+html .fa-orb:not(.laeuft) .fa-kopf i{box-shadow:0 0 0 2px var(--k-tinte-3)}
+html .fa-orb-in{position:absolute;left:112px;right:16px;top:50%;transform:translateY(-50%);text-align:left;padding:0}
+html .fa-zeit{font-size:clamp(28px,2.4vw,36px);margin:2px 0 0;line-height:1.05}
+html .fa-seit{display:none}
+html .fa-orb-knopf{height:30px;padding:0 13px;font-size:12.5px;margin-top:8px}
+html .fa-soll{position:absolute;right:12px;top:12px;bottom:auto;padding:0;background:none;box-shadow:none;font-size:12px;color:var(--k-tinte-3);text-align:right}
+html .fa-soll b{font-size:13px;font-weight:600;display:inline;margin-left:4px;color:var(--k-tinte-2)}
+
+/* Karten nur so hoch wie ihr Inhalt */
+html .fa-leiste{margin:22px auto 12px}
+html .fa-bento{grid-auto-rows:auto;gap:14px}
+html .fa-k{grid-row:auto;padding:16px 18px;border-radius:18px}
+html .fa-leer{margin-top:10px;padding-top:0}
+html .fa-gross{padding-top:10px;font-size:clamp(32px,3vw,44px)}
+html .fa-belege{display:none}
+html .hero{padding:calc(var(--k-kopf) + 22px + env(safe-area-inset-top)) 0 16px}
+html h1,html h1 span,html h1 em{font-size:clamp(24px,2.2vw,30px);font-weight:400;letter-spacing:-.02em}
+html .fa-k .fa-balken{margin-top:12px}
+
+@media (max-width:1100px){
+  html .fa-kpis{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  html .fa-kpi-rest{grid-template-columns:1fr 1fr}
+  html .fa-kpi{min-height:100px}
+}
+@media (prefers-reduced-motion:reduce){html .fa-kpi{transition:none}}
 </style>
 </head>
 <body>
@@ -1058,22 +1337,27 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   <div class="slides" id="slides">
     <div class="slide" id="s-kontor" aria-label="Meine Firma">
       <section class="fa-buehne" aria-label="Heute">
-        <div>
-          <div class="eyebrow" id="faDatum"></div>
-          <p class="fa-lead" id="faLead"></p>
+        <div class="fa-kopfzeile">
+          <div>
+            <div class="eyebrow" id="faDatum"></div>
+            <p class="fa-lead" id="faLead"></p>
+          </div>
           <div class="fa-chips" id="faChips"></div>
         </div>
-        <div class="fa-orb-wrap">
-          <div class="fa-orb" id="faOrb" role="button" tabindex="0" aria-label="Stempeluhr öffnen">
-            <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
-            <div class="fa-orb-in">
-              <div class="fa-zustand"><i></i><span id="faZustand">Uhr steht</span></div>
-              <div class="fa-zeit" id="faZeit">0:00</div>
-              <p class="fa-seit" id="faSeit"></p>
-              <button type="button" class="fa-orb-knopf" id="faOrbKnopf">Zur Stempeluhr</button>
+        <div class="fa-kpis" id="faKpis">
+          <div class="fa-orb-wrap">
+            <div class="fa-orb" id="faOrb" role="button" tabindex="0" aria-label="Stempeluhr öffnen">
+              <div class="fa-ring"></div><div class="fa-skala"></div><div class="fa-kopf"><i></i></div><div class="fa-scheibe"></div>
+              <div class="fa-orb-in">
+                <div class="fa-zustand"><i></i><span id="faZustand">Uhr steht</span></div>
+                <div class="fa-zeit" id="faZeit">0:00</div>
+                <p class="fa-seit" id="faSeit"></p>
+                <button type="button" class="fa-orb-knopf" id="faOrbKnopf">Zur Stempeluhr</button>
+              </div>
             </div>
+            <div class="fa-soll" id="faSoll"></div>
           </div>
-          <div class="fa-soll" id="faSoll"></div>
+          <div class="fa-kpi-rest" id="faKpiRest"></div>
         </div>
       </section>
       <div class="fa-leiste">
@@ -3143,6 +3427,7 @@ function faBauen(){
   chips.innerHTML = posten.slice(0, 5).map(x => '<button type="button" class="fa-chip ' + x.art + '" data-zu="' + x.zu + '"><i></i><span>' + x.text + '</span></button>').join('');
   chips.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
   faUhrZeigen(u);
+  faKpiBauen(u, au, te, re, be);
 
   /* Kacheln */
   const k = [];
@@ -3215,6 +3500,32 @@ function faBauen(){
   if (faErst && !reduce) faZaehlen(bento);
   faErst = false;
   requestAnimationFrame(faFluss);
+}
+
+/* Seit 21.12.2026: Kennzahlenzeile unter der Kopfzeile – je Werkzeug eine Zahl,
+   damit der Tag auf einen Blick lesbar ist. Ein Tipp öffnet das Werkzeug. */
+function faKpiBauen(u, au, te, re, be){
+  const ziel = document.getElementById('faKpiRest'); if (!ziel) return;
+  const k = [], spur = p => '<span class="fa-kpi-spur"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></span>';
+  if (faDa('stempeluhr')) k.push({ zu:'stempeluhr', l:'Stunden diese Woche', z:nf1.format(u.woche / 3600), e:'h',
+    s:'Soll ' + FA_SOLL * 5 + ' h', sp:spur(u.woche / (FA_SOLL * 5 * 3600) * 100) });
+  if (faDa('auftragsbuch') || faDa('auftragsstatus')) {
+    const knapp = au.zeilen.filter(x => x.p != null && x.p >= 80).length;
+    k.push({ zu: faDa('auftragsstatus') ? 'auftragsstatus' : 'auftragsbuch', l:'Aktive Aufträge', z:String(au.zeilen.length), e:'',
+      s: knapp ? knapp + ' knapp am Budget' : au.nAgb + ' Auftraggeber', rot: knapp > 0 });
+  }
+  if (faDa('rechnungsbuch')) k.push({ zu:'rechnungsbuch', l:'Offene Rechnungen', z:nfE.format(re.offen + re.spaet), e:'',
+    s: re.nSpaet ? re.nSpaet + ' überfällig' : 'nichts überfällig', rot: re.nSpaet > 0,
+    sp: (re.bezahlt + re.offen + re.spaet) > 0 ? spur(re.bezahlt / (re.bezahlt + re.offen + re.spaet) * 100) : '' });
+  if (faDa('terminbuch')) { const t = te && te.liste[0];
+    k.push({ zu:'terminbuch', l:'Nächster Termin', z: t ? faTag(t.datum) : '—', e: t && t.von ? t.von : '',
+      s: t ? (t.titel || 'Termin') : 'nichts geplant', rot: !!(te && te.spaet.length) }); }
+  if (faDa('belegbuch')) k.push({ zu:'belegbuch', l:'Belege im Eingang', z:String(be ? be.eingang : 0), e:'',
+    s: be && be.ueber ? be.ueber + ' überfällig' : be ? be.offen + ' offen' : 'Ablage leer', rot: !!(be && be.ueber) });
+  ziel.innerHTML = k.map(x => '<button type="button" class="fa-kpi' + (x.rot ? ' rot' : '') + '" data-zu="' + x.zu + '">'
+    + '<small>' + x.l + '</small><b>' + esc(x.z) + (x.e ? '<span>' + esc(x.e) + '</span>' : '') + '</b>'
+    + '<em>' + esc(x.s) + '</em>' + (x.sp || '') + '</button>').join('');
+  ziel.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
 }
 
 function faOeffnen(id, von){
