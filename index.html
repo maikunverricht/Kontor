@@ -2718,7 +2718,7 @@ function open(id, opt){
 }
 function openUeberlagert(id, { push = true, animate = true } = {}){
   const t = byId[id];
-  if (!t || t.gesperrt || busy) return;
+  if (!t || t.gesperrt || t.extern || busy) return;
   if (current === t) return;
   if (current) { swap(t, push); return; }
   busy = true; current = t;
@@ -2797,6 +2797,11 @@ const PRIVAT = [
     desc:'Steuerbelege sammeln und je Rubrik ablegen – mit offenen Rechnungen und Steuerpaket fürs Jahr.', farbe:'var(--geld)',
     zahl:() => belegZahl('privat'),
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4h12V21l-2.4-1.5L13.2 21l-2.4-1.5L8.4 21 6 19.5z"/><path d="M9 8h6M9 11.4h6M9 14.8h3.6"/></svg>' },
+  /* Seit 22.12.2026: Claude-Zentrale – private Seite auf claude.ai (Agenten, Skills, Gedächtnis). claude.ai lässt sich
+     nicht einbetten, darum extern: die Kachel öffnet einen neuen Tab und bekommt keinen Reiter. Hier liegen keine Inhalte. */
+  { id:'claude-zentrale', name:'Claude-Zentrale', tag:'Agenten', url:'https://claude.ai/artifact/4dQgov8M9qSNdabwy16xz6', extern:true,
+    desc:'Was Claude gerade tut und was geplant ist, je Agent und Skill – mit Einblick ins Gedächtnis. Öffnet claude.ai im neuen Tab.', farbe:'var(--teal)',
+    zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5.5" r="1.8"/><circle cx="19" cy="5.5" r="1.8"/><circle cx="12" cy="20.2" r="1.6"/><path d="M6.4 6.8l3.3 3M17.6 6.8l-3.3 3M12 15v3.6"/></svg>' },
   /* Seit 21.11.2026: Familienplan unter /familienplan/ – Daten nur auf dem Gerät (familienplan.v1), keine Lizenz nötig. */
   { id:'familienplan', name:'Familienplan', tag:'Familie', url:'https://maikunverricht.github.io/Kontor/familienplan/',
     desc:'Tag, Woche, Küche und Kinder auf einen Blick – mit Routinen, Punkten, Einkaufszettel und Kindmodus.', farbe:'var(--amber)',
@@ -2838,6 +2843,15 @@ LISTE.forEach((w, i) => {
     <span class="push">${w.desc ? esc(w.desc) : (echt ? '' : 'Platz für ein Werkzeug')}</span>`;
   gridEl.appendChild(el);
   if (!echt) return;
+  if (w.extern) {   /* öffnet draußen: kein Rahmen, kein Reiter – die Lizenz sperrt die Kachel trotzdem */
+    const shot = $('.shot', el), auf = () => window.open(w.url, '_blank', 'noopener');
+    shot.setAttribute('role', 'link'); shot.setAttribute('aria-label', w.name + ' im neuen Tab öffnen');
+    $('.s-txt', el).textContent = 'neuer Tab ↗';
+    byId[w.id] = { app:w, el, shot, extern:true };
+    el.addEventListener('click', () => { if (!current) auf(); });
+    shot.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !current) { e.preventDefault(); auf(); } });
+    return;
+  }
   const rahmen = document.createElement('div');
   rahmen.className = 'frame';
   rahmen.innerHTML = '<div class="vp"></div><div class="veil"><span>' + esc(w.name) + ' wird geladen …</span></div>';
@@ -2873,7 +2887,7 @@ const OHNE_LIZENZ = new Set(['familienplan', 'budgetplaner', 'zeit-fuer-uns', 'i
 const KATALOG = [].concat(
   APPS.map(a => Object.assign({}, a, { zeichen:ZEICHEN[a.id], farbe:SYMFARBE[a.id], bereich:'firma' })),
   PRIVAT.map(a => Object.assign({}, a, { bereich:'privat' }))
-).filter(w => w.id && w.url);
+).filter(w => w.id && w.url && !w.extern);
 
 const b64u = s => { s = String(s).replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
   return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
