@@ -143,7 +143,7 @@ html :focus-visible{outline:2px solid var(--k-blau);outline-offset:2px}
 html .bg{position:absolute;bottom:auto;height:300px;
   background:radial-gradient(90% 120% at 62% 0%,rgba(255,255,255,.55),transparent 60%),
              linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
-html .bg i,html .bg::after{display:none}
+html .bg>*,html .bg::after{display:none}
 html.eingebettet .bg{display:none}
 /* Im Kontor: eigener Kopf ohne Markenzeile, Knöpfe bleiben erreichbar */
 html.eingebettet .nav{position:relative;padding-top:10px}
