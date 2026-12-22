@@ -1300,6 +1300,22 @@ html .fa-k .fa-balken{margin-top:12px}
   html .fa-kpi{min-height:100px}
 }
 @media (prefers-reduced-motion:reduce){html .fa-kpi{transition:none}}
+
+/* ═══ Himmel (seit 22.12.2026) ═══
+   Fotografischer Himmel im Kopfband, passend zur Tageszeit (Morgen, Tag, Abend, Nacht).
+   Er läuft unten weich in den Grund aus, die Karten bleiben weiß und gut lesbar. */
+html .bg{height:400px}
+html .bg i.himmel{display:block;position:absolute;inset:0;width:auto;height:auto;border-radius:0;filter:none;
+  background:center 42%/cover no-repeat;opacity:0;transition:opacity 2.4s ease}
+html .bg i.himmel.an{opacity:1}
+html .bg::after{display:block;content:"";position:absolute;inset:0;opacity:1;background:linear-gradient(180deg,transparent 0%,transparent 42%,color-mix(in srgb,var(--k-grund) 70%,transparent) 72%,var(--k-grund) 100%);
+  -webkit-mask-image:none;mask-image:none}
+html[data-himmel-dunkel] .brand,html[data-himmel-dunkel] .clock,html[data-himmel-dunkel] #faDatum,html[data-himmel-dunkel] .fa-lead,
+html[data-himmel-dunkel] #s-privat .hero h1{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
+html[data-himmel-dunkel] .fa-lead b{color:#fff}
+html[data-theme="dark"] .bg i.himmel{filter:brightness(.55) saturate(.9)}
+@media (prefers-reduced-motion:reduce){html .bg i.himmel{transition:none}}
+/* ═══ Ende Himmel ═══ */
 </style>
 </head>
 <body>
@@ -4423,5 +4439,37 @@ if (byId[startId]) {
   window.WBSchnell = { auf:auf, eingang:eingang };
 })();
 /* ═══ WBSchnell-Ende */</script>
+<script>/* ═══ Himmel je nach Tageszeit ═══
+   Sonnenauf- und -untergang grob für Mitteldeutschland (51° N) nach Jahreszeit berechnet.
+   Morgen: rund um Sonnenaufgang, Abend: rund um Sonnenuntergang, dazwischen Tag, sonst Nacht. */
+(function(){
+  var bg=document.querySelector('.bg'); if(!bg) return;
+  var a=document.createElement('i'), b=document.createElement('i'); a.className=b.className='himmel';
+  bg.appendChild(a); bg.appendChild(b);
+  var vorn=a, jetzt=null, dunkel={tag:1,abend:1,nacht:1};
+  function phase(d){
+    var start=new Date(d.getFullYear(),0,0), tag=Math.floor((d-start)/864e5);
+    var laenge=12.2+4.3*Math.sin(2*Math.PI*(tag-80)/365);           // Taglänge in Stunden
+    var mittag=12.25 + (-d.getTimezoneOffset()/60-1);                // Sonnenmittag in Ortszeit (Sommerzeit berücksichtigt)
+    var auf=mittag-laenge/2, unter=mittag+laenge/2, h=d.getHours()+d.getMinutes()/60;
+    if(h<auf-0.75||h>=unter+0.9) return 'nacht';
+    if(h<auf+1.5) return 'morgen';
+    if(h>=unter-1.25) return 'abend';
+    return 'tag';
+  }
+  function setzen(){
+    var p=phase(new Date()); if(p===jetzt) return; jetzt=p;
+    var neu=vorn.classList.contains('an')?(vorn===a?b:a):vorn, alt=neu===a?b:a;
+    var img=new Image(); img.onload=function(){
+      neu.style.backgroundImage='url("'+img.src+'")'; neu.classList.add('an'); alt.classList.remove('an'); vorn=neu;
+      if(dunkel[p]) document.documentElement.setAttribute('data-himmel-dunkel',''); else document.documentElement.removeAttribute('data-himmel-dunkel');
+      document.documentElement.setAttribute('data-himmel',p);
+    };
+    img.src='himmel/'+p+'.webp';
+  }
+  setzen(); setInterval(setzen,5*60*1000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setzen()});
+})();
+</script>
 </body>
 </html>
