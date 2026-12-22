@@ -888,7 +888,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
 .fa-k:hover{--ty:-4px;border-color:color-mix(in srgb,var(--c) 50%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 34px 70px -30px color-mix(in srgb,var(--c) 40%,rgba(0,0,0,.7))}
 .fa-k:hover::after,.fa-k:hover::before{opacity:1}
 .fa-k:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-.fa-k.w7{grid-column:span 7}.fa-k.w5{grid-column:span 5}.fa-k.w4{grid-column:span 4}.fa-k.w3{grid-column:span 3}
+.fa-k.w7{grid-column:span 7}.fa-k.w5{grid-column:span 5}.fa-k.w4{grid-column:span 4}.fa-k.w3{grid-column:span 3}.fa-k.w12{grid-column:1/-1}.fa-k.w6{grid-column:span 6}
 .fa-kk{position:relative;display:flex;align-items:center;gap:12px}
 .fa-ic{position:relative;width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff;
   background:linear-gradient(145deg,color-mix(in srgb,var(--c) 68%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000) 100%);
@@ -978,7 +978,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   .fa-orb-wrap{order:-1}
   .fa-soll{position:static;text-align:center;margin-top:6px}.fa-soll b{display:inline;margin-left:6px}
   .fa-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .fa-k.w7,.fa-k.w5{grid-column:span 2}.fa-k.w4,.fa-k.w3{grid-column:span 1}
+  .fa-k.w7,.fa-k.w6,.fa-k.w5{grid-column:span 2}.fa-k.w4,.fa-k.w3{grid-column:span 1}
   .fa-k{padding:16px;border-radius:22px}
   .fa-fluss{display:none}
 }
@@ -1275,6 +1275,12 @@ html .fa-orb-knopf{height:30px;padding:0 13px;font-size:12.5px;margin-top:8px}
 html .fa-soll{position:absolute;right:12px;top:12px;bottom:auto;padding:0;background:none;box-shadow:none;font-size:12px;color:var(--k-tinte-3);text-align:right}
 html .fa-soll b{font-size:13px;font-weight:600;display:inline;margin-left:4px;color:var(--k-tinte-2)}
 
+/* Personal: der Weg der Stundenzettel in vier Zahlen */
+html .fa-lohn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:14px;padding:10px 6px;border-radius:14px;background:var(--k-mulde);box-shadow:var(--k-innen)}
+html .fa-lohn span{padding:0 10px;font-size:12.5px;color:var(--k-tinte-2)}
+html .fa-lohn b{display:block;font-size:28px;font-weight:300;line-height:1.15;letter-spacing:-.03em;color:var(--k-tinte)}
+@media (max-width:620px){html .fa-lohn{grid-template-columns:1fr 1fr;row-gap:10px}}
+
 /* Karten nur so hoch wie ihr Inhalt */
 html .fa-leiste{margin:22px auto 12px}
 html .fa-bento{grid-auto-rows:auto;gap:14px}
@@ -1496,6 +1502,7 @@ html .fa-k .fa-balken{margin-top:12px}
      wb-belegbuch-<bereich>-data     Zähler und Summen   (Belegbuch, kontor | privat)
      wb-belegbuch-<bereich>-fristen  offene Rechnungen   (Belegbuch → Terminbuch)
      wb-budgetplaner-stand   Kennzahlen letzter Monat    (Budgetplaner, privat)
+     wb-personal-stand       Abrechnungen je Schritt     (Personal, ohne Namen und Beträge)
    ════════════════════════════════════════════════════════════════ */
 const WB = (function(){
   const KANAL = 'werkbank', WECK = 'wb-signal';
@@ -1563,6 +1570,22 @@ function belegText(b){
   return b.eingang + ' im Eingang · ' + b.offen + (b.offen === 1 ? ' Rechnung' : ' Rechnungen') + ' offen'
        + (b.ueber ? ' (' + b.ueber + ' überfällig)' : '') + ' · ' + b.abgelegt + ' abgelegt ' + b.jahr;
 }
+/* Personal: was auf den Arbeitgeber wartet (tun) und was beim Buchführer liegt.
+   Stundenzettel im Eingangsfach zählen mit, auch wenn Personal noch nicht offen war. */
+function personalStand(){
+  const d = WB.lesen('wb-personal-stand') || {}, f = WB.lesen('wb-stundenzettel-eingang');
+  const neu = (+d.eingereicht || 0) + (f && Array.isArray(f.liste) ? f.liste.length : 0), zahlen = +d.abrechnung || 0;
+  const liste = Array.isArray(d.vorgaenge) ? d.vorgaenge : [];
+  return { neu, buero:+d.uebergeben || 0, zahlen, tun:neu + zahlen, aktiv:+d.aktiv || 0,
+           fertig:liste.filter(v => v && v.status === 'fertig').length, daten:!!d.updated || neu > 0 };
+}
+function personalText(s){
+  const t = [];
+  if (s.neu) t.push(s.neu + ' Stundenzettel neu');
+  if (s.buero) t.push(s.buero + ' beim Buchführer');
+  if (s.zahlen) t.push(s.zahlen + ' zu überweisen');
+  return t.join(' · ') || (s.fertig ? 'alles abgeschlossen' : 'nichts offen');
+}
 /* Zahl an der Ecke: überfällige Rechnungen haben Vorrang (rot), sonst der Eingang. */
 function belegZahl(bereich){
   const b = belegStand(bereich); if (!b) return null;
@@ -1615,7 +1638,13 @@ const APPS = [
     url:'https://maikunverricht.github.io/Belegbuch/?bereich=kontor', repo:'Belegbuch',
     fluss:'führt Belege, Steuerrubriken und Zahlstatus · meldet Rechnungsfristen', rc:'var(--geld)',
     desc:'Eingangsbelege sammeln, lokal auswerten und nach Rubrik ablegen – mit offenen Rechnungen und Steuerpaket.',
-    zahl:() => belegZahl('kontor') }
+    zahl:() => belegZahl('kontor') },
+  /* Seit 22.12.2026: Mitarbeiter und der Weg vom Stundenzettel bis zur Überweisung. Kommt mit der Lizenz der Stempeluhr. */
+  { id:'personal',       name:'Personal',       tag:'Mitarbeiter',    gruppe:'prozess', schritt:7,
+    url:'https://maikunverricht.github.io/Kontor/personal/', repo:'Kontor',
+    fluss:'führt Mitarbeiter und Lohnabrechnungen · nimmt Stundenzettel aus der Stempeluhr an', rc:'var(--info)',
+    desc:'Angestellte und Minijobber führen, Stundenzettel an den Buchführer geben, Abrechnung und Überweisung festhalten.',
+    zahl:() => { const s = personalStand(); return s.tun ? { n:s.tun, titel:personalText(s) } : null; } }
   /* Das Notizbuch (früher NoteOS) steht seit 30.10.2026 unter „Produktiv“:
      ohne Leitung zum Auftragsbuch. Der Auftragsbezug lebt im Auftragsstatus. */
 ];
@@ -1757,6 +1786,10 @@ function standVon(id){
     const b = belegStand('kontor');
     return b ? belegText(b) : null;
   }
+  if (id === 'personal') {
+    const s = personalStand();
+    return s.daten ? personalText(s) : null;
+  }
   if (id === 'stempeluhr') {
     const z = WB.lesen(WB_ZEIT_LS);
     if (!z || !z.gesamt) return null;
@@ -1834,6 +1867,11 @@ function offeneWelt(){
   if (bk && bk.ueber) p.push({ zu:'belegbuch', spaet:true, rot:true,
     text:'<b>' + bk.ueber + '</b> ' + (bk.ueber === 1 ? 'Eingangsrechnung' : 'Eingangsrechnungen') + ' überfällig' });
 
+  const pe = personalStand();
+  if (pe.neu) p.push({ zu:'personal', spaet:false, text:'<b>' + pe.neu + '</b> Stundenzettel für den Buchführer' });
+  if (pe.zahlen) p.push({ zu:'personal', spaet:false,
+    text:'<b>' + pe.zahlen + '</b> ' + (pe.zahlen === 1 ? 'Lohn' : 'Löhne') + ' zu überweisen' });
+
   window.FA_POSTEN = p;
   if (window.FA_BEREIT) { try { faBauen(); } catch (e) {} }
   const el = document.getElementById('offen');
@@ -1877,11 +1915,12 @@ const ZEICHEN = {
   terminbuch:     SVG('<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.2"/><path d="M3.6 10h16.8M8 3.4v3.4M16 3.4v3.4"/><path d="M7.6 13.8h2.2M13.6 13.8h2.8M7.6 17h4.6"/>'),
   rechnungsbuch:  SVG('<path d="M6 3.4h9.2L19 7.2V20.6H6z"/><path d="M14.6 3.6v3.8H18.8"/><path d="M8.8 11.6h7M8.8 14.8h7M8.8 18h3.6"/>'),
   belegbuch:      SVG('<path d="M6 3.4h12V21l-2.4-1.5L13.2 21l-2.4-1.5L8.4 21 6 19.5z"/><path d="M9 8h6M9 11.4h6M9 14.8h3.6"/>'),
+  personal:       SVG('<circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 19.6c.6-3.7 3-5.6 6.2-5.6s5.6 1.9 6.2 5.6"/><path d="M15.4 5.4a3.2 3.2 0 0 1 0 6.1M17.6 14.4c2 .7 3.2 2.4 3.6 5.2"/>'),
   noteos:         SVG('<path d="M6.6 4.4A1.4 1.4 0 0 1 8 3h8a1.4 1.4 0 0 1 1.4 1.4V21l-5.4-3.1L6.6 21z"/><path d="M9.8 8h4.4"/>'),
 };
 const SYMFARBE = { auftragsbuch:'var(--amber)', stempeluhr:'var(--teal)', auftragsstatus:'var(--em-2)',
                    terminbuch:'var(--info)', rechnungsbuch:'var(--geld)', belegbuch:'var(--geld)',
-                   noteos:'var(--text-3)' };
+                   personal:'var(--info)', noteos:'var(--text-3)' };
 
 /* ───────── Kacheln aufbauen ───────── */
 const grid = $('#grid');
@@ -2383,7 +2422,7 @@ const ALLGEMEIN = /^wb-(theme|cockpit-theme|kontor-.+)$/i;
 function kennungVonSchluessel(k){
   if (ALLGEMEIN.test(k)) return '';
   const m = String(k).toLowerCase()
-    .match(/^(?:wb-)?(auftragsbuch|stempeluhr|auftragsstatus|terminbuch|rechnungsbuch|belegbuch|noteos|auswertung|ausw)(?=$|[-_.])/);
+    .match(/^(?:wb-)?(auftragsbuch|stempeluhr|auftragsstatus|terminbuch|rechnungsbuch|belegbuch|personal|noteos|auswertung|ausw)(?=$|[-_.])/);
   return m ? (m[1] === 'ausw' ? 'auswertung' : m[1]) : null;
 }
 async function ladeErlaubnis(){
@@ -2395,6 +2434,8 @@ async function ladeErlaubnis(){
     if (!w || !p || abgelaufen) return false;
     /* Die Belegbuch-Ablage teilen sich Firma und Privat. */
     if (w === 'belegbuch') return p.w.indexOf('*') >= 0 || p.w.indexOf('belegbuch') >= 0 || p.w.indexOf('belegbuch-privat') >= 0;
+    /* Personal gehört zur Stempeluhr. */
+    if (w === 'personal' && p.w.indexOf('stempeluhr') >= 0) return true;
     return p.w.indexOf('*') >= 0 || p.w.indexOf(w) >= 0;
   };
 }
@@ -2879,7 +2920,7 @@ const LIZ_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESwn5vJH6rMd87uKAXdmC4qXnI47
 /* Seit 19.11.2026: die Zeiterfassung ist aus dem KapazitätenPlaner ausgegliedert und läuft mit dessen Lizenz. */
 /* Seit 19.11.2026: der Contribution Dialog (Büro) liest Kennzahlen aus KapazitätenPlaner und Auswertung – eine der beiden Lizenzen schaltet ihn frei. */
 /* Seit 19.11.2026: Verlauf und Suche kommen mit jedem Produktiv-Werkzeug. */
-const LIZ_KACHEL = { noteos:['notizbuch'], kapazitaetenplaner:['kapazitaetenplaner','zeiterfassung','contribution','prozessbuch','verlauf','suche'], auswertung:['auswertung','contribution','verlauf','suche'],
+const LIZ_KACHEL = { stempeluhr:['stempeluhr','personal'], noteos:['notizbuch'], kapazitaetenplaner:['kapazitaetenplaner','zeiterfassung','contribution','prozessbuch','verlauf','suche'], auswertung:['auswertung','contribution','verlauf','suche'],
   anforderungsbuch:['anforderungsbuch','prozessbuch','verlauf','suche'], funktionsentwurf:['funktionsentwurf','verlauf','suche'], schaltplan:['schaltplan','verlauf','suche'],
   codecompare:['codecompare','verlauf','suche'], testcasemanager:['testcasemanager','verlauf','suche'] };
 /* Seit 21.11.2026: Werkzeuge, die ohne Lizenz sichtbar sind (privat, keine Firmendaten). */
@@ -3420,7 +3461,8 @@ const FA_ZEICHEN = {
   stempeluhr: '<circle cx="12" cy="13.6" r="7"/><path d="M12 10v3.6l2.5 1.7M9.6 3.3h4.8M12 3.3v3.3"/>',
   terminbuch: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   rechnungsbuch: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-  belegbuch: '<path d="M6 3.4h12V21l-2.4-1.5L13.2 21l-2.4-1.5L8.4 21 6 19.5z"/><path d="M9 8h6M9 11.4h6"/>'
+  belegbuch: '<path d="M6 3.4h12V21l-2.4-1.5L13.2 21l-2.4-1.5L8.4 21 6 19.5z"/><path d="M9 8h6M9 11.4h6"/>',
+  personal: '<circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 19.6c.6-3.7 3-5.6 6.2-5.6s5.6 1.9 6.2 5.6"/><path d="M15.4 5.4a3.2 3.2 0 0 1 0 6.1M17.6 14.4c2 .7 3.2 2.4 3.6 5.2"/>'
 };
 const faSvg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + FA_ZEICHEN[k] + '</svg>';
 const faPfeil = '<span class="fa-pfeil" aria-hidden="true">→</span>';
@@ -3504,6 +3546,12 @@ function faBauen(){
       + '<div class="fa-belege" aria-hidden="true"><i></i><i></i><i></i></div>'
       + (be ? '<div class="fa-gross">' + be.eingang + '<span>im Eingang</span></div><div class="fa-unter">' + be.offen + (be.offen === 1 ? ' Rechnung' : ' Rechnungen') + ' offen' + (be.ueber ? ' · ' + be.ueber + ' überfällig' : '') + '</div>'
             : '<p class="fa-leer">Noch keine Belege.</p>') });
+  }
+  if (faDa('personal')) {
+    const pe = personalStand(), za = (n, t) => '<span><b>' + n + '</b>' + t + '</span>';
+    k.push({ id:'personal', w:'w12', c:'var(--info)', cls:'fa-personal', html: faKopf('personal', 0, 'Mitarbeiter', 'Personal', pe.tun ? { n:pe.tun } : null)
+      + (pe.daten ? '<div class="fa-lohn">' + za(pe.neu, 'neu eingereicht') + za(pe.buero, 'beim Buchführer') + za(pe.zahlen, 'zu überweisen') + za(pe.fertig, 'abgeschlossen') + '</div>'
+                  : '<p class="fa-leer">Hier führst du Angestellte und Minijobber und verfolgst ihre Stundenzettel bis zur Überweisung.</p>') });
   }
   if (k.length && k.length < 5) k.forEach((x, i) => { x.w = (k.length % 2 && i === k.length - 1) ? 'w12' : 'w6'; });
   bento.classList.toggle('erst', faErst);
@@ -3653,7 +3701,7 @@ function zahlenZeigen(){
 zahlenZeigen();
 WB.horchen(null, zahlenZeigen);
 addEventListener('wb-schnellnotiz', zahlenZeigen);   /* Schnellnotiz im Kontor selbst */
-addEventListener('storage', e => { if (!e.key || e.key === WB_NOTES_LS || e.key === 'wb-auswertung-stand' || e.key.startsWith('wb-belegbuch-')) { zahlenZeigen(); staendeZeigen(); offeneWelt(); } });
+addEventListener('storage', e => { if (!e.key || e.key === WB_NOTES_LS || e.key === 'wb-auswertung-stand' || e.key.startsWith('wb-belegbuch-') || e.key.startsWith('wb-personal-')) { zahlenZeigen(); staendeZeigen(); offeneWelt(); } });
 addEventListener('visibilitychange', () => { if (!document.hidden) zahlenZeigen(); });
 
 const slidesEl = $('#slides');
