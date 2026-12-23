@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-himmel-traeger>
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregel (seit 11.10.2026): Code, Schrift und Daten nur aus dieser Datei bzw.
@@ -1031,7 +1031,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
   --k-s2:0 2px 4px rgba(25,45,80,.05),0 14px 34px -10px rgba(25,45,80,.20);
   --k-s3:0 4px 8px rgba(25,45,80,.06),0 26px 56px -16px rgba(25,45,80,.28);
   --k-r:20px; --k-r-s:12px;
-  --k-kopf:68px;
+  --k-kopf:68px; --k-wkopf:72px;
 }
 html[data-theme="dark"]{
   --k-grund:#0D131B; --k-band-1:#1C3557; --k-band-2:#132539; --k-karte:#161F2A; --k-mulde:#111922;
@@ -1190,14 +1190,17 @@ html .bus{opacity:.5}
 
 /* Werkzeug im Reiter: randlos über die volle Breite */
 html .w-slide{padding:calc(var(--k-kopf) + env(safe-area-inset-top)) 0 0}
-html .w-kopf{height:44px;margin:0;padding:0 clamp(14px,2.4vw,36px)}
-html .w-kopf .w-zeichen{width:30px;height:30px;border-radius:50%;border:0;background:var(--k-karte);box-shadow:var(--k-s1)}
-html .w-kopf .w-zeichen svg{width:16px;height:16px}
-html .w-kopf .w-nm{flex-direction:row;align-items:baseline;gap:10px}
-html .w-kopf .w-nm b{font-size:16px}
-html .w-kopf .pill{height:32px}
-html .frame.im-reiter{border:0;border-radius:0;background:var(--k-karte);box-shadow:0 -1px 0 var(--k-linie),var(--k-s2);
-  height:calc(100dvh - var(--k-kopf) - 44px - env(safe-area-inset-top))!important}
+/* Kopf wie im Dashboard: kleine Zeile, darunter der Name in Titelgröße, gleiche Position wie Datum und Lagesatz */
+html .w-kopf{height:var(--k-wkopf);margin:0;padding:10px clamp(14px,2.4vw,36px) 0;align-items:center}
+html .w-kopf .w-nm{gap:2px}
+html .w-kopf .w-nm small{font-size:13.5px;color:var(--k-tinte-2);line-height:1.4}
+html .w-kopf .w-nm b{font-size:clamp(22px,2vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+html .w-kopf .pill{height:40px;min-width:40px}
+/* Der Himmel läuft hinter dem Werkzeug weiter und blendet dort aus wie im Dashboard */
+html .frame.im-reiter{border:0;border-radius:20px 20px 0 0;background:var(--k-karte);box-shadow:none;
+  height:calc(100dvh - var(--k-kopf) - var(--k-wkopf) - env(safe-area-inset-top))!important}
+html .frame.im-reiter.klar{border-radius:0;background:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12px);mask-image:linear-gradient(180deg,transparent 0,#000 12px)}
 
 /* Menüs und Dialoge */
 html .sheet,html .ans-panel,html #sichernWahl,html #fxBlatt .in,html #fxHinweis{background:var(--k-karte);border:0;border-radius:var(--k-r);box-shadow:var(--k-s3)}
@@ -1212,7 +1215,7 @@ html footer{border-top:1px solid var(--k-linie);font-size:12.5px}
   html .dock{left:50%;transform:translateX(-50%)}
   html body.zoomed .dock{transform:translateX(-50%)}
   html footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
-  html .frame.im-reiter{height:calc(100dvh - var(--k-kopf) - 44px - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+  html .frame.im-reiter{height:calc(100dvh - var(--k-kopf) - var(--k-wkopf) - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
   html .fa-buehne{grid-template-columns:1fr}
   html .fa-orb-wrap{justify-items:center}
 }
@@ -1304,11 +1307,13 @@ html .fa-k .fa-balken{margin-top:12px}
 /* ═══ Himmel (seit 22.12.2026) ═══
    Fotografischer Himmel im Kopfband, passend zur Tageszeit (Morgen, Tag, Abend, Nacht).
    Er läuft unten weich in den Grund aus, die Karten bleiben weiß und gut lesbar. */
-html .bg{height:400px}
+html .bg{height:calc(400px + env(safe-area-inset-top))}
+/* Im Werkzeug blendet der Himmel früher aus, dort steht oft Schrift direkt auf dem Grund */
+html.im-werkzeug .bg{height:calc(330px + env(safe-area-inset-top))}
 html .bg i.himmel{display:block;position:absolute;inset:0;width:auto;height:auto;border-radius:0;filter:none;
   background:center 42%/cover no-repeat;opacity:0;transition:opacity 2.4s ease}
 html .bg i.himmel.an{opacity:1}
-html .bg::after{display:block;content:"";position:absolute;inset:0;opacity:1;background:linear-gradient(180deg,transparent 0%,transparent 42%,color-mix(in srgb,var(--k-grund) 70%,transparent) 72%,var(--k-grund) 100%);
+html .bg::after{display:block;content:"";position:absolute;inset:0;opacity:1;background:linear-gradient(180deg,var(--himmel-schatten,transparent) 0%,var(--himmel-schatten,transparent) 44%,transparent 72%),linear-gradient(180deg,transparent 0%,transparent 42%,color-mix(in srgb,var(--k-grund) 70%,transparent) 72%,var(--k-grund) 100%);
   -webkit-mask-image:none;mask-image:none}
 html[data-himmel-dunkel] .brand,html[data-himmel-dunkel] .clock,html[data-himmel-dunkel] #faDatum,html[data-himmel-dunkel] .fa-lead,
 html[data-himmel-dunkel] #s-privat .hero h1{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
@@ -1324,7 +1329,48 @@ html.gescrollt .nav{padding-bottom:10px;background:var(--k-grund);box-shadow:0 1
 html.gescrollt[data-himmel-dunkel] .brand,html.gescrollt[data-himmel-dunkel] .clock{color:var(--k-tinte);text-shadow:none}
 html[data-theme="dark"] .dock-btn:hover{background:rgba(255,255,255,.12)}
 /* ═══ Ende Himmel ═══ */
+
+/* ═══ Navigation als geschwungene Bahn (seit 23.12.2026) ═══
+   Vorbild Papierlagen: eine helle, gewölbte Bahn, darauf die Zeichen; der aktive Reiter liegt als Stapel darauf.
+   Rechner und Tablet: Bahn im Kopf. Handy: Bahn über die ganze Breite am unteren Rand, zwei Lagen mit Welle. */
+:root{--bahn:linear-gradient(100deg,#F7FAFF 0%,#DCE8FC 38%,#FFFFFF 62%,#D3E1FA 100%);--bahn-kante:#9FBCEC;--welle-1:#8FB2F0;--welle-2a:#FFFFFF;--welle-2b:#D9E6FB}
+html[data-theme="dark"]{--bahn:linear-gradient(100deg,#24344A 0%,#1A2738 38%,#2C3E57 62%,#182434 100%);--bahn-kante:#0B131D}
+html .dock{border-radius:18px;background:var(--bahn);box-shadow:inset 0 1px 0 var(--f-glanz),0 3px 0 var(--bahn-kante),8px 16px 26px -8px rgba(20,45,100,.45)}
+html[data-theme="dark"] .dock{background:var(--bahn);box-shadow:inset 0 1px 0 var(--f-glanz),0 3px 0 var(--bahn-kante),8px 16px 26px -8px rgba(0,0,0,.7)}
+html .dock-row{box-sizing:border-box;height:68px!important;padding:14px 8px;margin:-14px -8px;overflow-y:hidden;align-items:center}
+html .dock-btn{border-radius:13px;color:var(--k-tinte-2)}
+html .dock-btn.is-active,html[data-theme="dark"] .dock-btn.is-active{color:var(--f-schrift);background:var(--f-blatt);transform:translateY(-3px);
+  box-shadow:inset 0 1px 0 var(--f-glanz),0 2px 0 var(--f-l3),0 4px 0 var(--f-l2),0 6px 0 var(--f-l1),5px 11px 12px -5px rgba(28,58,120,.5)}
+html .dock-btn.is-active svg{color:var(--k-blau)}
+@media (max-width:900px){
+  html .dock,html[data-theme="dark"] .dock,html body.zoomed .dock{left:0;right:0;bottom:0;transform:none;width:100%!important;max-width:none;height:calc(82px + env(safe-area-inset-bottom))!important;
+    padding:26px 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;border-radius:0;background:none;box-shadow:none;display:flex;justify-content:center}
+  html .dock::before,html .dock::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:center/100% 100% no-repeat}
+  html .dock::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='1'%3E%3Cstop stop-color='%237FA6EE'/%3E%3Cstop offset='.5' stop-color='%23B9D0F8'/%3E%3Cstop offset='1' stop-color='%236E98E8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 6C70 22 130 26 205 12S340 0 400 16V100H0Z'/%3E%3C/svg%3E");
+    filter:drop-shadow(0 -4px 10px rgba(28,58,120,.22))}
+  html .dock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='.25'%3E%3Cstop stop-color='%23DCE8FC'/%3E%3Cstop offset='.32' stop-color='%23FFFFFF'/%3E%3Cstop offset='.62' stop-color='%23E4EDFD'/%3E%3Cstop offset='1' stop-color='%23FFFFFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23b)' d='M0 24C60 8 120 6 200 18S330 32 400 14V100H0Z'/%3E%3C/svg%3E");
+    filter:drop-shadow(0 -2px 3px rgba(28,58,120,.28))}
+  html[data-theme="dark"] .dock::before{filter:brightness(.42) saturate(1.1) drop-shadow(0 -4px 10px rgba(0,0,0,.5))}
+  html[data-theme="dark"] .dock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='.25'%3E%3Cstop stop-color='%231A2738'/%3E%3Cstop offset='.32' stop-color='%232A3C55'/%3E%3Cstop offset='.62' stop-color='%231B293B'/%3E%3Cstop offset='1' stop-color='%23283A52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23b)' d='M0 24C60 8 120 6 200 18S330 32 400 14V100H0Z'/%3E%3C/svg%3E")}
+  html body.zoomed .dock{transform:translateY(24px)}
+  html .dock-row{max-width:100vw;height:72px!important}
+  html .dock-btn{height:44px;width:44px!important}
+  html footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+}
+/* Kennzahlen ohne einzelne Karte in der letzten Reihe */
+@media (min-width:621px) and (max-width:1100px){html .fa-kpi-rest{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}html .fa-kpi{padding:12px 12px 14px}}
+@media (max-width:620px){html .fa-kpi-rest>.fa-kpi:last-child:nth-child(odd){grid-column:1/-1}}
+/* Etwas Schatten oben, damit weiße Schrift am hellen Tag lesbar bleibt */
+html[data-himmel-dunkel]{--himmel-schatten:rgba(6,38,98,.42)}
+/* Morgenhimmel ist mittelhell: dunkle, kräftige Schrift statt Grau */
+html[data-theme="light"][data-himmel="morgen"]:not([data-himmel-dunkel]) #faDatum,html[data-theme="light"][data-himmel="morgen"] .fa-lead,html[data-theme="light"][data-himmel="morgen"] .w-kopf .w-nm small{color:#121A26}
+/* Kleine Knöpfe auf den Karten bekommen denselben Körper */
+html .fa-pfeil,html .fa-sp{border:0;border-radius:12px;background:var(--f-blatt);color:var(--f-schrift);box-shadow:inset 0 1px 0 var(--f-glanz),0 2px 0 var(--f-kante),3px 6px 10px -4px rgba(28,58,120,.32)}
+html .fa-k:hover .fa-pfeil{background:var(--f-haupt);color:var(--f-haupt-schrift);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 var(--f-l1),0 4px 0 var(--f-l2),4px 9px 12px -4px rgba(28,58,120,.4)}
+/* Im Werkzeug zählt jeder Pixel: keine Fußzeile hinter der Bahn */
+html.im-werkzeug footer{display:none}
 </style>
+<link rel="stylesheet" href="himmel/form.css">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -2074,6 +2120,11 @@ function ensureLoaded(t){
   }, { once:true });
   /* Sprungziel (z. B. Anforderungsbuch #auftraege/system) beim ersten Laden mitgeben */
   f.src = frisch(t.app.url) + (t.startHash ? '#' + t.startHash : ''); t.startHash = null;
+  /* Werkzeuge mit himmel.js sind durchsichtig; alle anderen bekommen einen runden Kopf statt einer harten Kante. */
+  f.addEventListener('load', () => {
+    let klar = false; try { klar = f.contentDocument.documentElement.classList.contains('auf-himmel'); } catch (e) {}
+    t.frame.classList.toggle('klar', klar);
+  });
   t.vp.appendChild(f);
   t.iframe = f;
 }
@@ -3830,8 +3881,7 @@ function reiterBauen(bereich, liste){
     const zeichen = ZEICHEN[w.id] || w.zeichen || PLUS, farbe = SYMFARBE[w.id] || w.farbe || 'var(--teal)';
     const s = document.createElement('div');
     s.className = 'slide w-slide'; s.id = 's-w-' + w.id; s.setAttribute('aria-label', w.name);
-    s.innerHTML = '<div class="w-kopf"><span class="w-zeichen" style="color:' + farbe + '">' + zeichen + '</span>'
-      + '<span class="w-nm"><small>' + pad2(n + 1) + ' · ' + esc(w.tag || '') + '</small><b>' + esc(w.name) + '</b></span>'
+    s.innerHTML = '<div class="w-kopf"><span class="w-nm"><small>' + esc(w.tag || '') + '</small><b role="heading" aria-level="1">' + esc(w.name) + '</b></span>'
       + '<a class="pill" target="_blank" rel="noopener" title="Im eigenen Browser-Tab öffnen"><span class="hide-sm">Neuer Tab</span> ↗</a></div>';
     const a = $('a', s); a.href = w.url;
     a.addEventListener('click', () => { a.href = frisch(w.url); });
@@ -4048,6 +4098,9 @@ const Dock = (function(){
     const anders = btns[i]!==aktivBtn || !bead.firstChild;
     active=i; aktivBtn=btns[i];
     alleBtns.forEach(el => el.classList.toggle('is-active', el===btns[i]));
+    /* Der aktive Reiter steht immer ganz im Bild, auch wenn die Bahn am Handy breiter ist als der Schirm */
+    requestAnimationFrame(() => { const b=btns[i]; row.scrollTo({ left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2, behavior:'smooth' }); });
+    root.classList.toggle('im-werkzeug', (btns[i].dataset.key||'').startsWith('w:'));
     farbe();
     nameEl.textContent=btns[i].dataset.label;
     /* Seit 21.11.2026: die Marke nennt den Bereich, in dem man steht. */
@@ -4546,39 +4599,6 @@ if (byId[startId]) {
   window.WBSchnell = { auf:auf, eingang:eingang };
 })();
 /* ═══ WBSchnell-Ende */</script>
-<script>/* ═══ Himmel je nach Tageszeit ═══
-   Sonnenauf- und -untergang grob für Mitteldeutschland (51° N) nach Jahreszeit berechnet.
-   Morgen: rund um Sonnenaufgang, Abend: rund um Sonnenuntergang, dazwischen Tag, sonst Nacht. */
-(function(){
-  var bg=document.querySelector('.bg'); if(!bg) return;
-  var a=document.createElement('i'), b=document.createElement('i'); a.className=b.className='himmel';
-  bg.appendChild(a); bg.appendChild(b);
-  var vorn=a, jetzt=null, dunkel={tag:1,abend:1,nacht:1};
-  function phase(d){
-    var start=new Date(d.getFullYear(),0,0), tag=Math.floor((d-start)/864e5);
-    var laenge=12.2+4.3*Math.sin(2*Math.PI*(tag-80)/365);           // Taglänge in Stunden
-    var mittag=12.25 + (-d.getTimezoneOffset()/60-1);                // Sonnenmittag in Ortszeit (Sommerzeit berücksichtigt)
-    var auf=mittag-laenge/2, unter=mittag+laenge/2, h=d.getHours()+d.getMinutes()/60;
-    if(h<auf-0.75||h>=unter+0.9) return 'nacht';
-    if(h<auf+1.5) return 'morgen';
-    if(h>=unter-1.25) return 'abend';
-    return 'tag';
-  }
-  function setzen(){
-    var p=phase(new Date()); if(p===jetzt) return; jetzt=p;
-    var neu=vorn.classList.contains('an')?(vorn===a?b:a):vorn, alt=neu===a?b:a;
-    var img=new Image(); img.onload=function(){
-      neu.style.backgroundImage='url("'+img.src+'")'; neu.classList.add('an'); alt.classList.remove('an'); vorn=neu;
-      if(dunkel[p]) document.documentElement.setAttribute('data-himmel-dunkel',''); else document.documentElement.removeAttribute('data-himmel-dunkel');
-      document.documentElement.setAttribute('data-himmel',p);
-    };
-    img.src='himmel/'+p+'.webp';
-  }
-  setzen(); setInterval(setzen,5*60*1000);
-  var kopf=function(){document.documentElement.classList.toggle('gescrollt',window.scrollY>8)};
-  addEventListener('scroll',kopf,{passive:true}); kopf();
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)setzen()});
-})();
-</script>
+<script src="himmel/himmel.js"></script>
 </body>
 </html>
