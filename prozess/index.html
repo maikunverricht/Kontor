@@ -2,6 +2,7 @@
 <html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>/* Im Kontor eingebettet? Dann ohne eigenen Hintergrund und Markenzeile. */(function(){var eb=false;try{eb=window.self!==window.top}catch(e){eb=true}if(eb)document.documentElement.classList.add('eingebettet')})();</script>
 <script>/* Im Arbeitsplatz eingebettet (?im=arbeitsplatz, seit 18.12.2026, Maik): keine eigene Kopfzeile – Marke, Uhrzeit, Hell/Dunkel, Lizenz und Werkbank führt dort der Arbeitsplatz; hier bleiben nur die eigenen Knöpfe als schmale Leiste. */try{if(/[?&]im=arbeitsplatz(&|$)/.test(location.search)&&window.parent!==window){document.documentElement.classList.add("im-ap");/* Hell/Dunkel stellt dann der Arbeitsplatz um – hier folgen */addEventListener("storage",function(e){if((e.key==="wb-theme"||e.key==="wb-cockpit-theme")&&(e.newValue==="light"||e.newValue==="dark"))document.documentElement.setAttribute("data-theme",e.newValue);});}}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,7 +10,7 @@
 <meta name="theme-color" content="#06090E">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('wb-theme')||localStorage.getItem('wb-cockpit-theme')}catch(e){}
-if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
+if(t!=='light'&&t!=='dark'){t=window.matchMedia&&'light'}
 document.documentElement.setAttribute('data-theme',t);})();
 </script>
 <style id="wb-schriften">
@@ -306,6 +307,152 @@ svg.ab-kanten{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 @media (max-width:1060px){.ab-feld{grid-template-columns:1fr}.ab-detail{position:relative;top:0;max-height:none}}
 @media (prefers-reduced-motion:reduce){.ab-kante.fluss{animation:none}}
 
+
+/* ═══ Werkbank-Leitstand · gemeinsamer Stil (seit 22.12.2026) ═══
+   Gleicher Look in allen Werkzeugen wie im Kontor: hell, weiße Karten mit weichem
+   Schatten, Pillen, Mulden für Umschalter, große leichte Zahlen. Nur Tokens und
+   gemeinsame Bausteine – die Werkzeuge behalten ihre eigene Logik.
+   Werkzeuge laufen über die volle Breite. Dieser Block steht bewusst am Ende,
+   damit er in allen Werkzeugen gleich bleibt und sich leicht abgleichen lässt. */
+:root:root{
+  --k-grund:#EEF1F6; --k-band-1:#B9CEEB; --k-band-2:#D6E3F5; --k-karte:#FFFFFF; --k-mulde:#F3F6FA; --k-mulde-tief:#E2E8F0;
+  --k-tinte:#121A26; --k-tinte-2:#4D5A6B; --k-tinte-3:#5F6B7C;
+  --k-linie:rgba(18,26,38,.08); --k-linie-2:rgba(18,26,38,.14);
+  --k-dunkel:#141A22; --k-blau:#3E63C9; --k-apricot:#E9906F;
+  --k-s1:0 1px 2px rgba(25,45,80,.05),0 4px 14px -4px rgba(25,45,80,.10);
+  --k-s2:0 2px 4px rgba(25,45,80,.05),0 14px 34px -10px rgba(25,45,80,.20);
+  --k-s3:0 4px 8px rgba(25,45,80,.06),0 26px 56px -16px rgba(25,45,80,.28);
+  --k-innen:inset 0 1px 3px rgba(25,45,80,.12),inset 0 0 0 1px rgba(25,45,80,.05);
+  --k-rand:rgba(18,26,38,.22);
+  --k-r:18px; --k-r-s:12px;
+}
+:root:root[data-theme="dark"]{
+  --k-grund:#0D131B; --k-band-1:#1C3557; --k-band-2:#132539; --k-karte:#161F2A; --k-mulde:#111922; --k-mulde-tief:#0A1017;
+  --k-tinte:#EAF0F6; --k-tinte-2:#A8B4C2; --k-tinte-3:#8492A3;
+  --k-linie:rgba(255,255,255,.07); --k-linie-2:rgba(255,255,255,.13);
+  --k-dunkel:#EAF0F6; --k-blau:#6F9BEA; --k-rand:rgba(255,255,255,.2);
+  --k-s1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -4px rgba(0,0,0,.5);
+  --k-s2:0 2px 4px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);
+  --k-s3:0 4px 8px rgba(0,0,0,.3),0 26px 56px -16px rgba(0,0,0,.7);
+  --k-innen:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.04);
+}
+:root:root[data-theme="light"]{
+  --void:var(--k-grund); --bg-grad:var(--k-grund);
+  --text:var(--k-tinte); --text-2:var(--k-tinte-2); --text-3:var(--k-tinte-3);
+  --line:var(--k-linie); --line-strong:var(--k-linie-2); --line-hi:var(--k-linie-2);
+  --em-1:var(--k-tinte); --em-2:var(--k-tinte); --em-3:var(--k-tinte);
+  --card-face:var(--k-karte);
+}
+:root:root{
+  --glass:var(--k-karte); --glass-2:var(--k-karte); --surface:var(--k-karte); --film:var(--k-mulde);
+  --glass-edge:var(--k-linie); --shadow:var(--k-s1); --shadow-lg:var(--k-s2);
+  --glow-a:transparent; --glow-t:transparent;
+  --mono:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+html body{background:var(--k-grund);color:var(--k-tinte);font-variant-numeric:tabular-nums}
+html body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html :focus-visible{outline:2px solid var(--k-blau);outline-offset:2px}
+
+/* Hintergrund: weiches Band oben statt Leuchtkugeln und Raster */
+html .bg{position:absolute;bottom:auto;height:300px;
+  background:radial-gradient(90% 120% at 62% 0%,rgba(255,255,255,.55),transparent 60%),
+             linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
+html .bg>*,html .bg::after{display:none}
+html.eingebettet .bg{display:none}
+/* Im Kontor: eigener Kopf ohne Markenzeile, Knöpfe bleiben erreichbar */
+html.eingebettet .nav{position:relative;padding-top:10px}
+html.eingebettet .brand{display:none}
+html.eingebettet main{padding-top:0}
+
+/* Kopf: frei auf dem Band, Knöpfe als Pillen */
+html .nav{padding:calc(12px + env(safe-area-inset-top)) clamp(14px,2.4vw,36px) 0;background:none;border:0;box-shadow:none}
+html .nav-in{max-width:none;height:48px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html .brand{font-size:18px;font-weight:500;gap:12px}
+html .brand b{font-variation-settings:normal;font-weight:600}
+html .mark{width:38px;height:38px;padding:9px;border-radius:12px;background:rgba(255,255,255,.75);box-shadow:var(--k-s1)}
+html a.pill:not([hidden]):not(.hide-sm){display:inline-flex;align-items:center}
+html .pill,html .filechip{height:38px;padding:0 15px;border-radius:999px;border:0;background:var(--k-karte);color:var(--k-tinte);
+  font-size:13.5px;font-weight:500;box-shadow:var(--k-s1);font-family:var(--display)}
+html .pill:hover,html .filechip:hover{background:var(--k-karte);box-shadow:var(--k-s2)}
+html .pill.sm{height:32px;padding:0 12px;font-size:13px}
+html .icon-btn{width:38px;padding:0}
+html .icon-btn.sm{width:32px}
+html .pill.primary{background:var(--k-dunkel);color:var(--k-karte);box-shadow:var(--k-s2)}
+html .pill.primary:hover{filter:none;opacity:.9;background:var(--k-dunkel)}
+html .pill.danger{background:var(--k-karte)}
+
+/* Umschalter als Mulde, aktive Wahl schwebt */
+html .seg,html .tb-seg,html .ofilter{border:0;border-radius:999px;background:var(--k-mulde-tief);box-shadow:var(--k-innen);padding:4px}
+html .seg button,html .tb-seg button,html .ofilter button{border-radius:999px}
+html .seg button[aria-pressed="true"],html .tb-seg button[aria-pressed="true"],html .ofilter button[aria-pressed="true"]{
+  background:var(--k-karte);color:var(--k-tinte);box-shadow:var(--k-s1);font-weight:600}
+
+/* Eingaben: Fokus in Blau */
+html input:focus-visible,html select:focus-visible,html textarea:focus-visible{border-color:var(--k-blau)!important}
+
+/* Volle Breite */
+html main,html footer.site,html .wrap{max-width:none}
+html .wrap{padding-left:clamp(14px,2.4vw,36px);padding-right:clamp(14px,2.4vw,36px)}
+html main{padding-left:clamp(14px,2.4vw,36px);padding-right:clamp(14px,2.4vw,36px)}
+
+/* Titel: kompakt statt Plakat */
+html h1{font-size:clamp(24px,2.2vw,30px);font-weight:400;letter-spacing:-.02em;line-height:1.2}
+html h1 span,html h1 b{font-variation-settings:normal}
+html body h1 em{font-style:normal!important;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit!important;padding:0}
+html .head{padding-top:calc(80px + env(safe-area-inset-top))}
+html.eingebettet .head{padding-top:4px}
+html .eyebrow{font-family:var(--display);text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--k-tinte-2)}
+html .eyebrow::before{display:none}
+
+/* Karten: weiß, rund, weicher Schatten */
+html .box,html .karte-l,html .ocard,html .rcard,html .dstat,html .sums,html .posbox,html .body-box,html .olist,html .notes,html .notew,html .ag,html .tlbar{
+  border:0!important;border-radius:var(--k-r);background:var(--k-karte);box-shadow:var(--k-s1)}
+html .ocard:hover,html .rcard:hover,html .karte-l:hover{box-shadow:var(--k-s3)}
+html .ocard[aria-current="true"],html .rcard[aria-current="true"]{box-shadow:0 0 0 2px var(--k-dunkel),var(--k-s2)}
+html .sheet{border:0;border-radius:var(--k-r);box-shadow:var(--k-s3);background:var(--k-karte)}
+html dialog::backdrop{background:rgba(18,26,38,.35)}
+
+/* Nachbesserung aus dem Test (23.12.2026) */
+html[data-theme="dark"] .bg{background:linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
+html .rb-papier .posbox,html .rb-papier .sums,html .ab-karte .olist,html .as-karte .body-box{box-shadow:none}
+html label input,html label select,html label textarea{border-color:var(--k-rand)}
+/* Unterseiten im Kontor: Leiste klebt innerhalb von .wrap und bleibt eine deckende Pille */
+html .wrap .nav{padding:7px 8px 7px 16px;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .wrap main{padding-left:0;padding-right:0}
+html.eingebettet main.wrap,html.eingebettet .wrap{padding-top:14px}
+@media (max-width:640px){html .wrap .nav{flex-wrap:wrap;border-radius:22px}}
+/* Lizenzband: gleiche Ränder wie der Inhalt, am Handy untereinander */
+html body>div>.wbl-band.wbl-still{margin-left:clamp(14px,2.4vw,36px);margin-right:clamp(14px,2.4vw,36px)}
+@media (max-width:640px){
+  html .wbl-band:not(.wbl-ok){display:block}
+  html .wbl-band:not(.wbl-ok) .wbl-sp{display:none}
+  html .wbl-band:not(.wbl-ok) .wbl-btn{display:flex;width:fit-content;margin-top:10px}
+}
+/* Goldene und türkise Schrift auf Weiß dunkler, damit sie lesbar bleibt */
+html[data-theme="light"]{--k-gold-text:#8A5A00}
+html:root[data-theme="light"]{--teal:#1B7F70;--accent2:#1B7F70}
+html[data-theme="light"] .wbl-band b,html[data-theme="light"] .kicker,html[data-theme="light"] .eur,html[data-theme="light"] .zk.amber b,
+html[data-theme="light"] .pfeil,html[data-theme="light"] .abschnitt h3 button,html[data-theme="light"] .due,html[data-theme="light"] .l-satz{color:var(--k-gold-text)!important}
+html[data-theme="light"] .tb-ev .art{color:color-mix(in srgb,var(--c) 58%,#000)}
+
+/* Papier bleibt weiß */
+@media print{html body{background:#fff!important;color:#000!important}html .bg{display:none!important}}
+@media (prefers-reduced-motion:reduce){html *{transition:none!important}}
+/* ─── Werkbank-Leitstand · Anpassung für dieses Werkzeug (erzeugt) ─── */
+html .zk small,
+html .kn .ebene,
+html .io small,
+html .abschnitt h3,
+html .form label,
+html .ab-t,
+html .ab-bahn span,
+html .ab-schleife span,
+html .ab-blk .ab-art,
+html .ab-art2{text-transform:none;letter-spacing:0;font-family:var(--display)}
+html .satz,
+html .zk b{font-weight:400;letter-spacing:-.02em;font-variation-settings:normal}
+html .buehne::before{display:none}
+/* ═══ Ende Werkbank-Leitstand ═══ */
 </style>
 </head>
 <body>

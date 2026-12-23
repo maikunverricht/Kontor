@@ -1024,7 +1024,7 @@ html.wb-vorab .slides,html.wb-vorab .dock{visibility:hidden}
    Werkzeuge laufen randlos über die volle Bildschirmbreite. */
 :root{
   --k-grund:#EEF1F6; --k-band-1:#B9CEEB; --k-band-2:#D6E3F5; --k-karte:#FFFFFF; --k-mulde:#F3F6FA;
-  --k-tinte:#121A26; --k-tinte-2:#4D5A6B; --k-tinte-3:#7A8697;
+  --k-tinte:#121A26; --k-tinte-2:#4D5A6B; --k-tinte-3:#5F6B7C;
   --k-linie:rgba(18,26,38,.08); --k-linie-2:rgba(18,26,38,.14);
   --k-dunkel:#141A22; --k-blau:#2F62C9; --k-gruen:#2E9E6B; --k-rot:#D2525C; --k-gold:#D99A1A;
   --k-s1:0 1px 2px rgba(25,45,80,.05),0 4px 14px -4px rgba(25,45,80,.10);
@@ -1300,6 +1300,30 @@ html .fa-k .fa-balken{margin-top:12px}
   html .fa-kpi{min-height:100px}
 }
 @media (prefers-reduced-motion:reduce){html .fa-kpi{transition:none}}
+
+/* ═══ Himmel (seit 22.12.2026) ═══
+   Fotografischer Himmel im Kopfband, passend zur Tageszeit (Morgen, Tag, Abend, Nacht).
+   Er läuft unten weich in den Grund aus, die Karten bleiben weiß und gut lesbar. */
+html .bg{height:400px}
+html .bg i.himmel{display:block;position:absolute;inset:0;width:auto;height:auto;border-radius:0;filter:none;
+  background:center 42%/cover no-repeat;opacity:0;transition:opacity 2.4s ease}
+html .bg i.himmel.an{opacity:1}
+html .bg::after{display:block;content:"";position:absolute;inset:0;opacity:1;background:linear-gradient(180deg,transparent 0%,transparent 42%,color-mix(in srgb,var(--k-grund) 70%,transparent) 72%,var(--k-grund) 100%);
+  -webkit-mask-image:none;mask-image:none}
+html[data-himmel-dunkel] .brand,html[data-himmel-dunkel] .clock,html[data-himmel-dunkel] #faDatum,html[data-himmel-dunkel] .fa-lead,
+html[data-himmel-dunkel] #s-privat .hero h1{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
+html[data-himmel-dunkel] .fa-lead b{color:#fff}
+html[data-himmel-dunkel] .w-kopf .w-nm b,html[data-himmel-dunkel] .w-kopf .w-nm small{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
+/* Seit 23.12.2026: Logo am Handy nicht mehr angeschnitten */
+@media (max-width:620px){html .nav .brand{flex:none}html .nav .brand b{display:none}html .nav-in{gap:6px}
+  html .nav-r .pill{width:clamp(32px,calc((100vw - 194px)/5),40px)!important;min-width:0!important;padding:0;justify-content:center;flex:none}}
+html[data-theme="dark"] .bg i.himmel{filter:brightness(.55) saturate(.9)}
+@media (prefers-reduced-motion:reduce){html .bg i.himmel{transition:none}}
+/* Beim Scrollen bekommt der Kopf einen deckenden Grund, sonst liegt Inhalt hinter den Knöpfen */
+html.gescrollt .nav{padding-bottom:10px;background:var(--k-grund);box-shadow:0 1px 0 var(--k-linie),var(--k-s1)}
+html.gescrollt[data-himmel-dunkel] .brand,html.gescrollt[data-himmel-dunkel] .clock{color:var(--k-tinte);text-shadow:none}
+html[data-theme="dark"] .dock-btn:hover{background:rgba(255,255,255,.12)}
+/* ═══ Ende Himmel ═══ */
 </style>
 </head>
 <body>
@@ -2419,8 +2443,12 @@ $('#busSichern').addEventListener('click', () => {
    Allgemeines (Aussehen, Kontor-Einstellungen). Unbekanntes nie. */
 const SICHERN_NIE = /^wb-(lizenz|signal)$/i;
 const ALLGEMEIN = /^wb-(theme|cockpit-theme|kontor-.+)$/i;
+/* Seit 23.12.2026: was ohne Lizenz nutzbar ist, wird auch ohne Lizenz wieder geladen. */
+const FREI_LADEN = /^(familienplan|wb-(budgetplaner|schnellnotiz|firma-ansicht))/i;
+const SICHERBAR = /^(wb-|stempeluhr|noteos|familienplan)/i;
 function kennungVonSchluessel(k){
-  if (ALLGEMEIN.test(k)) return '';
+  if (ALLGEMEIN.test(k) || FREI_LADEN.test(k)) return '';
+  if (/^wb-stundenzettel/i.test(k)) return 'stempeluhr';
   const m = String(k).toLowerCase()
     .match(/^(?:wb-)?(auftragsbuch|stempeluhr|auftragsstatus|terminbuch|rechnungsbuch|belegbuch|personal|noteos|auswertung|ausw)(?=$|[-_.])/);
   return m ? (m[1] === 'ausw' ? 'auswertung' : m[1]) : null;
@@ -2478,18 +2506,67 @@ async function sgOrdner(neu){
   return h;
 }
 async function sgSchreiben(dir, name, text){ const f = await dir.getFileHandle(name, { create:true }), w = await f.createWritable(); await w.write(text); await w.close(); }
-function sicherungDaten(){
+/* Seit 23.12.2026: Bestände außerhalb des localStorage. Verknüpfte Dateien und Ordner (Handles) lassen sich nicht
+   mitnehmen und bleiben draußen. Die Belege selbst liegen im iCloud-Ordner des Belegbuchs, nicht hier. */
+const SG_DBS = [
+  { db:'immotool',        lager:'daten',   name:'ImmoOS',           darf:null },
+  { db:'wb-budgetplaner', lager:'kv',      name:'Budgetplaner',     darf:null },
+  { db:'wb-personal',     lager:'dateien', name:'Lohnabrechnungen', darf:'wb-personal-data' }
+];
+/* Öffnet nur, was es gibt: eine leer angelegte Datenbank ohne Lager würde das Werkzeug stören. */
+function sgDbAuf(q, anlegen){
+  return new Promise((ok, err) => { const r = indexedDB.open(q.db, 1); let neu = false;
+    r.onupgradeneeded = () => { if (anlegen) r.result.createObjectStore(q.lager); else { neu = true; r.transaction.abort(); } };
+    r.onsuccess = () => ok(r.result); r.onerror = e => { e.preventDefault(); neu ? ok(null) : err(r.error); }; });
+}
+const sgIstHandle = v => typeof FileSystemHandle !== 'undefined' && v instanceof FileSystemHandle;
+async function sgPacken(v){
+  if (v instanceof Blob) { const u = await new Promise((ok, err) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => err(f.error); f.readAsDataURL(v); });
+    return { $blob:u.slice(u.indexOf(',') + 1), typ:v.type }; }
+  if (v instanceof Date) return { $datum:v.getTime() };
+  if (Array.isArray(v)) return Promise.all(v.map(sgPacken));
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = await sgPacken(v[k]); return o; }
+  return v;
+}
+function sgAuspacken(v){
+  if (Array.isArray(v)) return v.map(sgAuspacken);
+  if (v && typeof v === 'object') {
+    if (typeof v.$blob === 'string') return new Blob([Uint8Array.from(atob(v.$blob), c => c.charCodeAt(0))], { type:String(v.typ || '') });
+    if (typeof v.$datum === 'number') return new Date(v.$datum);
+    const o = {}; Object.keys(v).forEach(k => { o[k] = sgAuspacken(v[k]); }); return o;
+  }
+  return v;
+}
+async function sgDbLesen(q){
+  const db = await sgDbAuf(q, false); if (!db) return null;
+  try {
+    if (!db.objectStoreNames.contains(q.lager)) return null;
+    const paare = await new Promise((ok, err) => { const l = [], r = db.transaction(q.lager).objectStore(q.lager).openCursor();
+      r.onsuccess = () => { const c = r.result; if (!c) return ok(l); l.push([c.key, c.value]); c.continue(); }; r.onerror = () => err(r.error); });
+    const o = {}; for (const [k, v] of paare) if (v != null && !sgIstHandle(v)) o[String(k)] = await sgPacken(v);
+    return Object.keys(o).length ? o : null;
+  } finally { db.close(); }
+}
+async function sgDbSchreiben(q, inhalt){
+  const werte = Object.keys(inhalt).map(k => [k, sgAuspacken(inhalt[k])]), db = await sgDbAuf(q, true);
+  try { await new Promise((ok, err) => { const tx = db.transaction(q.lager, 'readwrite'), s = tx.objectStore(q.lager);
+    werte.forEach(([k, v]) => s.put(v, k)); tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => err(tx.error); }); }
+  finally { db.close(); }
+}
+async function sicherungDaten(){
   const daten = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (!/^(wb-|stempeluhr|noteos)/i.test(k)) continue;
+    if (!SICHERBAR.test(k)) continue;
     if (SICHERN_NIE.test(k)) continue;
     const r = localStorage.getItem(k);
     try { daten[k] = JSON.parse(r); } catch (e) { daten[k] = r; }
   }
-  const n = Object.keys(daten).length;
-  return { n, text:JSON.stringify({ app: 'werkbank-kontor-sicherung', version: 1, exportiert: new Date().toISOString(),
-    herkunft: location.origin, schluessel: n, daten }, null, 2) };
+  const datenbanken = {}, fehlt = [];
+  for (const q of SG_DBS) { try { const x = await sgDbLesen(q); if (x) datenbanken[q.db] = x; } catch (e) { fehlt.push(q.name); } }
+  const n = Object.keys(daten).length + Object.keys(datenbanken).length;
+  return { n, fehlt, text:JSON.stringify({ app: 'werkbank-kontor-sicherung', version: 1, exportiert: new Date().toISOString(),
+    herkunft: location.origin, schluessel: Object.keys(daten).length, daten, datenbanken }, null, 2) };
 }
 function sgHerunterladen(name, text){
   const url = URL.createObjectURL(new Blob([text], { type:'application/json' }));
@@ -2499,7 +2576,7 @@ function sgHerunterladen(name, text){
 async function alleSichernJson(neuerOrdner){
   const btn = $('#alleSichern'), alt = '<span class="hide-sm">Sichern </span>↓';
   try {
-    const { n, text } = sicherungDaten();
+    const { n, text, fehlt } = await sicherungDaten();
     if (!n) { btn.textContent = 'Nichts gefunden'; setTimeout(() => btn.innerHTML = alt, 2500); return; }
     const datei = 'kontor-sicherung-' + fxIso(new Date()) + '.json';
     if (sgKann()) {
@@ -2513,7 +2590,8 @@ async function alleSichernJson(neuerOrdner){
       setTimeout(() => sgHerunterladen(SG_AKTUELL, text), 600);
       btn.textContent = 'Gesichert (' + n + ')';
     }
-    store.set(GESICHERT_LS, new Date().toISOString());
+    if (fehlt.length) fxHinweis('Unvollständig gesichert. Nicht lesbar: ' + fehlt.join(', ') + '.');
+    else { store.set(GESICHERT_LS, new Date().toISOString()); try { faBauen(); } catch (e) {} }
   } catch (e) { btn.textContent = 'Sichern nicht möglich'; fxHinweis('Sichern nicht möglich: ' + (e && e.message || e)); }
   setTimeout(() => btn.innerHTML = alt, 3000);
 }
@@ -2641,18 +2719,22 @@ async function sicherungEinspielen(text){
     if (!o || o.app !== 'werkbank-kontor-sicherung' || !o.daten || typeof o.daten !== 'object') {
       kurz('Keine Sicherung'); return;
     }
-    const alle = Object.keys(o.daten).filter(k => /^(wb-|stempeluhr|noteos)/i.test(k) && !SICHERN_NIE.test(k));
+    const alle = Object.keys(o.daten).filter(k => SICHERBAR.test(k) && !SICHERN_NIE.test(k));
     const darf = await ladeErlaubnis();
-    const keys = alle.filter(darf), weg = alle.length - keys.length;
-    if (!keys.length) { kurz(alle.length ? 'Ohne Lizenz' : 'Leer'); return; }
-    if (!confirm(keys.length + ' Bestände aus der Sicherung vom ' + String(o.exportiert || '?').slice(0, 10)
+    const dbs = SG_DBS.filter(q => o.datenbanken && o.datenbanken[q.db] && typeof o.datenbanken[q.db] === 'object');
+    const dbJa = dbs.filter(q => !q.darf || darf(q.darf));
+    const keys = alle.filter(darf), weg = alle.length - keys.length + dbs.length - dbJa.length;
+    if (!keys.length && !dbJa.length) { kurz(alle.length ? 'Ohne Lizenz' : 'Leer'); return; }
+    if (!confirm((keys.length + dbJa.length) + ' Bestände aus der Sicherung vom ' + String(o.exportiert || '?').slice(0, 10)
         + ' einspielen?\nBestehende Bestände gleichen Namens werden überschrieben.'
         + (weg ? '\n' + weg + ' Bestände ohne Lizenz werden übersprungen.' : ''))) return;
+    /* Erst die Datenbanken: schlägt dort etwas fehl, bleibt der übrige Stand unberührt. */
+    for (const q of dbJa) await sgDbSchreiben(q, o.datenbanken[q.db]);
     keys.forEach(k => {
       const v = o.daten[k];
       localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
     });
-    btn.textContent = 'Geladen (' + keys.length + ')';
+    btn.textContent = 'Geladen (' + (keys.length + dbJa.length) + ')';
     setTimeout(() => location.reload(), 900);
   } catch (e) { kurz('Laden nicht möglich'); }
 }
@@ -2827,7 +2909,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('popstate', () => {
   const id = location.hash.slice(1);
-  if (byId[id]) open(id, { push:false }); else close();
+  if (byId[id]) open(id, { push:false }); else if (current) close(); else verlaufZeigen();
 });
 
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -3339,7 +3421,7 @@ async function fxEinlesen(datei){
 /* Meine Firma leeren (seit 26.11.2026): löscht Auftraggeber, Aufträge und Stunden samt laufender
    Uhr – Lizenz, Termine, Rechnungen, Notizen bleiben. Vorher auf Wunsch eine Excel-Sicherung.
    Die automatischen Sicherungen der Stempeluhr (stempeluhr_backups_v1) bleiben als Rückweg. */
-const FX_LEEREN = ['wb-auftragsbuch-data','stempeluhr_entries_v2','stempeluhr_master_v1','stempeluhr_run_v1','wb-stempeluhr-summe'];
+const FX_LEEREN = ['wb-auftragsbuch-data','stempeluhr_entries_v2','stempeluhr_master_v1','stempeluhr_run_v1','stempeluhr_offen_v1','wb-stempeluhr-summe'];
 function fxLeeren(){
   const ab = lsJson(WB_AB_LS) || {}, nA = fxArr(ab.auftraggeber).length, nP = fxArr(ab.auftraege).length, nZ = fxArr(lsJson(FX_ZEIT_LS)).length;
   if (!nA && !nP && !nZ && !localStorage.getItem('stempeluhr_run_v1')) { fxHinweis('Meine Firma ist schon leer.'); return; }
@@ -3423,7 +3505,10 @@ function faTermine(){
   const offen = d.termine.filter(t => t && t.datum && !t.erledigt);
   const spaet = offen.filter(t => t.datum < heute).sort((a, b) => b.datum.localeCompare(a.datum));
   const kommend = offen.filter(t => t.datum >= heute).sort((a, b) => (a.datum + (a.von || '00:00')).localeCompare(b.datum + (b.von || '00:00')));
-  return { spaet, kommend, liste: spaet.slice(0, 1).map(t => Object.assign({ rot:true }, t)).concat(kommend).slice(0, 3) };
+  /* Der nächste Termin liegt vor uns: heute nur, was noch nicht vorbei ist. */
+  const jetzt = uhrzeit(Date.now());
+  const naechster = kommend.find(t => t.datum > heute || !(t.bis || t.von) || (t.bis || t.von) >= jetzt) || null;
+  return { spaet, kommend, naechster, liste: spaet.slice(0, 1).map(t => Object.assign({ rot:true }, t)).concat(kommend).slice(0, 3) };
 }
 
 function faRechnungen(){
@@ -3442,6 +3527,14 @@ function faRechnungen(){
   return { bezahlt, offen, spaet, nSpaet, unber, daten: !!(d && Array.isArray(d.rechnungen) && d.rechnungen.length) || unber != null };
 }
 
+/* Seit 23.12.2026: erinnert ans Sichern – nie gesichert oder länger als sieben Tage her. Zählt nicht als Aufgabe. */
+function sicherungsPosten(){
+  if (!fxArr((lsJson(WB_AB_LS) || {}).auftraggeber).length && !fxArr(lsJson(FX_ZEIT_LS)).length && !fxArr((lsJson(WB_RECH_LS) || {}).rechnungen).length) return null;
+  const n = tageSeit(store.get(GESICHERT_LS));
+  if (n != null && n <= 7) return null;
+  return { zu:'sicherung', art: n == null || n > 30 ? 'rot' : '', text: n == null ? '<b>Noch nie gesichert</b>' : 'Seit <b>' + n + '</b> Tagen nicht gesichert' };
+}
+
 /* Die Posten oben: was offen ist (aus offeneWelt), Budget, nächster Termin. */
 function faPosten(au, te){
   const p = (window.FA_POSTEN || []).filter(x => faDa(x.zu)).map(x => ({ zu:x.zu, text:x.text, art: x.rot || x.spaet ? 'rot' : '' }));
@@ -3450,7 +3543,7 @@ function faPosten(au, te){
     p.push({ zu: faDa('auftragsstatus') ? 'auftragsstatus' : 'auftragsbuch', art:'',
              text:'<b>' + knapp + '</b> ' + (knapp === 1 ? 'Auftrag' : 'Aufträge') + ' über 80 % Budget' });
   p.sort((a, b) => (b.art === 'rot') - (a.art === 'rot'));
-  const t = te && te.kommend[0];
+  const t = te && te.naechster;
   if (t && faDa('terminbuch') && t.datum <= isoTag(Date.now() + 2 * 864e5))
     p.push({ zu:'terminbuch', art:'blau', info:true, text: esc(faTag(t.datum)) + (t.von ? ' ' + esc(t.von) : '') + ' · ' + esc(t.titel || 'Termin') });
   return p;
@@ -3482,13 +3575,14 @@ function faBauen(){
   const d = new Date();
   $('#faDatum').textContent = faNfDatum.format(d).replace(',', ' ·') + ' · KW ' + faKw(d);
   const n = posten.filter(x => !x.info).length;
+  const sich = sicherungsPosten();
   const leer = !au.daten && !u.daten && !re.daten && !be && !te;
   $('#faLead').innerHTML = leer ? '<b>Noch ist alles leer</b> – leg im Auftragsbuch den ersten Auftrag an.'
     : n ? '<b>' + (FA_ZAHLWORT[n] || n + ' Dinge') + '</b> ' + (n === 1 ? 'wartet' : 'warten') + ' heute auf dich – der Rest läuft.'
     : '<b>Alles im Lot.</b> Heute wartet nichts auf dich.';
   const chips = $('#faChips');
-  chips.innerHTML = posten.slice(0, 5).map(x => '<button type="button" class="fa-chip ' + x.art + '" data-zu="' + x.zu + '"><i></i><span>' + x.text + '</span></button>').join('');
-  chips.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
+  chips.innerHTML = posten.slice(0, 5).concat(sich || []).map(x => '<button type="button" class="fa-chip ' + x.art + '" data-zu="' + x.zu + '"><i></i><span>' + x.text + '</span></button>').join('');
+  chips.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => b.dataset.zu === 'sicherung' ? einstOeffnen() : faOeffnen(b.dataset.zu, b)));
   faUhrZeigen(u);
   faKpiBauen(u, au, te, re, be);
 
@@ -3498,7 +3592,7 @@ function faBauen(){
     const knapp = au.zeilen.filter(x => x.p != null && x.p >= 80).length;
     const spr = '<span class="fa-spr">' + (faDa('auftragsbuch') ? '<button type="button" class="fa-sp" data-zu="auftragsbuch">Kunden ↗</button>' : '')
       + (faDa('auftragsstatus') ? '<button type="button" class="fa-sp" data-zu="auftragsstatus">Status ↗</button>' : '') + '</span>';
-    const titel = au.zeilen.length ? au.zeilen.length + ' aktiv · ' + au.nAgb + ' ' + (au.nAgb === 1 ? 'Auftraggeber' : 'Auftraggeber') : 'Aufträge';
+    const titel = au.zeilen.length ? au.zeilen.length + ' offen · ' + au.nAgb + ' ' + (au.nAgb === 1 ? 'Auftraggeber' : 'Auftraggeber') : 'Aufträge';
     const zeilen = au.zeilen.slice(0, 5).map(x => {
       const i = x.s === 'geplant' ? 0 : 1;
       const dots = FA_SCHRITTE.map((s, j) => '<i class="' + (j < i ? 'ok' : j === i ? (x.s === 'pausiert' ? 'pause' : 'jetzt') : '') + '"></i>').join('');
@@ -3579,16 +3673,17 @@ function faKpiBauen(u, au, te, re, be){
   if (faDa('stempeluhr')) k.push({ zu:'stempeluhr', l:'Stunden diese Woche', z:nf1.format(u.woche / 3600), e:'h',
     s:'Soll ' + FA_SOLL * 5 + ' h', sp:spur(u.woche / (FA_SOLL * 5 * 3600) * 100) });
   if (faDa('auftragsbuch') || faDa('auftragsstatus')) {
-    const knapp = au.zeilen.filter(x => x.p != null && x.p >= 80).length;
-    k.push({ zu: faDa('auftragsstatus') ? 'auftragsstatus' : 'auftragsbuch', l:'Aktive Aufträge', z:String(au.zeilen.length), e:'',
-      s: knapp ? knapp + ' knapp am Budget' : au.nAgb + ' Auftraggeber', rot: knapp > 0 });
+    const knapp = au.zeilen.filter(x => x.p != null && x.p >= 80).length, drueber = au.zeilen.filter(x => x.p > 100).length;
+    const aktiv = au.zeilen.filter(x => x.s === 'aktiv').length, rest = au.zeilen.length - aktiv;
+    k.push({ zu: faDa('auftragsstatus') ? 'auftragsstatus' : 'auftragsbuch', l:'Aktive Aufträge', z:String(aktiv), e:'',
+      s: drueber ? drueber + ' über Budget' : knapp ? knapp + ' knapp am Budget' : rest ? rest + ' geplant oder pausiert' : au.nAgb + ' Auftraggeber', rot: knapp > 0 });
   }
   if (faDa('rechnungsbuch')) k.push({ zu:'rechnungsbuch', l:'Offene Rechnungen', z:nfE.format(re.offen + re.spaet), e:'',
     s: re.nSpaet ? re.nSpaet + ' überfällig' : 'nichts überfällig', rot: re.nSpaet > 0,
     sp: (re.bezahlt + re.offen + re.spaet) > 0 ? spur(re.bezahlt / (re.bezahlt + re.offen + re.spaet) * 100) : '' });
-  if (faDa('terminbuch')) { const t = te && te.liste[0];
+  if (faDa('terminbuch')) { const t = te && te.naechster;
     k.push({ zu:'terminbuch', l:'Nächster Termin', z: t ? faTag(t.datum) : '—', e: t && t.von ? t.von : '',
-      s: t ? (t.titel || 'Termin') : 'nichts geplant', rot: !!(te && te.spaet.length) }); }
+      s: t ? (t.titel || 'Termin') : 'nichts geplant' }); }
   if (faDa('belegbuch')) k.push({ zu:'belegbuch', l:'Belege im Eingang', z:String(be ? be.eingang : 0), e:'',
     s: be && be.ueber ? be.ueber + ' überfällig' : be ? be.offen + ' offen' : 'Ablage leer', rot: !!(be && be.ueber) });
   ziel.innerHTML = k.map(x => '<button type="button" class="fa-kpi' + (x.rot ? ' rot' : '') + '" data-zu="' + x.zu + '">'
@@ -3597,6 +3692,13 @@ function faKpiBauen(u, au, te, re, be){
   ziel.querySelectorAll('[data-zu]').forEach(b => b.addEventListener('click', () => faOeffnen(b.dataset.zu, b)));
 }
 
+function uhrStarten(){
+  const t = byId.stempeluhr; if (!t || t.gesperrt) return;
+  if (!t.iframe) { t.startHash = 'start'; return; }
+  const los = () => t.iframe.contentWindow.postMessage({ wb:'uhr-start' }, new URL(t.app.url).origin);
+  let fertig = false; try { const d = t.iframe.contentDocument; fertig = d.readyState === 'complete' && d.URL !== 'about:blank'; } catch (e) {}
+  if (fertig) los(); else t.iframe.addEventListener('load', () => [300, 1200].forEach(ms => setTimeout(los, ms)), { once:true });   /* die Uhr prüft erst die Lizenz */
+}
 function faOeffnen(id, von){
   const t = byId[id]; if (!t || t.gesperrt) return;
   if (von) t.vShot = von;
@@ -3628,7 +3730,7 @@ function faUhrZeigen(u){
   $('#faZeit').innerHTML = h + ':' + pad2(m) + (u.laeuft ? '<small>:' + pad2(sek) + '</small>' : '<small> h</small>');
   $('#faZustand').textContent = u.pause ? 'Pausiert' : u.laeuft ? 'Läuft' : 'Uhr steht';
   $('#faSeit').textContent = u.laeuft ? 'seit ' + uhrzeit(u.seit || Date.now()) + ' · Auftrag beim Stoppen' : 'heute gebucht';
-  $('#faOrbKnopf').textContent = u.laeuft ? 'Zur Stempeluhr' : 'Uhr starten';
+  $('#faOrbKnopf').textContent = u.laeuft ? 'Zur Stempeluhr' : store.get('stempeluhr_offen_v1') ? 'Zeit zuordnen' : 'Uhr starten';
   $('#faSoll').innerHTML = 'Heute<b>' + nf1.format(u.heute / 3600) + ' / ' + FA_SOLL + ' h</b>';
   $('#faOrb').closest('.fa-orb-wrap').hidden = !faDa('stempeluhr');
 }
@@ -3667,6 +3769,9 @@ function faFluss(){
   const orb = $('#faOrb');
   orb.addEventListener('click', () => faOeffnen('stempeluhr', orb));
   orb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); faOeffnen('stempeluhr', orb); } });
+  /* Seit 23.12.2026: der Knopf startet die Uhr wirklich, der Ring öffnet nur. */
+  $('#faOrbKnopf').addEventListener('click', e => { if (faUhr().laeuft || !faDa('stempeluhr')) return;
+    e.stopPropagation(); uhrStarten(); faOeffnen('stempeluhr', orb); });
   /* Licht folgt dem Zeiger, die Kachel kippt leicht – nur mit Maus. */
   if (matchMedia('(pointer:fine)').matches && !reduce) {
     const b = $('#faBento');
@@ -3763,9 +3868,27 @@ const hoeheRO = new ResizeObserver(() => hoeheAnpassen());
 REITER.forEach(r => hoeheRO.observe(r.slide));
 addEventListener('resize', reiterMasse);
 let ladeT = null;
+/* Seit 23.12.2026: „Zurück“ (auch das Wischen am iPhone) führt vom Werkzeug zur Übersicht statt aus dem Kontor.
+   Ein Eintrag im Verlauf genügt: der erste Reiter legt ihn an, weitere ersetzen ihn. */
+let verlaufAn = false, verlaufT = null;
+function verlaufMerken(){
+  if (!verlaufAn || current) return;
+  const r = REITER.find(x => x.btn.classList.contains('is-active')), da = !!(history.state && history.state.reiter);
+  if (!r) return;
+  if (r.t) history[da ? 'replaceState' : 'pushState']({ reiter:r.key }, '');
+  else if (da) history.back();
+}
+function verlaufZeigen(){
+  const k = (history.state && history.state.reiter) || BEREICHE[BEREICH].key, r = REITER.find(x => x.key === k);
+  if (!r || (r.t && r.t.gesperrt)) return;
+  if (r.bereich !== BEREICH) { bereichSetzen(r.bereich, r.key); return; }
+  const i = Dock.indexVon(r.key);
+  if (i >= 0 && i !== Dock.active) { scrollTo({ top:0, behavior:'auto' }); Dock.gehe(i); }
+}
 function reiterGezeigt(btn){
   const r = REITER.find(x => x.btn === btn);
   if (!r) return;
+  clearTimeout(verlaufT); verlaufT = setTimeout(verlaufMerken, 350);
   requestAnimationFrame(hoeheAnpassen);
   clearTimeout(ladeT);
   if (!r.t) { document.title = 'Kontor · Werkbank Unverricht'; return; }
@@ -4055,7 +4178,7 @@ function ansichtenAnwenden(ziel){
   Dock.setzen(k, false, true); Dock.aufbauen();
   requestAnimationFrame(() => { zuSlide(k, false); reiterMasse(); hoeheAnpassen(); });
   ansWahlZeigen(frei, aus);
-  if (ansErst) { ansErst = false; root.classList.remove('wb-vorab'); }
+  if (ansErst) { ansErst = false; verlaufAn = true; root.classList.remove('wb-vorab'); }
   busNeu();
 }
 function ansWahlZeigen(frei, aus){
@@ -4423,5 +4546,39 @@ if (byId[startId]) {
   window.WBSchnell = { auf:auf, eingang:eingang };
 })();
 /* ═══ WBSchnell-Ende */</script>
+<script>/* ═══ Himmel je nach Tageszeit ═══
+   Sonnenauf- und -untergang grob für Mitteldeutschland (51° N) nach Jahreszeit berechnet.
+   Morgen: rund um Sonnenaufgang, Abend: rund um Sonnenuntergang, dazwischen Tag, sonst Nacht. */
+(function(){
+  var bg=document.querySelector('.bg'); if(!bg) return;
+  var a=document.createElement('i'), b=document.createElement('i'); a.className=b.className='himmel';
+  bg.appendChild(a); bg.appendChild(b);
+  var vorn=a, jetzt=null, dunkel={tag:1,abend:1,nacht:1};
+  function phase(d){
+    var start=new Date(d.getFullYear(),0,0), tag=Math.floor((d-start)/864e5);
+    var laenge=12.2+4.3*Math.sin(2*Math.PI*(tag-80)/365);           // Taglänge in Stunden
+    var mittag=12.25 + (-d.getTimezoneOffset()/60-1);                // Sonnenmittag in Ortszeit (Sommerzeit berücksichtigt)
+    var auf=mittag-laenge/2, unter=mittag+laenge/2, h=d.getHours()+d.getMinutes()/60;
+    if(h<auf-0.75||h>=unter+0.9) return 'nacht';
+    if(h<auf+1.5) return 'morgen';
+    if(h>=unter-1.25) return 'abend';
+    return 'tag';
+  }
+  function setzen(){
+    var p=phase(new Date()); if(p===jetzt) return; jetzt=p;
+    var neu=vorn.classList.contains('an')?(vorn===a?b:a):vorn, alt=neu===a?b:a;
+    var img=new Image(); img.onload=function(){
+      neu.style.backgroundImage='url("'+img.src+'")'; neu.classList.add('an'); alt.classList.remove('an'); vorn=neu;
+      if(dunkel[p]) document.documentElement.setAttribute('data-himmel-dunkel',''); else document.documentElement.removeAttribute('data-himmel-dunkel');
+      document.documentElement.setAttribute('data-himmel',p);
+    };
+    img.src='himmel/'+p+'.webp';
+  }
+  setzen(); setInterval(setzen,5*60*1000);
+  var kopf=function(){document.documentElement.classList.toggle('gescrollt',window.scrollY>8)};
+  addEventListener('scroll',kopf,{passive:true}); kopf();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setzen()});
+})();
+</script>
 </body>
 </html>
