@@ -96,6 +96,7 @@
       var img = new Image();
       img.onload = function(){
         neu.style.backgroundImage = 'url("' + img.src + '")'; neu.classList.add('an'); alt.classList.remove('an'); vorn = neu; merken(p);
+        root.style.setProperty('--himmel-bild', neu.style.backgroundImage);   // für den festen Kopf beim Scrollen im Kontor
       };
       img.onerror = function(){ jetzt = null; };                       // ohne Netz bleibt der Verlauf, später neuer Versuch
       img.src = new URL(p + '.webp', quelle || location.href).href;

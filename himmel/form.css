@@ -3,7 +3,7 @@
    - Knopf: gewölbtes Blatt mit sichtbarer Kante; beim Drücken sinkt es auf den Grund.
    - Hauptknopf: blaues Blatt auf einem Stapel heller werdender Lagen.
    - Umschalter: Mulde, die aktive Wahl liegt als Blatt darin.
-   - Navigation im Kontor: geschwungene Bahn, der aktive Reiter liegt als Stapel darauf.
+   - Navigation im Kontor: geschwungene Bahn; oben liegt der aktive Reiter als Stapel darauf, am Handy trägt ihn eine Kugel.
    Einbinden vor </head>: <link rel="stylesheet" href="../Kontor/himmel/form.css">. Fehlt die Datei, bleiben die flachen Pillen. */
 :root:root{
   --f-blatt:linear-gradient(168deg,#FFFFFF 0%,#F8FAFE 45%,#E6EDFA 100%); --f-kante:#BCCDEA; --f-glanz:rgba(255,255,255,.95); --f-schrift:#121A26;
