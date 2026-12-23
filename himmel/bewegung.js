@@ -103,7 +103,7 @@
   }, true);
 
   /* ── 4. Menüs wachsen aus ihrem Knopf ── */
-  var MENUES = '#sichernWahl,.ans-panel,.menu-pop';
+  var MENUES = '.menu-pop';
   function offen(){ return [].filter.call(document.querySelectorAll(MENUES), function(m){ return m.offsetWidth > 0; }); }
   addEventListener('click', function(e){
     if (ruhig() || !e.target.closest) return;
