@@ -1371,6 +1371,7 @@ html .fa-k:hover .fa-pfeil{background:var(--f-haupt);color:var(--f-haupt-schrift
 html.im-werkzeug footer{display:none}
 </style>
 <link rel="stylesheet" href="himmel/form.css">
+<script src="himmel/bewegung.js" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
@@ -2604,7 +2605,7 @@ async function sgDbSchreiben(q, inhalt){
     werte.forEach(([k, v]) => s.put(v, k)); tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => err(tx.error); }); }
   finally { db.close(); }
 }
-async function sicherungDaten(){
+async function sicherungDaten(melde){
   const daten = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -2614,7 +2615,9 @@ async function sicherungDaten(){
     try { daten[k] = JSON.parse(r); } catch (e) { daten[k] = r; }
   }
   const datenbanken = {}, fehlt = [];
-  for (const q of SG_DBS) { try { const x = await sgDbLesen(q); if (x) datenbanken[q.db] = x; } catch (e) { fehlt.push(q.name); } }
+  let gelesen = 0;
+  for (const q of SG_DBS) { try { const x = await sgDbLesen(q); if (x) datenbanken[q.db] = x; } catch (e) { fehlt.push(q.name); }
+    if (melde) melde(10 + 60 * ++gelesen / SG_DBS.length); }
   const n = Object.keys(daten).length + Object.keys(datenbanken).length;
   return { n, fehlt, text:JSON.stringify({ app: 'werkbank-kontor-sicherung', version: 1, exportiert: new Date().toISOString(),
     herkunft: location.origin, schluessel: Object.keys(daten).length, daten, datenbanken }, null, 2) };
@@ -2626,24 +2629,25 @@ function sgHerunterladen(name, text){
 }
 async function alleSichernJson(neuerOrdner){
   const btn = $('#alleSichern'), alt = '<span class="hide-sm">Sichern </span>↓';
+  const lauf = window.WBBewegung ? WBBewegung.fortschritt(btn) : { setze(){}, abbruch(){}, fertig:() => Promise.resolve() };
   try {
-    const { n, text, fehlt } = await sicherungDaten();
-    if (!n) { btn.textContent = 'Nichts gefunden'; setTimeout(() => btn.innerHTML = alt, 2500); return; }
+    const { n, text, fehlt } = await sicherungDaten(lauf.setze);
+    if (!n) { lauf.abbruch(); btn.innerHTML = '<span class="hide-sm">Nichts gefunden </span>!'; fxHinweis('Noch nichts zu sichern.'); setTimeout(() => btn.innerHTML = alt, 2500); return; }
     const datei = 'kontor-sicherung-' + fxIso(new Date()) + '.json';
     if (sgKann()) {
-      let h; try { h = await sgOrdner(neuerOrdner); } catch (e) { if (e && e.name === 'AbortError') return; throw e; }
-      await sgSchreiben(h, SG_AKTUELL, text);
+      let h; try { h = await sgOrdner(neuerOrdner); } catch (e) { if (e && e.name === 'AbortError') { lauf.abbruch(); return; } throw e; }
+      await sgSchreiben(h, SG_AKTUELL, text); lauf.setze(85);
       await sgSchreiben(await h.getDirectoryHandle('Sicherungen', { create:true }), datei, text);
-      btn.textContent = 'Gesichert in „' + h.name + '“';
       fxHinweis('Gesichert: ' + h.name + '/' + SG_AKTUELL + ' und Sicherungen/' + datei);
     } else {
       sgHerunterladen(datei, text);
       setTimeout(() => sgHerunterladen(SG_AKTUELL, text), 600);
-      btn.textContent = 'Gesichert (' + n + ')';
+      fxHinweis('Gesichert: ' + n + ' Bestände als Datei geladen.');
     }
     if (fehlt.length) fxHinweis('Unvollständig gesichert. Nicht lesbar: ' + fehlt.join(', ') + '.');
     else { store.set(GESICHERT_LS, new Date().toISOString()); try { faBauen(); } catch (e) {} }
-  } catch (e) { btn.textContent = 'Sichern nicht möglich'; fxHinweis('Sichern nicht möglich: ' + (e && e.message || e)); }
+    await lauf.fertig();
+  } catch (e) { lauf.abbruch(); btn.innerHTML = '<span class="hide-sm">Sichern nicht möglich </span>!'; fxHinweis('Sichern nicht möglich: ' + (e && e.message || e)); }
   setTimeout(() => btn.innerHTML = alt, 3000);
 }
 /* Kleines Auswahlmenü unter einem Knopf (Sichern / Laden). */
