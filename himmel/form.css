@@ -1,0 +1,101 @@
+/* ═══ Werkbank-Form · Knöpfe und Leisten, eine Quelle für Kontor und alle Werkzeuge (seit 23.12.2026) ═══
+   Vorbild: Papierlagen mit Körper. Licht von links oben, Schatten nach rechts unten.
+   - Knopf: gewölbtes Blatt mit sichtbarer Kante; beim Drücken sinkt es auf den Grund.
+   - Hauptknopf: blaues Blatt auf einem Stapel heller werdender Lagen.
+   - Umschalter: Mulde, die aktive Wahl liegt als Blatt darin.
+   - Navigation im Kontor: geschwungene Bahn, der aktive Reiter liegt als Stapel darauf.
+   Einbinden vor </head>: <link rel="stylesheet" href="../Kontor/himmel/form.css">. Fehlt die Datei, bleiben die flachen Pillen. */
+:root:root{
+  --f-blatt:linear-gradient(168deg,#FFFFFF 0%,#F8FAFE 45%,#E6EDFA 100%); --f-kante:#BCCDEA; --f-glanz:rgba(255,255,255,.95); --f-schrift:#121A26;
+  --f-haupt:linear-gradient(168deg,#4A78E8 0%,#2F5BCB 48%,#2348A8 100%); --f-l1:#7FA0EE; --f-l2:#AFC5F6; --f-l3:#D5E1FB; --f-haupt-schrift:#FFFFFF;
+  --f-gold:linear-gradient(168deg,#F8CB62 0%,#E9AC2C 50%,#D8961A 100%); --f-g1:#B97B0E; --f-g2:#F0CF8B;
+  --f-rinne:linear-gradient(180deg,#CFDAEA 0%,#E3EAF5 60%,#EDF2FA 100%); --f-rinne-i:inset 0 2px 4px rgba(25,50,100,.22),inset 0 -1px 0 rgba(255,255,255,.9);
+  --f-fall:4px 9px 16px -6px rgba(28,58,120,.34); --f-fall-tief:7px 16px 26px -8px rgba(28,58,120,.42);
+  --f-r:14px;
+}
+:root:root[data-theme="dark"]{
+  --f-blatt:linear-gradient(168deg,#33445B 0%,#26354A 50%,#1D2A3C 100%); --f-kante:#0C141E; --f-glanz:rgba(255,255,255,.14); --f-schrift:#EAF0F6;
+  --f-haupt:linear-gradient(168deg,#5C89F2 0%,#3A67D6 48%,#2A50B4 100%); --f-l1:#2B4C9E; --f-l2:#213A78; --f-l3:#182A56;
+  --f-g1:#8A5C0A; --f-g2:#4E3A12;
+  --f-rinne:linear-gradient(180deg,#080D14 0%,#0F1823 100%); --f-rinne-i:inset 0 2px 5px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.06);
+  --f-fall:4px 9px 16px -6px rgba(0,0,0,.7); --f-fall-tief:7px 16px 26px -8px rgba(0,0,0,.8);
+}
+@media screen{
+/* ── Knopf ── */
+html .pill:not(.still):not(.primary):not(.haupt),html .filechip,html button.ghost{
+  border:0;border-radius:var(--f-r);background:var(--f-blatt);
+  box-shadow:inset 0 1px 0 var(--f-glanz),0 2px 0 var(--f-kante),var(--f-fall);transition:transform .14s ease,box-shadow .14s ease}
+html .pill:not(.still):not(.primary):not(.haupt):hover,html .filechip:hover,html button.ghost:hover{
+  background:var(--f-blatt);transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--f-glanz),0 3px 0 var(--f-kante),var(--f-fall-tief)}
+html .pill:not(.still):not(.primary):not(.haupt):active,html .filechip:active,html button.ghost:active{
+  transform:translateY(2px);box-shadow:inset 0 1px 0 var(--f-glanz),0 0 0 var(--f-kante),0 1px 3px rgba(28,58,120,.3)}
+
+/* ── Hauptknopf: Blatt auf drei Lagen ── */
+html .pill.primary,html .pill.haupt,html .fa-orb-knopf,html .btn-primary{
+  border:0;border-radius:var(--f-r);background:var(--f-haupt);color:var(--f-haupt-schrift);font-weight:600;justify-content:center;text-align:center;opacity:1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 var(--f-l1),0 4px 0 var(--f-l2),0 6px 0 var(--f-l3),6px 14px 20px -6px rgba(28,58,120,.45);
+  transition:transform .14s ease,box-shadow .14s ease}
+html .pill.primary:hover,html .pill.haupt:hover,html .fa-orb-knopf:hover,html .btn-primary:hover{
+  background:var(--f-haupt);opacity:1;filter:none;transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 var(--f-l1),0 6px 0 var(--f-l2),0 8px 0 var(--f-l3),8px 20px 26px -8px rgba(28,58,120,.5)}
+html .pill.primary:active,html .pill.haupt:active,html .fa-orb-knopf:active,html .btn-primary:active{
+  transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 var(--f-l1),0 2px 0 var(--f-l2),0 2px 0 var(--f-l3),2px 4px 8px -2px rgba(28,58,120,.4)}
+
+/* ── Gold bleibt der Zeit und der Lizenz vorbehalten ── */
+html .btn-main:not(.running),html .su-knoepfe #toggle:not(.running),html .wbl-btn{border:0;background:var(--f-gold);color:#1B1405;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 var(--f-g1),0 5px 0 var(--f-g2),6px 13px 20px -6px rgba(140,90,10,.45);transition:transform .14s ease,box-shadow .14s ease}
+html .su-knoepfe #toggle:not(.running):hover,html .wbl-btn:hover{filter:none;transform:translateY(-1px)}
+html .su-knoepfe #toggle:not(.running):active,html .wbl-btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 var(--f-g1),0 2px 0 var(--f-g2),2px 4px 8px -2px rgba(140,90,10,.4)}
+html .wbl-btn{border-radius:var(--f-r);background-image:var(--f-gold)!important}
+
+/* ── Umschalter ── */
+html .seg,html .tb-seg,html .ofilter,html .bereich-wahl,html .pv-wahl{border:0;border-radius:16px;background:var(--f-rinne);box-shadow:var(--f-rinne-i)}
+html .seg button,html .tb-seg button,html .ofilter button,html .bereich-wahl button,html .pv-wahl button{border-radius:12px;justify-content:center;text-align:center}
+html .seg button[aria-pressed="true"],html .seg button[aria-selected="true"],html .tb-seg button[aria-pressed="true"],html .ofilter button[aria-pressed="true"],
+html .bereich-wahl button[aria-pressed="true"],html .bereich-wahl button[aria-selected="true"],html .pv-wahl button[aria-pressed="true"]{
+  background:var(--f-blatt);color:var(--f-schrift);box-shadow:inset 0 1px 0 var(--f-glanz),0 2px 0 var(--f-kante),3px 6px 10px -3px rgba(28,58,120,.38)}
+
+html .su-seg,html .rb-richtung{border:0;border-radius:16px;background:var(--f-rinne);box-shadow:var(--f-rinne-i)}
+html .su-seg button,html .rb-richtung button{border-radius:12px}
+html .su-seg button.an,html .su-seg button[aria-selected="true"],html .rb-richtung button.an,html .rb-richtung button[aria-pressed="true"]{
+  background:var(--f-haupt);color:var(--f-haupt-schrift);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 var(--f-l1),3px 7px 11px -3px rgba(28,58,120,.42)}
+
+/* ── Balken: gewölbt statt flach ── */
+html .fa-kpi-spur{background:var(--f-rinne);box-shadow:var(--f-rinne-i);height:8px}
+html .fa-kpi-spur i{background:var(--f-haupt)}
+
+/* ── Fingertauglich: auf Touch-Geräten mindestens 40 px ── */
+@media (pointer:coarse){html .pill.sm,html button.ghost{min-height:40px}html .icon-btn.sm{min-width:40px}}
+}
+@media (prefers-reduced-motion:reduce){html .pill,html .btn-main,html .btn-primary,html .fa-orb-knopf{transition:none!important}}
+
+/* ═══ Bewegung (Ablauf in bewegung.js) ═══ */
+/* Halten zum Löschen: Rot füllt den Knopf von links */
+.wb-haelt,.wb-laeuft{position:relative;isolation:isolate;overflow:hidden!important}
+#delClient,#delOrder,#delTodo,#delMs,#delTerm,#einDel,#postenDel,#delPos,#delBtn,#pWeg,#bWeg,#bLeeren,button.gefahr{
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.wb-haelt::before{content:"";position:absolute;inset:0;z-index:-1;background:#D8495A;opacity:.5;transform-origin:0 50%;animation:wbFuellen .9s linear both}
+@keyframes wbFuellen{from{transform:scaleX(0)}to{transform:none}}
+.wb-tip{position:fixed;z-index:9999;padding:8px 13px;border-radius:12px;background:#141A22;color:#fff;font:500 13px/1.3 "Archivo","Helvetica Neue",Arial,sans-serif;
+  box-shadow:0 10px 24px -8px rgba(10,20,40,.5);opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s;pointer-events:none;white-space:nowrap}
+.wb-tip.an{opacity:1;transform:none}
+/* Knopf mit Fortschritt: Balken im Knopf, am Ende ein Haken */
+.wb-laeuft::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p,4%);z-index:-1;background:#2E9B6B;opacity:.55;transition:width .3s ease}
+.wb-laeuft.wb-fertig{color:transparent!important;text-shadow:none!important}
+.wb-laeuft.wb-fertig>*{visibility:hidden}
+.wb-laeuft.wb-fertig::before{opacity:1}
+.wb-laeuft.wb-fertig::after{content:"";position:absolute;left:50%;top:46%;width:7px;height:13px;margin:-8px 0 0 -4px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(43deg);animation:wbHaken .28s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes wbHaken{from{transform:rotate(43deg) scale(0)}}
+/* Gleitende Auswahl */
+.wb-gleitet{position:relative!important}
+.wb-gleitet>button{position:relative;z-index:1}
+.wb-gleiter{position:absolute;z-index:0;margin:0!important;padding:0!important;pointer-events:none}
+html .wb-gleitet>button.wb-ziel.wb-ziel.wb-ziel{background:none!important;box-shadow:none!important}
+/* Schalter und Häkchen geben beim Tippen nach */
+html input[type="checkbox"]{accent-color:#2F5BCB;transition:transform .24s cubic-bezier(.3,1.7,.5,1)}
+html input[type="checkbox"]:active,html label:active>input[type="checkbox"]{transform:scale(1.14,.78);transition-duration:.07s}
+@media (prefers-reduced-motion:reduce){
+  html input[type="checkbox"],.wb-tip,.wb-laeuft::before{transition:none!important}
+  html input[type="checkbox"]:active,html label:active>input[type="checkbox"]{transform:none}
+  .wb-laeuft.wb-fertig::after{animation:none}
+}

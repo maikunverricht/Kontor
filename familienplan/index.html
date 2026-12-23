@@ -623,6 +623,8 @@ body.dragging .ev.ghost{touch-action:none}
   backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);
   box-shadow:var(--edge-top),var(--edge-bot),0 30px 60px -20px rgba(0,0,0,.6);
   animation:sheetup var(--t-m) var(--e)}
+/* Im Kontor läuft die Abdunkelung nach oben aus, damit der Himmel im Kopf nicht abgeschnitten wirkt */
+html.auf-himmel .sheet{background:linear-gradient(180deg,transparent 0,rgba(10,12,18,.42) 120px);backdrop-filter:none;-webkit-backdrop-filter:none}
 @keyframes sheetup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .sheet .top2{display:flex;align-items:flex-start;gap:13px;margin-bottom:4px}
 .sheet .top2 .pa{width:36px;height:36px;font-size:calc(15px * var(--fs))}
@@ -982,6 +984,8 @@ body.dragging .ev.ghost{touch-action:none}
 </style>
 <script>(function(){var t=null;try{var r=localStorage.getItem('familienplan.v1');if(r)t=JSON.parse(r).theme;}catch(e){}
 document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<!-- Himmel im Kopfband, eine Quelle für Kontor und alle Werkzeuge -->
+<script src="../himmel/himmel.js" defer></script>
 </head>
 <body>
 <div class="blobs"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
