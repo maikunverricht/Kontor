@@ -199,6 +199,8 @@ html .ocard[aria-current="true"],html .rcard[aria-current="true"]{box-shadow:0 0
 html .sheet{border:0;border-radius:var(--k-r);box-shadow:var(--k-s3);background:var(--k-karte)}
 html dialog::backdrop{background:rgba(18,26,38,.35)}
 
+/* Papier bleibt weiß */
+@media print{html body{background:#fff!important;color:#000!important}html .bg{display:none!important}}
 @media (prefers-reduced-motion:reduce){html *{transition:none!important}}
 /* ─── Werkbank-Leitstand · Anpassung für dieses Werkzeug (erzeugt) ─── */
 html header.kopf h1{font-weight:400;letter-spacing:-.02em;font-variation-settings:normal}
