@@ -419,6 +419,7 @@ html label input,html label select,html label textarea{border-color:var(--k-rand
 /* Unterseiten im Kontor: Leiste klebt innerhalb von .wrap und bleibt eine deckende Pille */
 html .wrap .nav{padding:7px 8px 7px 16px;background:var(--k-karte);box-shadow:var(--k-s1)}
 html .wrap main{padding-left:0;padding-right:0}
+@media (max-width:640px){html .wrap .nav{flex-wrap:wrap;border-radius:22px}}
 /* Lizenzband: gleiche Ränder wie der Inhalt, am Handy untereinander */
 html body>div>.wbl-band.wbl-still{margin-left:clamp(14px,2.4vw,36px);margin-right:clamp(14px,2.4vw,36px)}
 @media (max-width:640px){
@@ -430,7 +431,7 @@ html body>div>.wbl-band.wbl-still{margin-left:clamp(14px,2.4vw,36px);margin-righ
 html[data-theme="light"]{--k-gold-text:#8A5A00}
 html:root[data-theme="light"]{--teal:#1B7F70;--accent2:#1B7F70}
 html[data-theme="light"] .wbl-band b,html[data-theme="light"] .kicker,html[data-theme="light"] .eur,html[data-theme="light"] .zk.amber b,
-html[data-theme="light"] .pfeil,html[data-theme="light"] .abschnitt h3 button,html[data-theme="light"] .due,html[data-theme="light"] .l-satz{color:var(--k-gold-text)}
+html[data-theme="light"] .pfeil,html[data-theme="light"] .abschnitt h3 button,html[data-theme="light"] .due,html[data-theme="light"] .l-satz{color:var(--k-gold-text)!important}
 html[data-theme="light"] .tb-ev .art{color:color-mix(in srgb,var(--c) 58%,#000)}
 
 /* Papier bleibt weiß */
