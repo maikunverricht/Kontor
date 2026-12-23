@@ -51,7 +51,7 @@ html .wbl-btn{border-radius:var(--f-r);background-image:var(--f-gold)!important}
 /* ── Umschalter ── */
 html .seg,html .tb-seg,html .ofilter,html .bereich-wahl,html .pv-wahl{border:0;border-radius:16px;background:var(--f-rinne);box-shadow:var(--f-rinne-i)}
 html .seg button,html .tb-seg button,html .ofilter button,html .bereich-wahl button,html .pv-wahl button{border-radius:12px;justify-content:center;text-align:center}
-html .seg button[aria-pressed="true"],html .seg button[aria-selected="true"],html .tb-seg button[aria-pressed="true"],html .ofilter button[aria-pressed="true"],
+html .seg button[aria-pressed="true"],html .seg button[aria-selected="true"],html .tb-seg button[aria-selected="true"],html .tb-seg button[aria-pressed="true"],html .ofilter button[aria-pressed="true"],
 html .bereich-wahl button[aria-pressed="true"],html .bereich-wahl button[aria-selected="true"],html .pv-wahl button[aria-pressed="true"]{
   background:var(--f-blatt);color:var(--f-schrift);box-shadow:inset 0 1px 0 var(--f-glanz),0 2px 0 var(--f-kante),3px 6px 10px -3px rgba(28,58,120,.38)}
 
