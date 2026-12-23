@@ -3,7 +3,7 @@
    - Knopf: gewölbtes Blatt mit sichtbarer Kante; beim Drücken sinkt es auf den Grund.
    - Hauptknopf: blaues Blatt auf einem Stapel heller werdender Lagen.
    - Umschalter: Mulde, die aktive Wahl liegt als Blatt darin.
-   - Navigation im Kontor: geschwungene Bahn, der aktive Reiter liegt als Stapel darauf.
+   - Navigation im Kontor: geschwungene Bahn; oben liegt der aktive Reiter als Stapel darauf, am Handy trägt ihn eine Kugel.
    Einbinden vor </head>: <link rel="stylesheet" href="../Kontor/himmel/form.css">. Fehlt die Datei, bleiben die flachen Pillen. */
 :root:root{
   --f-blatt:linear-gradient(168deg,#FFFFFF 0%,#F8FAFE 45%,#E6EDFA 100%); --f-kante:#BCCDEA; --f-glanz:rgba(255,255,255,.95); --f-schrift:#121A26;
@@ -61,8 +61,6 @@ html .su-seg button.an,html .su-seg button[aria-selected="true"],html .rb-richtu
   background:var(--f-haupt);color:var(--f-haupt-schrift);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 var(--f-l1),3px 7px 11px -3px rgba(28,58,120,.42)}
 
 /* ── Balken: gewölbt statt flach ── */
-html .fa-kpi-spur{background:var(--f-rinne);box-shadow:var(--f-rinne-i);height:8px}
-html .fa-kpi-spur i{background:var(--f-haupt)}
 
 /* ── Fingertauglich: auf Touch-Geräten mindestens 40 px ── */
 @media (pointer:coarse){html .pill.sm,html button.ghost{min-height:40px}html .icon-btn.sm{min-width:40px}}
