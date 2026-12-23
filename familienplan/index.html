@@ -1479,11 +1479,56 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         </div>
         <div class="dat">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
-          <span class="g">Alles zurücksetzen<small>Löscht Haken, Zettel, Fotos und Termine auf diesem Gerät</small></span>
+          <span class="g">Alles zurücksetzen<small>Löscht Haken, Zettel, Fotos, Termine und Budget auf diesem Gerät</small></span>
           <button id="wipe">Löschen</button>
         </div>
       </div>
       <p class="note" style="max-width:560px">Bildschirm wachhalten und Beispieltermine stehen unter Daten, weil sie dort zum Aufstellen des Geräts gehören.</p>
+    </section>
+
+    <section class="screen" id="s-budget" hidden>
+      <button class="back" data-go="mehr"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Mehr</button>
+      <div class="bud">
+        <div class="budcol">
+          <div class="panel budsum">
+            <div class="budmon">
+              <button id="budPrev" aria-label="Vormonat"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <b id="budMonth">Monat</b>
+              <button id="budNext" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button id="budUndo" class="budundo" hidden>Rückgängig</button>
+            </div>
+            <div id="budSum"></div>
+          </div>
+
+          <h2>Ausgabe eintragen</h2>
+          <div class="panel">
+            <div class="budin">
+              <input id="budAmt" inputmode="decimal" autocomplete="off" placeholder="0,00 €" aria-label="Betrag in Euro">
+              <input id="budNote" autocomplete="off" placeholder="Wofür (optional)" aria-label="Wofür">
+              <button id="budAdd">Eintragen</button>
+            </div>
+            <div class="budpick" id="budPick" role="group" aria-label="Kategorie"></div>
+          </div>
+
+          <h2 id="budTxHead">Ausgaben im Monat</h2>
+          <div class="panel"><div id="budTx"></div></div>
+        </div>
+
+        <div class="budcol">
+          <h2>Kategorien und Monatsbudget</h2>
+          <div class="panel">
+            <div id="budCats"></div>
+            <div class="rewfoot"><button id="budCatAdd">Kategorie anlegen</button></div>
+          </div>
+
+          <h2>Feste Einnahmen und Ausgaben</h2>
+          <div class="panel">
+            <div id="budFix"></div>
+            <div class="rewfoot"><button id="budFixAdd">Posten anlegen</button></div>
+          </div>
+          <p class="note">Antippen ändert, gedrückt halten löscht. Beträge bleiben auf diesem Gerät und wandern nur in die eigene Sicherung. Ein Abruf von Kontoumsätzen bei der Bank ist ohne Server nicht möglich — alles wird von Hand eingetragen.</p>
+        </div>
+      </div>
     </section>
 
     <section class="screen" id="s-mehr" hidden>
@@ -1499,7 +1544,7 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         <button class="mrow"><svg viewBox="0 0 24 24"><path d="M10 5h4l.4 2.2 2 .9 2-1.1 2 3.4-1.6 1.6v2l1.6 1.6-2 3.4-2-1.1-2 .9L14 19h-4l-.4-2.2-2-.9-2 1.1-2-3.4L5.2 12v-2L3.6 8.4l2-3.4 2 1.1 2-.9z"/><circle cx="12" cy="12" r="2.4"/></svg>
           <span class="g">Einstellungen<small>Töne, PIN, Anzeige</small></span><span class="chev">›</span></button>
         <button class="mrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8.5v.01"/></svg>
-          <span class="g">Version<small>v10 · Werkbank-Stil, Personen einstellbar</small></span></button>
+          <span class="g">Version<small>v11 · Budget, mehrere Fenster</small></span></button>
       </div>
     </section>
   </main>
@@ -1513,7 +1558,7 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
 (function migrieren(){
   try{
     var K='familienplan.v1',raw=localStorage.getItem(K);if(!raw)return;
-    var st=JSON.parse(raw);if(st.persons)return;
+    var st=JSON.parse(raw);
     var NEU=['e1','e2','k1','k2'];
     var kids=Object.keys(st.points||{}).filter(function(k){return NEU.indexOf(k)<0;});
     var alle=[];function add(k){if(typeof k==='string'&&/^[a-zäöüß]+$/.test(k)&&NEU.indexOf(k)<0&&alle.indexOf(k)<0)alle.push(k);}
@@ -1522,14 +1567,35 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
     Object.keys(st.ics||{}).forEach(function(d){(st.ics[d]||[]).forEach(function(e){add(e.p);add(e.drive);});});
     (st.icsRep||[]).forEach(function(e){add(e.p);});
     kids.forEach(function(k){if(alle.indexOf(k)<0)alle.push(k);});
-    var erw=alle.filter(function(k){return kids.indexOf(k)<0;});
-    if(!kids.length&&!erw.length)return;
-    var map={};erw.slice(0,2).forEach(function(k,i){map[k]='e'+(i+1);});kids.slice(0,2).forEach(function(k,i){map[k]='k'+(i+1);});
+    if(!alle.length)return;
+    var map={},pers=st.persons||{};
+    var benannt=NEU.filter(function(k){return pers[k]&&pers[k].n;});
+    if(benannt.length){
+      /* Gemischter Bestand: nach dem Umschreiben hat die frühere eigene Seite noch mit alten Schlüsseln
+         gespeichert. Zugeordnet wird nur über den Namen; was nicht eindeutig passt, bleibt unverändert. */
+      alle.forEach(function(a){
+        var k=benannt.filter(function(k){return pers[k].n.toLowerCase()===a;});
+        if(k.length===1)map[a]=k[0];
+      });
+      if(!Object.keys(map).length)return;
+    }else{
+      var erw=alle.filter(function(k){return kids.indexOf(k)<0;});
+      erw.slice(0,2).forEach(function(k,i){map[k]='e'+(i+1);});kids.slice(0,2).forEach(function(k,i){map[k]='k'+(i+1);});
+      Object.keys(map).forEach(function(a){pers[map[a]]=Object.assign({},pers[map[a]],{n:a.charAt(0).toUpperCase()+a.slice(1)});});
+      st.persons=pers;st.setupDone=true;
+    }
+    Object.keys(map).forEach(function(a){
+      var k=map[a];
+      if(st.points&&a in st.points){st.points[k]=(st.points[k]||0)+(st.points[a]||0);delete st.points[a];}
+      if(st.photos&&a in st.photos){if(!st.photos[k])st.photos[k]=st.photos[a];delete st.photos[a];}
+    });
     var txt=JSON.stringify(st);
     Object.keys(map).forEach(function(a){txt=txt.replace(new RegExp('(["|])'+a+'(["|])','g'),'$1'+map[a]+'$2');});
-    var neu=JSON.parse(txt);neu.persons={};
-    Object.keys(map).forEach(function(a){neu.persons[map[a]]={n:a.charAt(0).toUpperCase()+a.slice(1)};});
-    neu.setupDone=true;
+    var neu=JSON.parse(txt);
+    function einmalig(liste,f){var da={};return liste.filter(function(x){var s=f(x);if(da[s])return false;da[s]=1;return true;});}
+    if(Array.isArray(neu.routines))neu.routines=einmalig(neu.routines,function(r){return r.w+'|'+r.p+'|'+r.t;});
+    Object.keys(neu.ics||{}).forEach(function(d){neu.ics[d]=einmalig(neu.ics[d],JSON.stringify);});
+    if(Array.isArray(neu.icsRep))neu.icsRep=einmalig(neu.icsRep,JSON.stringify);
     localStorage.setItem(K,JSON.stringify(neu));
   }catch(e){}
 })();
@@ -1630,17 +1696,120 @@ let store={done:{},added:{einkauf:[],essen:[],vorrat:[]},taken:{},theme:null,
   changedAt:0,exportedAt:0,demo:true,wake:false,
   cart:[],catalog:null,shortcut:'Einkauf übernehmen',tasks:null,taskDay:'',
   routines:null,rtDone:{d:'',k:{}},sound:false,pin:'',themeMode:'auto'};
+let letzterStand=null; // Rohtext, den dieses Fenster zuletzt gelesen oder geschrieben hat
 try{
-  const raw=localStorage.getItem(STORE_KEY);
-  if(raw)store=Object.assign(store,JSON.parse(raw));
+  letzterStand=localStorage.getItem(STORE_KEY);
+  if(letzterStand)store=Object.assign(store,JSON.parse(letzterStand));
 }catch(e){}
+
+/* === Mehrere Fenster ===
+   Jedes Fenster hält den ganzen Bestand im Speicher. Vor dem Schreiben und beim Zurückkehren wird
+   deshalb geprüft, ob ein anderes Fenster inzwischen gespeichert hat. Dann werden beide Stände anhand
+   des letzten gemeinsamen zusammengeführt, statt den fremden zu überschreiben. */
+function gleich(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function eintragKey(x){
+  if(x===null||typeof x!=='object')return 'w'+x;
+  if(x.id)return 'i'+x.id;
+  if('from' in x)return 'h'+x.from;
+  return 'o'+[x.n,x.t,x.p,x.w,x.s,x.date,x.uid,x.kid,x.d].join('|');
+}
+function nachKey(liste){
+  const m=new Map(),zahl={};
+  (Array.isArray(liste)?liste:[]).forEach(x=>{const k=eintragKey(x);zahl[k]=(zahl[k]||0)+1;m.set(k+'#'+zahl[k],x);});
+  return m;
+}
+// Liefert mein, ergänzt um die fremden Änderungen. Objekte bleiben dieselben, damit offene Dialoge weiter gelten.
+function zusammen(basis,mein,fremd,pfad){
+  // Punkte sind Summen: beide +5 heißt +10, auch wenn beide Stände dadurch gleich aussehen
+  if(pfad!==''&&pfad!=='points'&&gleich(mein,fremd))return mein;
+  const objekt=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  // Nur auf einer Seite vorhanden: neu oder dort geändert bleibt, sonst hat die andere Seite gelöscht
+  const behalten=(hatB,b,x)=>!hatB||!gleich(b,x);
+  if(Array.isArray(mein)&&Array.isArray(fremd)){
+    const b=nachKey(basis),m=nachKey(mein),f=nachKey(fremd),neu=[];
+    const reihe=gleich(basis,mein)?[...f.keys(),...m.keys()]:[...m.keys(),...f.keys()];
+    new Set(reihe).forEach(k=>{
+      if(m.has(k)&&f.has(k))neu.push(zusammen(b.get(k),m.get(k),f.get(k),k));
+      else{const x=m.has(k)?m.get(k):f.get(k);if(behalten(b.has(k),b.get(k),x))neu.push(x);}
+    });
+    mein.splice(0,mein.length,...neu);
+    return mein;
+  }
+  if(objekt(mein)&&objekt(fremd)){
+    let b=objekt(basis)?basis:{};
+    if(pfad==='rtDone'){ // Haken gelten nur für einen Tag, der neuere Tag zählt
+      if(mein.d!==fremd.d)return mein.d>fremd.d?mein:fremd;
+      if(b.d!==mein.d)b={};
+    }
+    new Set([...Object.keys(mein),...Object.keys(fremd)]).forEach(k=>{
+      if(k in mein&&k in fremd){
+        if(pfad==='points'&&k in b)mein[k]=Math.max(0,fremd[k]+mein[k]-b[k]);
+        else mein[k]=zusammen(b[k],mein[k],fremd[k],k);
+      }else{
+        const x=k in mein?mein[k]:fremd[k];
+        if(behalten(k in b,b[k],x))mein[k]=x;else delete mein[k];
+      }
+    });
+    return mein;
+  }
+  return gleich(basis,mein)?fremd:mein;
+}
+function abgleichen(){
+  let roh=null;
+  try{roh=localStorage.getItem(STORE_KEY);}catch(e){return true;}
+  if(roh===letzterStand)return true;
+  if(roh===null){location.reload();return false;} // in einem anderen Fenster zurückgesetzt
+  let fremd,basis={};
+  try{fremd=JSON.parse(roh);}catch(e){return true;}
+  try{basis=JSON.parse(letzterStand)||{};}catch(e){}
+  // Fehlt ein ganzer Bereich, wurde eine ältere Sicherung geladen: sie ersetzt alles
+  if(Object.keys(basis).some(k=>!(k in fremd))){clearTimeout(saveTimer);saveTimer=null;location.reload();return false;}
+  const budget=JSON.stringify(store.budget);
+  zusammen(basis,store,fremd,'');
+  letzterStand=roh;
+  setTimeout(()=>allesNeuZeichnen(budget!==JSON.stringify(store.budget)),0);
+  return true;
+}
+function schreiben(){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(!abgleichen())return;
+  store.changedAt=Date.now();
+  try{const neu=JSON.stringify(store);localStorage.setItem(STORE_KEY,neu);letzterStand=neu;}catch(e){}
+}
+function allesNeuZeichnen(budgetNeu){
+  // Feste Einträge im HTML: Haken setzen und wegnehmen
+  document.querySelectorAll('.todo,.pk,.li').forEach(el=>{
+    const todo=el.classList.contains('todo');
+    const bx=el.querySelector(todo?'.box':'.bx'),t=el.querySelector(todo?'.title':'.t');
+    if(!bx||!t)return;
+    const an=!!store.done[keyOf(el,todo?'.title':'.t')];
+    if(an!==(bx.dataset.done==='1')){paint(bx,t,an);if(todo&&!an){bx.style.background='';bx.style.boxShadow='';}}
+  });
+  document.querySelectorAll('.open button').forEach(b=>{if(store.taken[b.dataset.key]&&!b.dataset.taken)paintTaken(b);});
+  const text=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const an=(id,v)=>{const el=document.getElementById(id);if(el)el.setAttribute('aria-pressed',!!v);};
+  text('pinLbl',store.pin?'Gesetzt':'Nicht gesetzt');text('scName',store.shortcut);
+  an('swSound',store.sound);an('swDemo',store.demo!==false);
+  applyTheme();
+  [renderRewards,renderTasks,renderDay,renderWeek,renderCart,renderCatalog,renderRoutines,renderHeuteKinder,
+   renderPackToday,markNow,refreshICSInfo,refreshDaten,renderKidmode,window.fpBuehne].forEach(f=>{
+    try{if(f)f();}catch(e){console.error(e);}
+  });
+  applyPhotos();
+  if(window.fpBudgetNeu)window.fpBudgetNeu(budgetNeu);
+}
+window.addEventListener('storage',e=>{if(e.key===STORE_KEY||e.key===null)abgleichen();});
+window.addEventListener('pageshow',()=>abgleichen());
+window.addEventListener('focus',()=>abgleichen());
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')abgleichen();
+  else if(saveTimer)schreiben(); // iOS hält Seiten im Hintergrund sofort an
+});
+window.addEventListener('pagehide',()=>{if(saveTimer)schreiben();});
 let saveTimer=null;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{
-    store.changedAt=Date.now();
-    try{localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}
-  },120);
+  saveTimer=setTimeout(schreiben,120);
 }
 function keyOf(el,textSel){
   const scope=el.closest('.screen');
@@ -2195,9 +2364,10 @@ function refreshDaten(){
 }
 const datExport=document.getElementById('datExport');
 if(datExport)datExport.addEventListener('click',async()=>{
+  if(saveTimer)schreiben();else if(!abgleichen())return;
   store.exportedAt=Date.now();
   const payload=JSON.stringify({app:'familienplan',v:1,at:new Date().toISOString(),data:store},null,1);
-  try{localStorage.setItem(STORE_KEY,JSON.stringify(store));}catch(e){}
+  try{const neu=JSON.stringify(store);localStorage.setItem(STORE_KEY,neu);letzterStand=neu;}catch(e){}
   const blob=new Blob([payload],{type:'application/json'});
   const name='familienplan.json';
   if(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/json'})]})){
@@ -2241,6 +2411,7 @@ if(datImport)datImport.addEventListener('change',()=>{
       ' eigene Einkäufe. Alles auf diesem Gerät wird ersetzt.','Laden').then(ok=>{
       if(!ok)return;
       data.exportedAt=data.exportedAt||Date.now();
+      clearTimeout(saveTimer);saveTimer=null;
       try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
       location.reload();
     });
@@ -2728,7 +2899,8 @@ if(pinSet)pinSet.addEventListener('click',async()=>{
 });
 const wipe=document.getElementById('wipe');
 if(wipe)wipe.addEventListener('click',async()=>{
-  if(!await frageJaNein('Alles zurücksetzen?','Löscht Haken, Zettel, Fotos und eingelesene Termine auf diesem Gerät. Gesicherte Dateien in iCloud bleiben erhalten.','Löschen'))return;
+  if(!await frageJaNein('Alles zurücksetzen?','Löscht Haken, Zettel, Fotos, eingelesene Termine und das Budget auf diesem Gerät. Gesicherte Dateien in iCloud bleiben erhalten.','Löschen'))return;
+  clearTimeout(saveTimer);saveTimer=null;
   try{localStorage.removeItem(STORE_KEY);}catch(e){}
   location.reload();
 });
@@ -3735,7 +3907,7 @@ document.querySelectorAll('.mrow').forEach(r=>{
     const label=r.querySelector('.g').childNodes[0].textContent.trim();
     if(label==='Kalender verbinden'){go('kalender');return;}
     if(label==='Daten'){go('daten');return;}
-    if(label==='Version'){showToast('v10 · Werkbank-Stil, Personen einstellbar');return;}
+    if(label==='Version'){showToast('v11 · Budget, mehrere Fenster');return;}
     if(label==='Personen und Farben'){go('personen');return;}
     if(label==='Routinen'){go('routinen');return;}
     if(label==='Einstellungen'){go('einstellungen');return;}
@@ -4125,6 +4297,501 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 
 </script>
+<style>
+/* === Budget (Mehr → Budget, PIN-geschützt) === */
+.bud{display:flex;flex-direction:column;max-width:640px}
+.budcol{min-width:0}
+.budcol > h2:first-child{margin-top:0}
+.bud .budcol + .budcol{margin-top:24px}
+@media (orientation:landscape) and (min-width:600px), (min-width:900px){
+  .bud{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;max-width:1180px}
+  .bud .budcol + .budcol{margin-top:0}
+}
+.budmon{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.budmon b{flex:1;font-size:calc(17px * var(--fs));font-weight:600}
+.budmon button{width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);
+  cursor:pointer;display:grid;place-items:center;box-shadow:var(--edge-top),0 1px 2px rgba(22,26,36,.08);color:var(--ink)}
+.budmon button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.budmon .budundo{width:auto;border-radius:999px;padding:0 16px;font:inherit;font-size:calc(13px * var(--fs));font-weight:500}
+.budtab{width:100%;border-collapse:collapse;font-size:calc(15px * var(--fs))}
+.budtab th{font-weight:500;font-size:calc(12.5px * var(--fs));color:var(--ink-soft);text-align:right;padding:0 0 6px}
+.budtab th:first-child{text-align:left}
+.budtab td{padding:7px 0;border-top:1px solid rgba(22,26,36,.08);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.budtab td:first-child{text-align:left;white-space:normal}
+.budtab td.vm{color:var(--ink-soft);padding-left:14px}
+.budtab tr.saldo td{font-weight:700;font-size:calc(17px * var(--fs));border-top:1.5px solid var(--rail)}
+.budtab tr.saldo td.vm{font-weight:500;font-size:calc(15px * var(--fs))}
+.budtab .neg{color:#B3261E}
+.budtab .sig{display:inline-block;min-width:1.1em;margin-right:3px}
+.budres{font-size:calc(13px * var(--fs));color:var(--ink-soft);margin-top:10px;line-height:1.5}
+.budin{display:flex;gap:8px;flex-wrap:wrap}
+.budin input{font:inherit;font-size:calc(16px * var(--fs));padding:11px 13px;border-radius:13px;border:1.5px solid var(--rail);
+  background:rgba(255,255,255,.6);color:var(--ink);outline:none;min-width:0;min-height:44px}
+.budin input:focus{border-color:var(--amber)}
+#budAmt{width:130px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+#budNote{flex:1 1 140px}
+.budin button{font:inherit;font-size:calc(14.5px * var(--fs));font-weight:600;padding:0 18px;min-height:44px;border-radius:13px;
+  border:none;cursor:pointer;color:var(--amber-ink);background:var(--amber)}
+.budpick{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.budpick button{font:inherit;font-size:calc(13.5px * var(--fs));font-weight:500;padding:0 13px;min-height:44px;border-radius:12px;
+  border:1px solid var(--glass-line);background:var(--glass);cursor:pointer;color:var(--ink-soft)}
+.budpick button[aria-pressed="true"]{color:var(--amber-ink);border-color:transparent;background:var(--amber)}
+.budrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(22,26,36,.08);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.budrow:first-child{border-top:none;padding-top:0}
+.budrow .ic{font-size:calc(19px * var(--fs));width:26px;text-align:center;flex-shrink:0}
+.budrow .g{flex:1;min-width:0;cursor:pointer}
+.budrow .g b{display:block;font-weight:500;font-size:calc(15px * var(--fs));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.budrow .g small{display:block;font-size:calc(12.5px * var(--fs));color:var(--ink-soft);margin-top:1px}
+.budrow .amt{font-variant-numeric:tabular-nums;font-weight:600;font-size:calc(15px * var(--fs));cursor:pointer;flex-shrink:0;
+  min-height:44px;display:flex;align-items:center;padding:0 2px}
+.budrow.off{opacity:.55}
+.budrow .over{color:#B3261E;font-weight:700}
+.budcat{padding:11px 0 4px;border-top:1px solid rgba(22,26,36,.08)}
+.budcat:first-child{border-top:none;padding-top:0}
+.budcat .budrow{border-top:none;padding:0}
+.budcat .prog{margin:8px 0 2px}
+.budempty{font-size:calc(14px * var(--fs));color:var(--ink-soft);padding:4px 0}
+.budpay{display:block;width:100%;margin-top:9px;font:inherit;font-size:calc(14px * var(--fs));font-weight:500;min-height:44px;
+  border-radius:16px;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);cursor:pointer;
+  box-shadow:var(--edge-top),var(--edge-bot),0 1px 2px rgba(22,26,36,.07)}
+[data-theme="dark"] .budpay{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+[data-theme="dark"] .budin input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+[data-theme="dark"] .budtab td,[data-theme="dark"] .budrow,[data-theme="dark"] .budcat{border-color:rgba(255,255,255,.08)}
+[data-theme="dark"] .budtab .neg,[data-theme="dark"] .budrow .over{color:#FF8A80}
+</style>
+<script>
+(function(){
+  'use strict';
+  var sec=document.getElementById('s-budget');
+  if(!sec)return;
+
+  // --- Daten ---
+  var STD_KAT=[['lebensmittel','Lebensmittel','🛒'],['haushalt','Haushalt','🧺'],['wohnen','Wohnen','🏠'],
+    ['kinder','Kinder','🧸'],['mobil','Mobilität','🚗'],['freizeit','Freizeit','🎈'],['sonst','Sonstiges','🏷️']];
+  function B(){
+    if(!store.budget||typeof store.budget!=='object')store.budget={};
+    var b=store.budget;
+    if(!Array.isArray(b.cats))b.cats=STD_KAT.map(function(k){return {id:k[0],name:k[1],ic:k[2],limit:0};});
+    if(!Array.isArray(b.fixed))b.fixed=[];
+    if(!Array.isArray(b.tx))b.tx=[];
+    if(!b.lastCat||!catById(b.lastCat,b))b.lastCat=(b.cats[0]||{}).id||'';
+    return b;
+  }
+  function catById(id,b){b=b||store.budget;return (b.cats||[]).filter(function(c){return c.id===id;})[0]||null;}
+  function neueId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+  // --- Geld: immer ganze Cent ---
+  function cents(s){
+    s=String(s==null?'':s).replace(/[€\s]/g,'');
+    if(!s||s.charAt(0)==='-')return null;
+    var i=s.lastIndexOf(','),j=s.lastIndexOf('.'),dec=-1;
+    if(i>=0&&j>=0)dec=Math.max(i,j);
+    else if(i>=0)dec=i;
+    else if(j>=0)dec=/^\d{1,3}(\.\d{3})+$/.test(s)?-1:j;
+    var ip=dec>=0?s.slice(0,dec):s, fp=dec>=0?s.slice(dec+1):'';
+    ip=ip.replace(/[.,]/g,'');
+    if(!/^\d*$/.test(ip)||!/^\d{0,2}$/.test(fp)||(ip===''&&fp===''))return null;
+    var c=parseInt(ip||'0',10)*100+parseInt((fp+'00').slice(0,2),10);
+    return c>0&&c<100000000?c:null;
+  }
+  var FMT=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+  function euro(c){return FMT.format((c||0)/100);}
+  function euroPlain(c){return ((c||0)/100).toFixed(2).replace('.',',');}
+
+  // --- Monate als fortlaufender Index ---
+  var MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  function idxOf(d){return d.getFullYear()*12+d.getMonth();}
+  function idxOfIso(s){var p=s.split('-');return (+p[0])*12+(+p[1])-1;}
+  function monName(idx){return MON[((idx%12)+12)%12]+' '+Math.floor(idx/12);}
+  function heuteIso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  var RH={1:'monatlich',3:'vierteljährlich',6:'halbjährlich',12:'jährlich'};
+
+  function betragAb(f,idx){
+    var c=null;
+    (f.hist||[]).slice().sort(function(a,b){return a.from-b.from;}).forEach(function(h){if(h.from<=idx)c=h.c;});
+    return c==null?((f.hist&&f.hist[0])?f.hist[0].c:0):c;
+  }
+  function beendet(f,idx){return f.end!=null&&idx>=f.end;}
+  function faellig(f,idx){return idx>=f.start&&!beendet(f,idx)&&((idx-f.start)%f.rh===0);}
+  // Sichtbar, sobald die Ansparzeit vor der ersten Fälligkeit beginnt
+  function sichtbar(f,idx){return !beendet(f,idx)&&idx>f.start-f.rh;}
+  function naechsteFaelligkeit(f,idx){
+    if(idx<=f.start)return f.start;
+    var k=Math.ceil((idx-f.start)/f.rh);return f.start+k*f.rh;
+  }
+
+  function monat(idx){
+    var b=B(),r={inc:0,fix:0,vari:0,rueck:0,kat:{}};
+    b.cats.forEach(function(c){r.kat[c.id]=0;});
+    b.fixed.forEach(function(f){
+      if(faellig(f,idx)){
+        var c=betragAb(f,idx);
+        if(f.kind==='in')r.inc+=c;
+        else{r.fix+=c;if(f.cat in r.kat)r.kat[f.cat]+=c;}
+      }
+      if(f.kind!=='in'&&f.rh>1&&sichtbar(f,idx))r.rueck+=Math.round(betragAb(f,naechsteFaelligkeit(f,idx))/f.rh);
+    });
+    b.tx.forEach(function(t){
+      if(idxOfIso(t.d)!==idx)return;
+      r.vari+=t.cents;
+      if(t.cat in r.kat)r.kat[t.cat]+=t.cents;
+    });
+    r.saldo=r.inc-r.fix-r.vari;
+    return r;
+  }
+
+  // --- Rückgängig (bis 20 Schritte, nur Budget) ---
+  var undo=[];
+  function merken(){undo.push(JSON.stringify(B()));if(undo.length>20)undo.shift();}
+  function zurueck(){
+    if(!undo.length)return;
+    store.budget=JSON.parse(undo.pop());save();render();showToast('Rückgängig gemacht');
+  }
+
+  // --- Zugriffsschutz ---
+  var offen=false,leerlauf=null,ansicht=idxOf(new Date());
+  var SPERRE_MS=5*60*1000;
+  function sperren(){offen=false;clearTimeout(leerlauf);undo=[];}
+  function wecken(){
+    clearTimeout(leerlauf);
+    leerlauf=setTimeout(function(){
+      if(currentScreen==='budget'){sperren();go('mehr');showToast('Budget gesperrt');}else sperren();
+    },SPERRE_MS);
+  }
+  async function oeffnen(){
+    if(!store.pin){
+      var neu=await frageText('PIN festlegen','','Das Budget ist nur mit PIN erreichbar. Dieselbe PIN beendet auch den Kindmodus. Mindestens 4 Ziffern.');
+      if(neu===null)return;
+      neu=(neu||'').replace(/\D/g,'').slice(0,6);
+      if(neu.length<4){showToast('Mindestens 4 Ziffern');return;}
+      store.pin=neu;save();
+      var pl=document.getElementById('pinLbl');if(pl)pl.textContent='Gesetzt';
+    }else{
+      var v=await frageText('PIN eingeben','','Für das Budget.');
+      if(v===null)return;
+      if(v!==store.pin){showToast('Falsche PIN');return;}
+    }
+    offen=true;ansicht=idxOf(new Date());
+    go('budget');
+  }
+
+  heads.budget=['Einnahmen, Ausgaben, Rest','Budget'];
+  var goAlt=go;
+  go=function(name){
+    if(name==='budget'&&!offen){oeffnen();return;}
+    if(name!=='budget')sperren();
+    goAlt(name);
+    if(name==='budget'){
+      document.querySelectorAll('.nav button[data-s]').forEach(function(b){
+        if(b.dataset.s==='mehr')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+      });
+      render();wecken();
+    }
+  };
+  ['pointerdown','keydown'].forEach(function(n){sec.addEventListener(n,function(){if(offen)wecken();},true);});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden&&currentScreen==='budget'){sperren();go('mehr');}
+  });
+
+  // Eintrag unter „Mehr"
+  var liste=document.querySelector('#s-mehr .mlist');
+  if(liste){
+    var row=document.createElement('button');row.className='mrow';
+    row.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'+
+      '<span class="g">Budget<small>Einnahmen und Ausgaben · mit PIN</small></span><span class="chev">›</span>';
+    var vor=[].slice.call(liste.children).filter(function(r){var g=r.querySelector('.g');return g&&g.childNodes[0].textContent.trim()==='Daten';})[0];
+    liste.insertBefore(row,vor||null);
+    row.addEventListener('click',function(){go('budget');});
+  }
+
+  // --- Gedrückt halten ---
+  function haltbar(el,fn){
+    var tm=null,fired=false,sx=0,sy=0;
+    el.addEventListener('pointerdown',function(e){fired=false;sx=e.clientX;sy=e.clientY;clearTimeout(tm);tm=setTimeout(function(){fired=true;fn();},550);});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,function(){clearTimeout(tm);});});
+    el.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)clearTimeout(tm);});
+    el.addEventListener('contextmenu',function(e){e.preventDefault();clearTimeout(tm);fired=true;fn();});
+    el.addEventListener('click',function(e){if(fired){e.stopPropagation();e.preventDefault();fired=false;}},true);
+  }
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+  // --- Darstellung ---
+  function render(){
+    if(!offen)return;
+    var b=B();
+    document.getElementById('budMonth').textContent=monName(ansicht);
+    document.getElementById('budUndo').hidden=!undo.length;
+    renderSumme(b);renderPick(b);renderTx(b);renderKat(b);renderFix(b);
+  }
+
+  function zelle(c,art,vm){
+    // art: 'plus' (Einnahme), 'minus' (Ausgabe), 'saldo'
+    var td=el('td',vm?'vm':'');
+    var zeichen=art==='plus'?'+':art==='minus'?'−':(c<0?'▼ −':'+');
+    if(art==='saldo'&&c<0)td.classList.add('neg');
+    td.appendChild(el('span','sig',zeichen));
+    td.appendChild(document.createTextNode(euro(Math.abs(c))));
+    return td;
+  }
+  function renderSumme(b){
+    var jetzt=monat(ansicht),vor=monat(ansicht-1),box=document.getElementById('budSum');
+    box.innerHTML='';
+    var t=el('table','budtab'),th=el('tr');
+    th.appendChild(el('th',null,''));th.appendChild(el('th',null,MON[((ansicht%12)+12)%12]));
+    th.appendChild(el('th',null,'Vormonat'));t.appendChild(th);
+    [['Einnahmen','inc','plus'],['Feste Ausgaben','fix','minus'],['Einzelne Ausgaben','vari','minus']].forEach(function(z){
+      var tr=el('tr');tr.appendChild(el('td',null,z[0]));
+      tr.appendChild(zelle(jetzt[z[1]],z[2],false));
+      tr.appendChild(zelle(vor[z[1]],z[2],true));
+      t.appendChild(tr);
+    });
+    var tr=el('tr','saldo');
+    tr.appendChild(el('td',null,jetzt.saldo<0?'Saldo — im Minus':'Saldo'));
+    tr.appendChild(zelle(jetzt.saldo,'saldo',false));
+    tr.appendChild(zelle(vor.saldo,'saldo',true));
+    t.appendChild(tr);
+    box.appendChild(t);
+    if(jetzt.rueck>0){
+      box.appendChild(el('p','budres','Rücklage für nicht monatliche Posten: '+euro(jetzt.rueck)+' in diesem Monat zurücklegen. Sie ist im Saldo nicht abgezogen.'));
+    }
+  }
+
+  function renderPick(b){
+    var box=document.getElementById('budPick');box.innerHTML='';
+    b.cats.forEach(function(c){
+      var bt=el('button',null,c.ic+' '+c.name);
+      bt.setAttribute('aria-pressed',c.id===b.lastCat);
+      bt.addEventListener('click',function(){b.lastCat=c.id;save();renderPick(b);});
+      box.appendChild(bt);
+    });
+  }
+
+  var TAG=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  function tagText(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return TAG[d.getDay()]+', '+(+p[2])+'.'+(+p[1])+'.';}
+  function renderTx(b){
+    var box=document.getElementById('budTx');box.innerHTML='';
+    document.getElementById('budTxHead').textContent='Einzelne Ausgaben im '+MON[((ansicht%12)+12)%12];
+    var liste=b.tx.filter(function(t){return idxOfIso(t.d)===ansicht;})
+      .sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:(x.at<y.at?1:-1);});
+    if(!liste.length){box.appendChild(el('p','budempty','Noch nichts eingetragen.'));return;}
+    liste.forEach(function(t){
+      var c=catById(t.cat)||{ic:'🏷️',name:'—'};
+      var r=el('div','budrow');
+      r.appendChild(el('span','ic',c.ic));
+      var g=el('span','g');
+      var nb=el('b',null,t.note||c.name);var sm=el('small',null,tagText(t.d)+' · '+c.name);
+      g.appendChild(nb);g.appendChild(sm);r.appendChild(g);
+      var am=el('span','amt',euro(t.cents));r.appendChild(am);
+      nb.addEventListener('click',async function(){
+        var v=await frageText('Wofür?',t.note||'','Leer lassen zeigt nur die Kategorie.');
+        if(v===null)return;merken();t.note=v.trim();save();render();
+      });
+      sm.addEventListener('click',async function(e){
+        e.stopPropagation();
+        var p=t.d.split('-');
+        var v=await frageText('Datum',(+p[2])+'.'+(+p[1])+'.'+p[0],'Als TT.MM.JJJJ');
+        if(v===null)return;
+        var m=/^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/.exec(v);
+        var d=m&&new Date(+m[3],+m[2]-1,+m[1]);
+        if(!d||d.getMonth()!==+m[2]-1||d.getDate()!==+m[1]){showToast('Datum nicht erkannt');return;}
+        merken();t.d=m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');save();render();
+      });
+      am.addEventListener('click',async function(){
+        var v=await frageText('Betrag',euroPlain(t.cents),'In Euro, mit Komma oder Punkt.');
+        if(v===null)return;var c2=cents(v);
+        if(c2==null){showToast('Betrag nicht erkannt');return;}
+        merken();t.cents=c2;save();render();
+      });
+      haltbar(r,async function(){
+        var w=await frageAuswahl(euro(t.cents)+' · '+(t.note||c.name),['Kategorie ändern','Löschen'],'Löschen');
+        if(w==='Löschen'){merken();b.tx=b.tx.filter(function(x){return x!==t;});save();render();showToast('Gelöscht — Rückgängig oben');}
+        else if(w==='Kategorie ändern'){
+          var n=await frageAuswahl('Kategorie',b.cats.map(function(k){return k.name;}),c.name);
+          var k=b.cats.filter(function(k){return k.name===n;})[0];
+          if(k){merken();t.cat=k.id;save();render();}
+        }
+      });
+      box.appendChild(r);
+    });
+  }
+
+  function renderKat(b){
+    var box=document.getElementById('budCats');box.innerHTML='';
+    var m=monat(ansicht);
+    b.cats.forEach(function(c){
+      var used=m.kat[c.id]||0;
+      var w=el('div','budcat'),r=el('div','budrow');
+      r.appendChild(el('span','ic',c.ic));
+      var g=el('span','g'),nb=el('b',null,c.name);
+      var sm=el('small',null,c.limit?(euro(used)+' von '+euro(c.limit)):(euro(used)+' · kein Monatsbudget'));
+      g.appendChild(nb);g.appendChild(sm);r.appendChild(g);
+      var am=el('span','amt');
+      if(!c.limit)am.textContent='Budget setzen';
+      else if(used>c.limit){am.classList.add('over');am.textContent='⚠ '+euro(used-c.limit)+' drüber';}
+      else am.textContent='noch '+euro(c.limit-used);
+      if(!c.limit)am.style.fontWeight='500';
+      r.appendChild(am);w.appendChild(r);
+      if(c.limit){
+        var pr=el('div','prog'),i=el('i');
+        i.style.width=Math.min(100,Math.round(used*100/c.limit))+'%';
+        i.style.background=used>c.limit?'repeating-linear-gradient(135deg,#B3261E 0 6px,#D0473F 6px 12px)':'linear-gradient(90deg,var(--e2),#6F7FD6)';
+        pr.appendChild(i);w.appendChild(pr);
+      }
+      nb.addEventListener('click',async function(){
+        var v=await frageText('Kategorie umbenennen',c.name);
+        if(v===null||!v.trim())return;merken();c.name=v.trim();save();render();
+      });
+      am.addEventListener('click',async function(){
+        var v=await frageText('Monatsbudget für '+c.name,c.limit?euroPlain(c.limit):'','In Euro. Leer lassen: kein Monatsbudget.');
+        if(v===null)return;
+        if(!v.trim()){merken();c.limit=0;save();render();return;}
+        var c2=cents(v);if(c2==null){showToast('Betrag nicht erkannt');return;}
+        merken();c.limit=c2;save();render();
+      });
+      haltbar(r,async function(){
+        if(b.cats.length<2){showToast('Eine Kategorie muss bleiben');return;}
+        var benutzt=b.tx.some(function(t){return t.cat===c.id;})||b.fixed.some(function(f){return f.cat===c.id;});
+        var andere=b.cats.filter(function(k){return k!==c;});
+        var ziel=null;
+        if(benutzt){
+          var n=await frageAuswahl(c.name+' löschen — Einträge verschieben nach',andere.map(function(k){return k.name;}),andere[andere.length-1].name);
+          if(n===null)return;ziel=andere.filter(function(k){return k.name===n;})[0];if(!ziel)return;
+        }else if(!await frageJaNein(c.name+' löschen?','Die Kategorie hat keine Einträge.','Löschen'))return;
+        merken();
+        if(ziel){
+          b.tx.forEach(function(t){if(t.cat===c.id)t.cat=ziel.id;});
+          b.fixed.forEach(function(f){if(f.cat===c.id)f.cat=ziel.id;});
+        }
+        b.cats=andere;if(b.lastCat===c.id)b.lastCat=andere[0].id;
+        save();render();
+      });
+      box.appendChild(w);
+    });
+  }
+
+  function renderFix(b){
+    var box=document.getElementById('budFix');box.innerHTML='';
+    var liste=b.fixed.filter(function(f){return sichtbar(f,ansicht);})
+      .sort(function(x,y){return (x.kind===y.kind?0:x.kind==='in'?-1:1)||x.name.localeCompare(y.name,'de');});
+    if(!liste.length){box.appendChild(el('p','budempty','Gehalt, Miete, Versicherungen, Abos — einmal anlegen, dann stehen sie jeden Monat da.'));return;}
+    liste.forEach(function(f){
+      var due=faellig(f,ansicht),c=betragAb(f,ansicht);
+      var r=el('div','budrow'+(due?'':' off'));
+      r.appendChild(el('span','ic',f.kind==='in'?'⬆️':'⬇️'));
+      var g=el('span','g'),nb=el('b',null,f.name);
+      var info=(f.kind==='in'?'Einnahme':'Ausgabe')+' · '+RH[f.rh];
+      if(f.kind!=='in'){var k=catById(f.cat);if(k)info+=' · '+k.name;}
+      if(!due)info+=' · fällig im '+MON[((naechsteFaelligkeit(f,ansicht)%12)+12)%12];
+      g.appendChild(nb);g.appendChild(el('small',null,info));r.appendChild(g);
+      var am=el('span','amt',(f.kind==='in'?'+ ':'− ')+euro(due?c:betragAb(f,naechsteFaelligkeit(f,ansicht))));r.appendChild(am);
+      nb.addEventListener('click',async function(){
+        var v=await frageText('Umbenennen',f.name);if(v===null||!v.trim())return;
+        merken();f.name=v.trim();save();render();
+      });
+      am.addEventListener('click',async function(){
+        var v=await frageText('Neuer Betrag ab '+monName(ansicht),euroPlain(c),'Frühere Monate behalten den bisherigen Betrag.');
+        if(v===null)return;var c2=cents(v);if(c2==null){showToast('Betrag nicht erkannt');return;}
+        merken();
+        f.hist=(f.hist||[]).filter(function(h){return h.from!==ansicht;});
+        f.hist.push({from:Math.max(ansicht,f.start),c:c2});
+        save();render();
+      });
+      haltbar(r,async function(){
+        var w=await frageAuswahl(f.name,['Ab '+MON[((ansicht%12)+12)%12]+' beenden','Ganz löschen'],'Ab '+MON[((ansicht%12)+12)%12]+' beenden',
+          'Beenden lässt vergangene Monate unverändert. Löschen entfernt den Posten auch rückwirkend.');
+        if(w===null)return;
+        merken();
+        if(w==='Ganz löschen'||ansicht<=f.start)b.fixed=b.fixed.filter(function(x){return x!==f;});
+        else f.end=ansicht;
+        save();render();
+      });
+      box.appendChild(r);
+    });
+  }
+
+  // Ein anderes Fenster hat das Budget geändert: alte Rückgängig-Schritte würden das zurücknehmen
+  window.fpBudgetNeu=function(geaendert){if(geaendert)undo=[];if(offen&&currentScreen==='budget')render();};
+
+  // --- Eintragen ---
+  function eintragen(){
+    var inp=document.getElementById('budAmt'),note=document.getElementById('budNote');
+    var c=cents(inp.value);
+    if(c==null){showToast('Betrag nicht erkannt');inp.focus();return;}
+    var b=B();merken();
+    b.tx.push({id:neueId('t'),d:heuteIso(),cents:c,cat:b.lastCat,note:note.value.trim(),at:Date.now()});
+    save();inp.value='';note.value='';ansicht=idxOf(new Date());render();
+    showToast(euro(c)+' eingetragen');
+  }
+  document.getElementById('budAdd').addEventListener('click',eintragen);
+  ['budAmt','budNote'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();eintragen();}});
+  });
+  document.getElementById('budPrev').addEventListener('click',function(){ansicht--;render();});
+  document.getElementById('budNext').addEventListener('click',function(){ansicht++;render();});
+  document.getElementById('budUndo').addEventListener('click',zurueck);
+
+  document.getElementById('budCatAdd').addEventListener('click',async function(){
+    var n=await frageText('Neue Kategorie','','z. B. Geschenke, Gesundheit, Urlaub');
+    if(n===null||!n.trim())return;
+    var b=B();merken();
+    var k={id:neueId('k'),name:n.trim(),ic:'🏷️',limit:0};b.cats.push(k);b.lastCat=k.id;
+    save();render();
+  });
+
+  document.getElementById('budFixAdd').addEventListener('click',async function(){
+    var b=B();
+    var art=await frageAuswahl('Was für ein Posten?',['Ausgabe','Einnahme'],'Ausgabe');if(art===null)return;
+    var name=await frageText('Bezeichnung','',art==='Einnahme'?'z. B. Gehalt, Kindergeld':'z. B. Miete, Versicherung, Streaming');
+    if(name===null||!name.trim())return;
+    var bv=await frageText('Betrag','','In Euro, mit Komma oder Punkt.');if(bv===null)return;
+    var c=cents(bv);if(c==null){showToast('Betrag nicht erkannt');return;}
+    var rhName=await frageAuswahl('Wie oft?',['monatlich','vierteljährlich','halbjährlich','jährlich'],'monatlich');if(rhName===null)return;
+    var rh={'monatlich':1,'vierteljährlich':3,'halbjährlich':6,'jährlich':12}[rhName];
+    var start=ansicht;
+    if(rh>1){
+      var opts=[];for(var i=0;i<rh;i++)opts.push(monName(ansicht+i));
+      var fm=await frageAuswahl('Wann ist er als Nächstes fällig?',opts,opts[0]);if(fm===null)return;
+      start=ansicht+opts.indexOf(fm);
+    }
+    var cat='';
+    if(art==='Ausgabe'){
+      var cn=await frageAuswahl('Kategorie',b.cats.map(function(k){return k.name;}),(catById(b.lastCat)||b.cats[0]).name);
+      if(cn===null)return;cat=(b.cats.filter(function(k){return k.name===cn;})[0]||b.cats[0]).id;
+    }
+    merken();
+    b.fixed.push({id:neueId('f'),kind:art==='Einnahme'?'in':'out',name:name.trim(),cat:cat,rh:rh,start:start,hist:[{from:start,c:c}]});
+    save();render();showToast(name.trim()+' angelegt');
+  });
+
+  // --- Küche → Einkauf: bezahlten Betrag übernehmen (ohne PIN, ohne Budgetstände) ---
+  var bar=document.querySelector('.col[data-tab="einkauf"] .sendbar');
+  if(bar){
+    var pay=el('button','budpay','Bezahlten Einkauf ins Budget');
+    pay.id='budPay';bar.after(pay);
+    pay.addEventListener('click',async function(){
+      var v=await frageText('Was hat der Einkauf gekostet?','','Wird als Ausgabe „Lebensmittel“ mit heutigem Datum eingetragen.');
+      if(v===null)return;var c=cents(v);if(c==null){showToast('Betrag nicht erkannt');return;}
+      var b=B();
+      var k=b.cats.filter(function(x){return x.id==='lebensmittel'||x.name.toLowerCase()==='lebensmittel';})[0];
+      var vorher=JSON.stringify(b);
+      if(!k){k={id:'lebensmittel',name:'Lebensmittel',ic:'🛒',limit:0};b.cats.unshift(k);}
+      var t={id:neueId('t'),d:heuteIso(),cents:c,cat:k.id,note:'Einkauf',at:Date.now()};
+      b.tx.push(t);save();
+      var toast=document.getElementById('toast');
+      clearTimeout(toastTimer);
+      toast.textContent=euro(c)+' eingetragen ';
+      var u=el('button',null,'Rückgängig');
+      u.style.cssText='font:inherit;font-weight:700;border:none;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:6px 4px;margin-left:6px';
+      u.addEventListener('click',function(){
+        store.budget=JSON.parse(vorher);save();toast.style.pointerEvents='';showToast('Zurückgenommen');
+      });
+      toast.appendChild(u);toast.style.pointerEvents='auto';toast.classList.add('show');
+      toastTimer=setTimeout(function(){toast.classList.remove('show');toast.style.pointerEvents='';},6000);
+    });
+  }
+})();
+</script>
 <style id="werkbank-stil">
 /* ═══ Werkbank-Stil (21.11.2026) – legt sich über den bisherigen Stil ═══ */
 :root{
@@ -4269,6 +4936,12 @@ h2{font-family:"Archivo",sans-serif;font-size:calc(15px * var(--fs));font-weight
 .fp-knopf{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;border:0;background:var(--amber);color:#12171F;cursor:pointer;margin:0 0 14px;align-self:flex-start}
 @media (prefers-reduced-motion:reduce){.start{animation:none}}
 .slot .time{font-family:var(--mono);font-size:12px;letter-spacing:-.02em}
+
+/* Himmel (himmel.js): Grund folgt Hell/Dunkel, das Band endet über dem Inhalt, Titel darauf ist hell */
+:root{--k-grund:var(--base)}
+@media screen{html:not(.auf-himmel) .bg.neu{height:calc(210px + env(safe-area-inset-top))}}
+html[data-himmel-dunkel] .date,html[data-himmel-dunkel] .date strong{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
+.budin input::placeholder{color:var(--ink-soft);opacity:1}
 .kperson .av span{font-size:calc(17px * var(--fs))}
 
 </style>
