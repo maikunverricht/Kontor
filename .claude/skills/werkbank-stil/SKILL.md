@@ -55,6 +55,7 @@ Immer die Variablen verwenden, nie feste Farbwerte. Die Werte stehen im Leitstan
 - **Hauptknopf:** `.pill.primary`, blau auf gestapelten Lagen, höchstens einer je Ansicht. Ältere Kommentare nennen eine dunkle Pille; seit dem 23.12.2026 gilt Blau aus `form.css`.
 - **Weitere Knöpfe:** `.pill`, klein `.pill.sm`.
 - **Kopfzeile im Kontor:** nur Logo, Uhrzeit und der Menüknopf (`#km`). Neue Funktionen kommen als `.km-z` in sein Menü, nicht als weiterer Knopf in den Kopf. Der Ring am Knopf zeigt das Sichern, der Punkt eine Sicherung, die älter als sieben Tage ist.
+- **Übersicht „Meine Firma“:** beantwortet nur drei Fragen: was läuft, was ist heute zu tun, wo wartet Geld. Dort steht nie ein Geldbetrag, nur Anzahl und Stunden. Neue Hinweise kommen als Posten in „Heute wichtig“ (`faPosten`), nicht als eigene Karte.
 - **Gold** nur für Zeit (Stempeluhr) und Lizenz.
 - **Umschalter:** `.seg` oder `.tb-seg`; die aktive Wahl trägt `aria-pressed="true"` oder `aria-selected="true"`.
 - **Schrift auf dem Himmel:** Bei `html[data-himmel-dunkel]` muss sie hell sein.
