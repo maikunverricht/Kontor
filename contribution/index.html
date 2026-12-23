@@ -249,13 +249,14 @@ table.t th{font-size:11px;color:var(--text-3);font-weight:700;text-transform:upp
   --k-s2:0 2px 4px rgba(25,45,80,.05),0 14px 34px -10px rgba(25,45,80,.20);
   --k-s3:0 4px 8px rgba(25,45,80,.06),0 26px 56px -16px rgba(25,45,80,.28);
   --k-innen:inset 0 1px 3px rgba(25,45,80,.12),inset 0 0 0 1px rgba(25,45,80,.05);
+  --k-rand:rgba(18,26,38,.22);
   --k-r:18px; --k-r-s:12px;
 }
 :root:root[data-theme="dark"]{
   --k-grund:#0D131B; --k-band-1:#1C3557; --k-band-2:#132539; --k-karte:#161F2A; --k-mulde:#111922; --k-mulde-tief:#0A1017;
   --k-tinte:#EAF0F6; --k-tinte-2:#A8B4C2; --k-tinte-3:#8492A3;
   --k-linie:rgba(255,255,255,.07); --k-linie-2:rgba(255,255,255,.13);
-  --k-dunkel:#EAF0F6; --k-blau:#6F9BEA;
+  --k-dunkel:#EAF0F6; --k-blau:#6F9BEA; --k-rand:rgba(255,255,255,.2);
   --k-s1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -4px rgba(0,0,0,.5);
   --k-s2:0 2px 4px rgba(0,0,0,.3),0 14px 34px -10px rgba(0,0,0,.6);
   --k-s3:0 4px 8px rgba(0,0,0,.3),0 26px 56px -16px rgba(0,0,0,.7);
@@ -295,6 +296,7 @@ html .nav-in{max-width:none;height:48px;padding:0;border:0;border-radius:0;backg
 html .brand{font-size:18px;font-weight:500;gap:12px}
 html .brand b{font-variation-settings:normal;font-weight:600}
 html .mark{width:38px;height:38px;padding:9px;border-radius:12px;background:rgba(255,255,255,.75);box-shadow:var(--k-s1)}
+html a.pill:not([hidden]):not(.hide-sm){display:inline-flex;align-items:center}
 html .pill,html .filechip{height:38px;padding:0 15px;border-radius:999px;border:0;background:var(--k-karte);color:var(--k-tinte);
   font-size:13.5px;font-weight:500;box-shadow:var(--k-s1);font-family:var(--display)}
 html .pill:hover,html .filechip:hover{background:var(--k-karte);box-shadow:var(--k-s2)}
@@ -329,13 +331,38 @@ html .eyebrow{font-family:var(--display);text-transform:none;letter-spacing:0;fo
 html .eyebrow::before{display:none}
 
 /* Karten: weiß, rund, weicher Schatten */
-html .box,html .karte-l,html .ocard,html .rcard,html .dstat,html .sums,html .posbox,html .body-box,html .olist,html .notes,html .notew,html .steps,html .ag,html .tlbar{
+html .box,html .karte-l,html .ocard,html .rcard,html .dstat,html .sums,html .posbox,html .body-box,html .olist,html .notes,html .notew,html .ag,html .tlbar{
   border:0!important;border-radius:var(--k-r);background:var(--k-karte);box-shadow:var(--k-s1)}
 html .ocard:hover,html .rcard:hover,html .karte-l:hover{box-shadow:var(--k-s3)}
 html .ocard[aria-current="true"],html .rcard[aria-current="true"]{box-shadow:0 0 0 2px var(--k-dunkel),var(--k-s2)}
 html .sheet{border:0;border-radius:var(--k-r);box-shadow:var(--k-s3);background:var(--k-karte)}
 html dialog::backdrop{background:rgba(18,26,38,.35)}
 
+/* Nachbesserung aus dem Test (23.12.2026) */
+html[data-theme="dark"] .bg{background:linear-gradient(180deg,var(--k-band-1) 0%,var(--k-band-2) 55%,var(--k-grund) 100%)}
+html .rb-papier .posbox,html .rb-papier .sums,html .ab-karte .olist,html .as-karte .body-box{box-shadow:none}
+html label input,html label select,html label textarea{border-color:var(--k-rand)}
+/* Unterseiten im Kontor: Leiste klebt innerhalb von .wrap und bleibt eine deckende Pille */
+html .wrap .nav{padding:7px 8px 7px 16px;background:var(--k-karte);box-shadow:var(--k-s1)}
+html .wrap main{padding-left:0;padding-right:0}
+html.eingebettet main.wrap,html.eingebettet .wrap{padding-top:14px}
+@media (max-width:640px){html .wrap .nav{flex-wrap:wrap;border-radius:22px}}
+/* Lizenzband: gleiche Ränder wie der Inhalt, am Handy untereinander */
+html body>div>.wbl-band.wbl-still{margin-left:clamp(14px,2.4vw,36px);margin-right:clamp(14px,2.4vw,36px)}
+@media (max-width:640px){
+  html .wbl-band:not(.wbl-ok){display:block}
+  html .wbl-band:not(.wbl-ok) .wbl-sp{display:none}
+  html .wbl-band:not(.wbl-ok) .wbl-btn{display:flex;width:fit-content;margin-top:10px}
+}
+/* Goldene und türkise Schrift auf Weiß dunkler, damit sie lesbar bleibt */
+html[data-theme="light"]{--k-gold-text:#8A5A00}
+html:root[data-theme="light"]{--teal:#1B7F70;--accent2:#1B7F70}
+html[data-theme="light"] .wbl-band b,html[data-theme="light"] .kicker,html[data-theme="light"] .eur,html[data-theme="light"] .zk.amber b,
+html[data-theme="light"] .pfeil,html[data-theme="light"] .abschnitt h3 button,html[data-theme="light"] .due,html[data-theme="light"] .l-satz{color:var(--k-gold-text)!important}
+html[data-theme="light"] .tb-ev .art{color:color-mix(in srgb,var(--c) 58%,#000)}
+
+/* Papier bleibt weiß */
+@media print{html body{background:#fff!important;color:#000!important}html .bg{display:none!important}}
 @media (prefers-reduced-motion:reduce){html *{transition:none!important}}
 /* ─── Werkbank-Leitstand · Anpassung für dieses Werkzeug (erzeugt) ─── */
 html .ring small,
@@ -355,8 +382,7 @@ html .satz,
 html .inhalt h2,
 html .kz .k b,
 html .folie h2{font-weight:400;letter-spacing:-.02em;font-variation-settings:normal}
-html .buehne::before,
-html .mr::before{display:none}
+html .buehne::before{display:none}
 /* ═══ Ende Werkbank-Leitstand ═══ */
 </style>
 <script>
