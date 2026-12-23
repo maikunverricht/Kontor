@@ -1315,6 +1315,9 @@ html[data-himmel-dunkel] #s-privat .hero h1{color:#F4F7FB;text-shadow:0 1px 12px
 html[data-himmel-dunkel] .fa-lead b{color:#fff}
 html[data-theme="dark"] .bg i.himmel{filter:brightness(.55) saturate(.9)}
 @media (prefers-reduced-motion:reduce){html .bg i.himmel{transition:none}}
+/* Beim Scrollen bekommt der Kopf einen deckenden Grund, sonst liegt Inhalt hinter den Knöpfen */
+html.gescrollt .nav{padding-bottom:10px;background:var(--k-grund);box-shadow:0 1px 0 var(--k-linie),var(--k-s1)}
+html.gescrollt[data-himmel-dunkel] .brand,html.gescrollt[data-himmel-dunkel] .clock{color:var(--k-tinte);text-shadow:none}
 /* ═══ Ende Himmel ═══ */
 </style>
 </head>
@@ -4468,6 +4471,8 @@ if (byId[startId]) {
     img.src='himmel/'+p+'.webp';
   }
   setzen(); setInterval(setzen,5*60*1000);
+  var kopf=function(){document.documentElement.classList.toggle('gescrollt',window.scrollY>8)};
+  addEventListener('scroll',kopf,{passive:true}); kopf();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setzen()});
 })();
 </script>
