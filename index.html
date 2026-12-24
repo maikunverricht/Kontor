@@ -1178,19 +1178,38 @@ html .ue .ue-mehr{width:100%;min-height:40px;margin:6px 0 -8px;border:0;border-r
 html .ue .ue-mehr:hover{background:var(--k-mulde)}
 html .ue-fertig{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;color:var(--k-tinte-2)}
 html .ue-fertig svg{width:26px;height:26px;padding:4px;box-sizing:border-box;border-radius:50%;color:#fff;background:var(--k-gruen)}
-/* Uhr */
-html .ue .ue-uhr-auf{display:flex;align-items:center;gap:16px;width:100%;padding:0;border:0;border-radius:14px;background:none;text-align:left}
-html .ue-ring{width:78px;height:78px;flex:none;transform:rotate(-90deg)}
-html .ue-ring circle{fill:none;stroke:var(--k-mulde-tief);stroke-width:7}
-html .ue-ring circle+circle{stroke:var(--amber);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0));transition:stroke-dashoffset .6s ease}
-html .ue-uhr:not([style*="--p"]) .ue-ring circle+circle,html .ue-uhr[style*="--p: 0;"] .ue-ring circle+circle{opacity:0}
+/* Stempelkarte: Papier mit gekappter Ecke und Lochrand. Eigene Farben, weil sie ein Gegenstand ist und keine Karte der Oberfläche. */
+html .ue-uhr{--p-1:#FFFDF6;--p-2:#F8F0DC;--p-tinte:#2E2612;--p-leise:#6A5A34;--p-linie:#DCCFA8;--p-kopf:rgba(214,196,146,.22);--p-loch:rgba(60,50,25,.33);--p-blau:#2747A8;--p-rot:#B0303A;
+  min-width:0;filter:drop-shadow(0 1px 1px rgba(80,60,20,.25)) drop-shadow(0 9px 14px rgba(25,45,80,.2))}
+html[data-theme="dark"] .ue-uhr{--p-1:#3A3527;--p-2:#2D291E;--p-tinte:#F4EBD2;--p-leise:#C9BB93;--p-linie:#5C5439;--p-kopf:rgba(214,196,146,.1);--p-loch:rgba(0,0,0,.5);--p-blau:#A9BEFF;--p-rot:#FF9C9C;
+  filter:drop-shadow(0 9px 14px rgba(0,0,0,.4))}
+html .ue-papier{position:relative;padding:12px 16px 16px 30px;border-radius:0 18px 18px 18px;color:var(--p-tinte);background:linear-gradient(170deg,var(--p-1),var(--p-2));clip-path:polygon(22px 0,100% 0,100% 100%,0 100%,0 22px)}
+html .ue-papier::before{content:"";position:absolute;left:10px;top:34px;bottom:14px;width:8px;background:radial-gradient(circle at 4px 4px,var(--p-loch) 0 3px,transparent 3.6px) 0 0/8px 17px repeat-y}
+html .ue .ue-karte{display:block;width:100%;padding:0;border:0;border-radius:6px;background:none;color:inherit;text-align:left}
+html .ue-karte span{display:block}
+html .ue-karte .o{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--p-leise)}
+html .ue-karte .o b{font-size:15px;font-weight:600;color:var(--p-tinte)}
+html .ue-karte .bl{margin:8px 0 12px;border:1px solid var(--p-linie);border-width:1px 0 0 1px;font-size:12.5px;color:var(--p-leise)}
+html .ue-karte .rei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html .ue-karte .rei>span{display:flex;align-items:center;min-width:0;height:33px;padding:0 9px;border:1px solid var(--p-linie);border-width:0 1px 1px 0;white-space:nowrap}
+html .ue-karte .rei.kopf>span{height:24px;background:var(--p-kopf)}
+html .ue-karte .h{font-size:14.5px;color:var(--p-tinte);font-variant-numeric:tabular-nums}
+html .ue-karte .st{font:700 18px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:-.02em;color:var(--p-blau);transform:rotate(var(--w,-2deg))}
+html .ue-karte .st.rot{color:var(--p-rot)}
+html .ue-karte .st.neu{animation:ue-stempel .42s cubic-bezier(.3,0,.2,1) both}
+html .ue-uhr.stoss .ue-papier{animation:ue-stoss .3s .2s ease-out}
+@keyframes ue-stempel{0%{opacity:0;transform:rotate(-9deg) scale(2.6)}55%{opacity:1;transform:rotate(var(--w,-2deg)) scale(.92)}100%{opacity:1;transform:rotate(var(--w,-2deg)) scale(1)}}
+@keyframes ue-stoss{35%{transform:translateY(3px)}}
+html .ue-uhr-u{display:flex;align-items:center;justify-content:space-between;gap:12px}
 html .ue-uhr-t{min-width:0}
-html .ue-uhr-t small,html .ue-uhr-t em{display:block;font-size:13px;font-style:normal;color:var(--k-tinte-2)}
-html .ue-uhr-t b{display:block;font-size:clamp(34px,3vw,42px);font-weight:300;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
-html .ue-uhr-t b span{margin-left:3px;font-size:.45em;letter-spacing:0;color:var(--k-tinte-2)}
-html .ue-uhr-k{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
-html .ue-uhr-k .pill{min-height:42px;flex:1;justify-content:center;white-space:nowrap}
+html .ue-uhr-t small{display:block;font-size:13px;color:var(--p-leise);font-variant-numeric:tabular-nums}
+html .ue-uhr-t b{display:block;font-size:clamp(36px,3vw,42px);font-weight:300;letter-spacing:-.035em;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+html .ue-uhr-t b span{margin-left:3px;font-size:.45em;letter-spacing:0;color:var(--p-leise)}
+html .ue-uhr-k .pill{min-height:46px;justify-content:center;white-space:nowrap}
 html .ue-uhr-k .pill.primary{color:var(--f-haupt-schrift)}
+html .ue .ue-uhr-w{margin-top:14px;color:var(--p-leise)}
+html .ue .ue-uhr-w b{color:var(--p-tinte)}
+html .ue-uhr-w .ue-spur{background:var(--p-kopf)}
 html .ue-uhr-w,html .ue-woche{font-size:13.5px;color:var(--k-tinte-2)}
 html .ue-uhr-w b,html .ue-woche b{color:var(--k-tinte);font-weight:600}
 html .ue-spur{display:block;height:8px;margin-top:7px;border-radius:99px;overflow:hidden;background:var(--k-mulde-tief);box-shadow:var(--k-innen)}
@@ -1209,27 +1228,27 @@ html .ue-auftrag .av{display:grid;place-items:center;width:36px;height:36px;bord
 html .ue-auftrag .b{font-size:12.5px;text-align:right;color:var(--k-tinte-2)}
 html .ue-auftrag .b b{color:var(--k-tinte);font-weight:600}
 html .ue-auftrag .ue-spur{height:6px;margin-top:5px}
-/* Handy: drei gleichrangige Griffe */
-html .ue-schnell,html .ue-woche,html .ue-geld{display:none}
-html .ue .ue-griff{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:13px 4px 11px;border:0;border-radius:18px;text-align:center;background:var(--f-blatt,var(--k-karte));
+/* Griffe unter der Stempelkarte: am Handy Termine und Beleg, am iPad nur der Beleg (Termine stehen dort daneben) */
+html .ue-schnell{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+html .ue-schnell[hidden],html .ue-woche,html .ue-geld{display:none}
+html .ue .ue-griff{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-items:center;min-width:0;padding:11px 12px;border:0;border-radius:18px;text-align:left;background:var(--f-blatt,var(--k-karte));
   box-shadow:inset 0 1px 0 var(--f-glanz,#fff),0 2px 0 var(--f-kante,#BCCDEA),var(--k-s1);transition:transform .12s}
 html .ue .ue-griff:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--f-glanz,#fff),var(--k-s1)}
-html .ue-griff i{display:grid;place-items:center;width:46px;height:46px;margin-bottom:7px;border-radius:50%;color:var(--k-blau);background:color-mix(in srgb,var(--k-blau) 13%,transparent)}
+html .ue-griff i{display:grid;place-items:center;grid-row:1/3;width:40px;height:40px;border-radius:50%;color:var(--k-blau);background:color-mix(in srgb,var(--k-blau) 13%,transparent)}
 html .ue-griff svg{width:24px;height:24px}
-html .ue-griff.zeit i{color:var(--k-tinte);background:color-mix(in srgb,var(--amber) 42%,transparent)}
-html .ue-griff.zeit.laeuft i{color:#12171F;background:var(--amber)}
 html .ue-griff b,html .ue-griff small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html .ue-griff b{font-size:14px;font-weight:600}
-html .ue-griff small{font-size:12.5px;color:var(--k-tinte-2);font-variant-numeric:tabular-nums}
+html .ue-griff b{align-self:end;font-size:14px;font-weight:600}
+html .ue-griff small{align-self:start;font-size:12.5px;color:var(--k-tinte-2);font-variant-numeric:tabular-nums}
 html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opacity:.01;pointer-events:none}
 @media (max-width:620px){
-  html .ue-schnell{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:16px}
-  html .ue-raster{grid-template-columns:minmax(0,1fr);margin-top:14px}
-  html .ue-uhr,html .ue-weit{display:none}
+  html .ue-raster{grid-template-columns:minmax(0,1fr);margin-top:16px}
+  html .ue-uhr-w,html .ue-weit{display:none}
   html .ue .ue-woche{display:block;width:100%;margin-top:14px;text-align:left}
   html .ue-k{padding:14px 14px 16px}
 }
-@media (max-width:350px){html .ue-griff b{font-size:12.5px;letter-spacing:-.02em}html .ue-schnell{gap:8px}}
+@media (min-width:621px){html .ue-schnell:not(.kamera),html .ue-griff:not([data-beleg]){display:none!important}}
+@media (max-width:350px){html .ue .ue-griff{grid-template-columns:32px minmax(0,1fr);column-gap:8px;padding:10px 8px}html .ue-griff i{width:32px;height:32px}html .ue-griff b{font-size:12.5px;letter-spacing:-.02em}html .ue-schnell{gap:8px}
+  html .ue-papier{padding-right:12px}html .ue-uhr-t b{font-size:32px}html .ue-uhr-k .pill{padding:0 14px}}
 @media (min-width:1200px){
   html .ue-raster{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
   html .ue-geld{display:block;grid-column:2/-1}
@@ -1243,7 +1262,7 @@ html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opac
   html .ue-geld b span{margin-left:4px;font-size:15px;letter-spacing:0;color:var(--k-tinte-2)}
   html .ue-geld .rot b,html .ue-geld .rot em{color:var(--k-rot)}
 }
-@media (prefers-reduced-motion:reduce){html .ue *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html .ue *{transition:none!important;animation:none!important}}
 /* ═══ Ende Übersicht ═══ */
 </style>
 <link rel="stylesheet" href="himmel/form.css">
@@ -1313,17 +1332,19 @@ html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opac
           <div class="eyebrow" id="faDatum"></div>
           <p class="fa-lead" id="faLead"></p>
         </div>
-        <div class="ue-schnell" id="ueSchnell"></div>
         <div class="ue-raster">
           <div class="ue-spalte">
-            <section class="ue-k ue-uhr" id="ueUhr" aria-label="Stempeluhr">
-              <button type="button" class="ue-uhr-auf" data-zu="stempeluhr" aria-label="Stempeluhr öffnen">
-                <svg class="ue-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" pathLength="100"/><circle cx="40" cy="40" r="35" pathLength="100"/></svg>
-                <span class="ue-uhr-t"><small id="faZustand"></small><b id="faZeit"></b><em id="faSeit"></em></span>
-              </button>
-              <div class="ue-uhr-k" id="ueUhrKnoepfe"></div>
-              <div class="ue-uhr-w" data-woche></div>
+            <section class="ue-uhr" id="ueUhr" aria-label="Stempelkarte">
+              <div class="ue-papier">
+                <button type="button" class="ue-karte" id="ueKarte" data-zu="stempeluhr"></button>
+                <div class="ue-uhr-u">
+                  <span class="ue-uhr-t"><b id="faZeit"></b><small id="faSeit"></small></span>
+                  <div class="ue-uhr-k" id="ueUhrKnoepfe"></div>
+                </div>
+                <div class="ue-uhr-w" data-woche></div>
+              </div>
             </section>
+            <div class="ue-schnell" id="ueSchnell"></div>
             <section class="ue-k" id="ueWichtig" aria-label="Heute wichtig"></section>
           </div>
           <section class="ue-k ue-weit" id="ueTermine" aria-label="Termine"></section>
@@ -2914,6 +2935,7 @@ const FA_FARBEN = ['#F2B33D','#2FA894','#3F6FCB','#9C7BE0','#D9A86C','#E2725B','
 const FA_ZAHLWORT = ['','Eine Sache','Zwei Dinge','Drei Dinge','Vier Dinge','Fünf Dinge','Sechs Dinge','Sieben Dinge','Acht Dinge','Neun Dinge','Zehn Dinge'];
 const faDa = id => !!(byId[id] && !byId[id].gesperrt);
 const faNfDatum = new Intl.DateTimeFormat('de-DE', { weekday:'long', day:'numeric', month:'long' });
+const faNfTag = new Intl.DateTimeFormat('de-DE', { weekday:'short', day:'numeric', month:'long' });
 function faKw(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - n); const j = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - j) / 864e5 + 1) / 7); }
 function faKuerzel(name){ const w = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
@@ -2932,7 +2954,8 @@ function faUhr(){
   const tage = [0,1,2,3,4,5,6].map(i => { const a = mo + i * 864e5, b = a + 864e5;
     return ent.reduce((s, e) => s + (e && e.start >= a && e.start < b ? (+e.dur || 0) : 0), 0); });
   const hi = (new Date().getDay() + 6) % 7, liegt = lsJson('stempeluhr_offen_v1');   /* gestoppt, aber noch keinem Auftrag zugeordnet */
-  return { laeuft, pause, lauf, wartet: liegt && +liegt.dur || 0, seit: laeuft ? run.bookingStart : null, tage, hi, daten: ent.length > 0 || laeuft,
+  const h0 = mo + hi * 864e5, buch = ent.filter(e => e && e.start >= h0 && e.start < h0 + 864e5).sort((a, b) => a.start - b.start);
+  return { laeuft, pause, lauf, buch, liegt: liegt && +liegt.dur ? liegt : null, wartet: liegt && +liegt.dur || 0, seit: laeuft ? run.bookingStart : null, tage, hi, daten: ent.length > 0 || laeuft,
            heute: tage[hi] + lauf, woche: tage.reduce((a, b) => a + b, 0) + lauf };
 }
 
@@ -3016,8 +3039,6 @@ function faPosten(u, au, te, re, be){
 }
 
 const UE_ZEICHEN = {
-  start: '<path d="M8 5.5v13l10.5-6.5z"/>',
-  stopp: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
   termin: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   kamera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.4-2h5.2L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/>',
   haken: '<path d="M5.5 12.5 10 17l8.5-9.5"/>'
@@ -3044,10 +3065,10 @@ function faBauen(){
     : n ? '<b>' + (FA_ZAHLWORT[n] || n + ' Dinge') + '</b> ' + (n === 1 ? 'wartet' : 'warten') + ' heute auf dich.'
     : '<b>Alles erledigt.</b> Heute wartet nichts auf dich.';
 
-  /* Handy: die drei häufigsten Griffe gleichrangig nebeneinander */
-  const t = te && te.naechster, griff = (attr, k, titel, klein, kl) => '<button type="button" class="ue-griff ' + (kl || '') + '" ' + attr + '><i>' + ueSvg(k) + '</i><b>' + titel + '</b><small>' + esc(klein) + '</small></button>';
-  ueSetz('#ueSchnell', (faDa('stempeluhr') ? griff('data-uhr', 'start', '', '', 'zeit') : '')
-    + (faDa('terminbuch') ? griff('data-zu="terminbuch"', 'termin', 'Termine', t ? faTag(t.datum) + (t.von ? ' ' + t.von : '') : 'nichts geplant') : '')
+  /* Zwei Griffe unter der Stempelkarte */
+  const t = te && te.naechster, griff = (attr, k, titel, klein) => '<button type="button" class="ue-griff" ' + attr + '><i>' + ueSvg(k) + '</i><b>' + titel + '</b><small>' + esc(klein) + '</small></button>';
+  $('#ueSchnell').classList.toggle('kamera', UE_KAMERA && faDa('belegbuch'));
+  ueSetz('#ueSchnell', (faDa('terminbuch') ? griff('data-zu="terminbuch"', 'termin', 'Termine', t ? faTag(t.datum) + (t.von ? ' ' + t.von : '') : 'nichts geplant') : '')
     + (faDa('belegbuch') ? griff('data-beleg', 'kamera', UE_KAMERA ? 'Beleg scannen' : 'Belege', be && be.eingang ? be.eingang + ' im Eingang' : 'Eingang leer') : ''));
 
   /* Heute wichtig */
@@ -3142,6 +3163,30 @@ function faOeffnen(id){
   open(id);
 }
 
+/* Die Stempelkarte zeigt höchstens drei Zeilen: die letzten Buchungen von heute, dann eine gestoppte Zeit ohne Auftrag
+   oder die laufende. Der Stempel fällt nur, wenn die Uhr gerade erst losgelaufen ist, nicht beim Laden der Seite. */
+let karteLief = null;
+const stdMin = s => Math.floor(s / 3600) + ':' + pad2(Math.floor(s % 3600 / 60));
+function karteZeigen(u){
+  const neu = karteLief === false && u.laeuft; karteLief = u.laeuft;
+  const z = u.buch.map(e => ({ von:e.start, bis:e.end || e.start + e.dur * 1000, h:stdMin(+e.dur || 0) }));
+  if (u.liegt) z.push({ von:u.liegt.start, bis:u.liegt.end, h:stdMin(+u.liegt.dur) + ' offen' });
+  if (u.laeuft) z.push({ von:u.seit || Date.now(), jetzt:true, h:u.pause ? 'Pause' : u.seit && isoTag(u.seit) !== isoTag(Date.now()) ? 'seit ' + faTag(isoTag(u.seit)).slice(0, 2) : 'läuft' });
+  const mehr = Math.max(0, z.length - 3), sicht = z.slice(mehr); while (sicht.length < 2) sicht.push(null);
+  /* leicht schief wie von Hand, aber bei jedem Zeichnen gleich */
+  const st = (t, rot, w) => '<span class="st' + (rot ? ' rot' : '') + '" style="--w:' + w.toFixed(1) + 'deg">' + uhrzeit(t) + '</span>';
+  const html = '<span class="o"><b>Stempelkarte</b><span>' + (mehr ? mehr + (mehr === 1 ? ' frühere Buchung' : ' frühere Buchungen') : esc(faNfTag.format(Date.now()))) + '</span></span>'
+    + '<span class="bl"><span class="rei kopf"><span>Kommt</span><span>Geht</span><span>Stunden</span></span>'
+    + sicht.map(x => x ? '<span class="rei"><span>' + st(x.von, x.jetzt, -1 - x.von / 6e4 % 3) + '</span><span>' + (x.jetzt ? '' : st(x.bis, false, x.bis / 6e4 % 4 - 1.5)) + '</span><span class="h">' + x.h + '</span></span>'
+      : '<span class="rei"><span></span><span></span><span></span></span>').join('') + '</span>';
+  const k = $('#ueKarte');
+  if (k.ueHtml === html) return;
+  k.ueHtml = html; k.innerHTML = html;
+  k.setAttribute('aria-label', 'Stempeluhr öffnen. ' + (z.length ? z.map(x => uhrzeit(x.von) + (x.jetzt ? ', ' : ' bis ' + uhrzeit(x.bis) + ', ') + x.h).join('; ') : 'Heute noch nichts gestempelt'));
+  const uhr = $('#ueUhr'); uhr.classList.toggle('stoss', neu);
+  if (neu) k.querySelector('.st.rot').classList.add('neu');
+}
+
 /* Uhr und Wochenstunden: läuft die Uhr, zählen beide jede Sekunde mit. */
 function faUhrZeigen(u){
   u = u || faUhr();
@@ -3149,22 +3194,11 @@ function faUhrZeigen(u){
   if (!da) { $('#ueWoche').hidden = true; return; }
   const soll = lsJson('stempeluhr_settings_v1') || {}, tag = +soll.sollTag || FA_SOLL, woche = +soll.sollWoche || tag * 5;
   const s = u.laeuft ? u.lauf : u.heute, h = Math.floor(s / 3600), m = pad2(Math.floor(s % 3600 / 60)), sek = pad2(Math.floor(s % 60));
-  const zustand = u.pause ? 'Pausiert' : u.laeuft ? 'Läuft seit ' + uhrzeit(u.seit || Date.now()) : 'Heute gebucht';
-  karte.classList.toggle('laeuft', u.laeuft && !u.pause);
-  karte.style.setProperty('--p', Math.min(u.heute / (tag * 3600), 1) * 100);
-  $('#faZustand').textContent = zustand;
+  karteZeigen(u);
   $('#faZeit').innerHTML = h + ':' + m + (u.laeuft ? '<span>:' + sek + '</span>' : '<span>h</span>');
-  $('#faSeit').textContent = u.laeuft ? 'Den Auftrag wählst du beim Stoppen' : u.heute ? 'von ' + nf1.format(tag) + ' h' : 'Die Uhr steht';
-  const tun = ueStartet ? 'Startet …' : u.laeuft ? 'Stoppen' : u.wartet ? 'Zeit zuordnen' : 'Uhr starten';
-  ueSetz('#ueUhrKnoepfe', '<button type="button" class="pill primary" data-uhr' + (ueStartet ? ' disabled' : '') + '>' + tun + '</button>'
-    + (UE_KAMERA && faDa('belegbuch') ? '<button type="button" class="pill" data-beleg>Beleg scannen</button>' : ''));
-  const g = $('#ueSchnell [data-uhr]');
-  if (g) {
-    g.classList.toggle('laeuft', u.laeuft && !u.pause);
-    const titel = ueStartet ? 'Startet …' : u.laeuft ? 'Stoppen' : u.wartet ? 'Zuordnen' : 'Uhr starten';
-    if (g.children[1].textContent !== titel) { g.children[1].textContent = titel; g.children[0].innerHTML = ueSvg(u.laeuft ? 'stopp' : 'start'); }
-    g.children[2].textContent = u.laeuft ? h + ':' + m + ':' + sek + (u.pause ? ' Pause' : '') : nf1.format(u.heute / 3600) + ' h heute';
-  }
+  $('#faSeit').textContent = u.laeuft && u.seit && isoTag(u.seit) !== isoTag(Date.now()) ? 'seit ' + faTag(isoTag(u.seit)) : u.laeuft ? 'heute ' + stdMin(u.heute) + ' von ' + nf1.format(tag) + ' h' : 'heute von ' + nf1.format(tag) + ' h';
+  ueSetz('#ueUhrKnoepfe', '<button type="button" class="pill primary" data-uhr' + (ueStartet ? ' disabled' : '') + '>'
+    + (ueStartet ? 'Stempelt …' : u.laeuft ? 'Ausstempeln' : u.wartet ? 'Zeit zuordnen' : 'Einstempeln') + '</button>');
   const w = '<span>Diese Woche <b>' + nf1.format(u.woche / 3600) + '</b> von ' + nf1.format(woche) + ' h</span>' + ueSpur(u.woche / (woche * 3600) * 100);
   document.querySelectorAll('#ue [data-woche]').forEach(el => { if (el.ueHtml !== w) { el.ueHtml = w; el.innerHTML = w; } el.hidden = false; });
 }

@@ -58,6 +58,7 @@ Immer die Variablen verwenden, nie feste Farbwerte. Die Werte stehen im Leitstan
 - **Kopf beim Scrollen:** kein deckender Balken. Der Himmel bleibt hinter dem Kopf stehen und läuft unten weich aus (`.nav::before`).
 - **Reiterleiste im Kontor:** bis 900 px unten, gewölbte Bahn mit blauer Kugel für den aktiven Reiter, Name darunter; alle Reiter passen ohne Rollen nebeneinander. Darüber liegt die Bahn im Kopf. Maße stehen in `DOCK`.
 - **Übersicht „Meine Firma“:** beantwortet nur drei Fragen: was läuft, was ist heute zu tun, wo wartet Geld. Dort steht nie ein Geldbetrag, nur Anzahl und Stunden. Neue Hinweise kommen als Posten in „Heute wichtig“ (`faPosten`), nicht als eigene Karte.
+- **Stempelkarte (`#ueUhr`):** die Uhr der Übersicht ist eine Karte aus Papier mit eigenen Farben (`--p-…`, auch dunkel). Gebuchte Zeiten sind blau gestempelt, die laufende rot, höchstens drei Zeilen. Der Stempel fällt nur beim Einstempeln. Papier gibt es nur hier, nicht als Stil für andere Karten.
 - **Gold** nur für Zeit (Stempeluhr) und Lizenz.
 - **Umschalter:** `.seg` oder `.tb-seg`; die aktive Wahl trägt `aria-pressed="true"` oder `aria-selected="true"`.
 - **Schrift auf dem Himmel:** Bei `html[data-himmel-dunkel]` muss sie hell sein.
