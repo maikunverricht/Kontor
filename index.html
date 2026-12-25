@@ -500,6 +500,7 @@ dialog.bus-dlg.ei-dlg{max-width:min(800px,94vw)}
 .fa-k.ei-k::after{display:none}
 .fa-k.ei-k:hover::before{opacity:.7}
 .ei-k.tuerkis{--c:var(--teal)}
+.ei-k:last-child:nth-child(odd){grid-column:1/-1}
 .ei-k .fa-ic{width:40px;height:40px;border-radius:12px}.ei-k .fa-ic svg{width:20px;height:20px}
 .ei-k .fa-nm b{white-space:normal;overflow-wrap:anywhere}
 .ei-text{position:relative;margin:12px 0 0;font-size:13px;color:var(--text-2);line-height:1.5}
@@ -513,6 +514,11 @@ dialog.bus-dlg.ei-dlg{max-width:min(800px,94vw)}
   .ei-buehne .fa-lead{max-width:none}
 }
 .sheet footer{padding-bottom:13px!important}
+dialog.bus-dlg.pw-dlg{max-width:min(440px,94vw)}
+.pw-dlg label{display:block;margin:14px 0 6px;font-size:13px;color:var(--text-2)}
+.pw-dlg input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--void);color:var(--text);padding:10px 12px;font:16px/1.4 var(--display);box-sizing:border-box}
+.pw-dlg input:focus{outline:2px solid var(--k-blau);outline-offset:1px}
+.pw-dlg input.pw-konto{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .liz-msg{min-height:20px;margin:8px 0 0;font-size:13px}
 .liz-msg.ok{color:var(--teal-text,var(--teal))}.liz-msg.rot{color:var(--red-ink,#E8646E)}
 .mein-leer .pill{margin-top:12px}
@@ -1425,6 +1431,18 @@ html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opac
     <button class="pill primary" type="button" id="lizOk">Prüfen und übernehmen</button>
   </footer>
 </div></dialog>
+<dialog class="bus-dlg pw-dlg" id="dlgPw" aria-labelledby="pwTitel"><form class="sheet" id="pwForm" novalidate>
+  <header><h3 id="pwTitel"></h3>
+    <button class="pill icon-btn" type="button" id="pwZu" aria-label="Schließen">✕</button></header>
+  <div class="body">
+    <p class="ei-text" id="pwText"></p>
+    <input class="pw-konto" type="text" name="username" autocomplete="username" value="Kontor-Sicherung" readonly tabindex="-1" aria-hidden="true">
+    <label for="pwEins">Passwort</label><input id="pwEins" name="password" type="password" autocapitalize="off" spellcheck="false">
+    <div id="pwZweiZeile"><label for="pwZwei">Passwort wiederholen</label><input id="pwZwei" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+    <p class="liz-msg rot" id="pwMeldung" role="alert"></p>
+  </div>
+  <footer><button class="pill primary" type="submit" id="pwOk"></button></footer>
+</form></dialog>
 <dialog class="bus-dlg ei-dlg" id="dlgEinst" aria-labelledby="einstTitel"><div class="sheet">
   <header><h3 id="einstTitel">Einstellungen</h3>
     <button class="pill icon-btn" type="button" id="einstZu" aria-label="Schließen">✕</button></header>
@@ -2061,17 +2079,88 @@ async function sicherungDaten(melde){
   return { n, fehlt, text:JSON.stringify({ app: 'werkbank-kontor-sicherung', version: 1, exportiert: new Date().toISOString(),
     herkunft: location.origin, schluessel: Object.keys(daten).length, daten, datenbanken }, null, 2) };
 }
+/* ───────── Verschlüsselte Sicherung (seit 25.12.2026) ─────────
+   Die Datei enthält auch Namen, IBAN und Lohnabrechnungen, deshalb wird sie nur noch verschlüsselt geschrieben:
+   AES-GCM mit 256 Bit, der Schlüssel entsteht per PBKDF2 aus dem Passwort. Das Passwort selbst wird nirgends
+   gespeichert. Der daraus abgeleitete Schlüssel liegt nicht auslesbar in IndexedDB (wb-kontor-sicherung, „schluessel“),
+   damit nicht jedes Sichern fragt. Er steht nie in der Sicherung. Alte Dateien ohne Passwort bleiben ladbar. */
+const PW_RUNDEN = 600000, PW_MIN = 12;
+const pwZuB64 = bytes => new Promise((ok, err) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => err(f.error); f.readAsDataURL(new Blob([bytes])); });
+function pwVonB64(t){ const r = atob(t), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; }
+/* NFC: „ü“ kann je Gerät verschieden getippt ankommen und ergäbe sonst einen anderen Schlüssel. */
+async function pwSchluessel(passwort, salz, runden){
+  const roh = await crypto.subtle.importKey('raw', new TextEncoder().encode(passwort.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:salz, iterations:runden }, roh, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+}
+async function pwGemerkt(){ try { const db = await sgDb(); return await new Promise(ok => { const t = db.transaction('kv').objectStore('kv').get('schluessel');
+  t.onsuccess = () => { db.close(); ok(t.result || null); }; t.onerror = () => { db.close(); ok(null); }; }); } catch (e) { return null; } }
+async function pwMerken(s){ try { const db = await sgDb(); return await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(s, 'schluessel');
+  tx.oncomplete = () => { db.close(); ok(true); }; tx.onerror = tx.onabort = () => { db.close(); ok(false); }; }); } catch (e) { return false; } }
+/* Fragt nach dem Passwort. pruefen(passwort) liefert das Ergebnis oder wirft einen Text für die Meldung.
+   Schließen ergibt null. */
+function pwFragen({ neu, titel, text, knopf, pruefen }){
+  return new Promise(ok => {
+    const d = $('#dlgPw'), f = $('#pwForm'), eins = $('#pwEins'), zwei = $('#pwZwei'), m = $('#pwMeldung'), k = $('#pwOk');
+    let ergebnis = null, laeuft = false;
+    f.reset(); m.textContent = ''; k.disabled = false; k.textContent = knopf;
+    $('#pwTitel').textContent = titel; $('#pwText').textContent = text;
+    eins.autocomplete = neu ? 'new-password' : 'current-password'; $('#pwZweiZeile').hidden = !neu;
+    f.onsubmit = async e => {
+      e.preventDefault(); if (laeuft) return;
+      const p = eins.value; m.textContent = '';
+      if (!p) { m.textContent = 'Bitte gib ein Passwort ein.'; eins.focus(); return; }
+      if (neu && p.length < PW_MIN) { m.textContent = 'Bitte mindestens ' + PW_MIN + ' Zeichen.'; eins.focus(); return; }
+      if (neu && p !== zwei.value) { m.textContent = 'Die beiden Eingaben sind verschieden.'; zwei.focus(); return; }
+      laeuft = true; k.disabled = true; k.textContent = 'Einen Moment …';
+      try { ergebnis = await pruefen(p); if (d.open) d.close(); }
+      catch (x) { m.textContent = typeof x === 'string' ? x : 'Das hat nicht geklappt: ' + (x && x.message || x); eins.select(); }
+      finally { laeuft = false; k.disabled = false; k.textContent = knopf; }
+    };
+    $('#pwZu').onclick = () => d.close();
+    d.onclose = () => { f.reset(); ok(ergebnis); };
+    d.showModal(); eins.focus();
+  });
+}
+const pwNeu = aendern => pwFragen({ neu:true, titel:aendern ? 'Neues Passwort' : 'Passwort für die Sicherung', knopf:aendern ? 'Übernehmen' : 'Festlegen und sichern',
+  text:(aendern ? 'Es gilt ab der nächsten Sicherung. Ältere Dateien öffnest du weiter mit dem alten Passwort.' : 'Die Sicherung wird damit verschlüsselt. Dieses Gerät fragt danach nicht mehr.')
+    + ' Ohne das Passwort lässt sich die Sicherung nicht öffnen. Bewahre es im Passwortmanager auf.',
+  pruefen:async p => { const salz = crypto.getRandomValues(new Uint8Array(16)), s = { schluessel:await pwSchluessel(p, salz, PW_RUNDEN), salz, runden:PW_RUNDEN };
+    s.gemerkt = await pwMerken(s); return s; } });
+async function sgVerschluesseln(text, s){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const inhalt = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, s.schluessel, new TextEncoder().encode(text));
+  return JSON.stringify({ app:'werkbank-kontor-sicherung', version:2, exportiert:new Date().toISOString(),
+    schutz:{ art:'AES-GCM-256', ableitung:'PBKDF2-SHA-256', runden:s.runden, salz:await pwZuB64(s.salz), iv:await pwZuB64(iv) }, inhalt:await pwZuB64(inhalt) });
+}
+/* Liefert den Klartext oder null, wenn abgebrochen wurde. */
+async function sgEntschluesseln(o){
+  const s = o.schutz, runden = s && s.runden;
+  if (s.art !== 'AES-GCM-256' || s.ableitung !== 'PBKDF2-SHA-256' || !Number.isInteger(runden) || runden < 1 || runden > 5000000) throw new Error('unbekannte Verschlüsselung');
+  const salz = pwVonB64(s.salz), iv = pwVonB64(s.iv), inhalt = pwVonB64(o.inhalt);
+  const auf = async k => new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv }, k, inhalt));
+  const g = await pwGemerkt();
+  if (g && g.runden === runden && g.salz.join() === salz.join()) { try { return await auf(g.schluessel); } catch (e) { /* dann fragen */ } }
+  return pwFragen({ titel:'Sicherung öffnen', knopf:'Öffnen', text:'Diese Sicherung ist verschlüsselt. Gib das Passwort ein, mit dem sie erstellt wurde.',
+    pruefen:async p => { const k = await pwSchluessel(p, salz, runden); let t;
+      try { t = await auf(k); } catch (e) { throw 'Das Passwort passt nicht, oder die Datei ist beschädigt.'; }
+      /* Neues Gerät: ab jetzt mit demselben Passwort sichern. */
+      if (!g && runden >= PW_RUNDEN) await pwMerken({ schluessel:k, salz, runden });
+      return t; } });
+}
 function sgHerunterladen(name, text){
   const url = URL.createObjectURL(new Blob([text], { type:'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
 }
 async function alleSichernJson(neuerOrdner){
-  if (kmLaeuft) return;
+  if (kmLaeuft || $('#dlgPw').open) return;
+  const s = await pwGemerkt() || await pwNeu(false);
+  if (!s) { fxHinweis('Nicht gesichert. Ohne Passwort wird keine Datei geschrieben.'); return; }
   const lauf = kmFortschritt();
   try {
-    const { n, text, fehlt } = await sicherungDaten(lauf.setze);
+    const { n, text:klar, fehlt } = await sicherungDaten(lauf.setze);
     if (!n) { lauf.abbruch(); fxHinweis('Noch nichts zu sichern.'); return; }
+    const text = await sgVerschluesseln(klar, s);
     const datei = 'kontor-sicherung-' + fxIso(new Date()) + '.json';
     if (sgKann()) {
       let h; try { h = await sgOrdner(neuerOrdner); } catch (e) { if (e && e.name === 'AbortError') { lauf.abbruch(); return; } throw e; }
@@ -2193,6 +2282,10 @@ async function einstFuellen(){
         '<input id="eiOrt" type="text" autocomplete="off" spellcheck="false" aria-label="Mein Sicherungsordner" placeholder="z. B. OneDrive › Kontor › Sicherungen" value="' + esc(ort) + '">'
         + '<p class="ei-text">Steht beim Sichern im Menü, damit du im Dialog den richtigen Ordner wählst.</p>');
   }
+  const pwDa = !!await pwGemerkt();
+  kacheln += kachel('', '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>', 'Passwort', pwDa ? 'Eingerichtet' : 'Noch keins',
+    '<p class="ei-text">' + (pwDa ? 'Jede Sicherung wird damit verschlüsselt. Auf einem neuen Gerät fragt „Laden“ einmal danach.' : 'Du legst es beim ersten Sichern fest. Danach ist jede Sicherung verschlüsselt.') + '</p>'
+    + (pwDa ? '<div class="ei-knoepfe"><button class="fa-sp" type="button" data-ei="passwort">Ändern …</button></div>' : ''));
   $('#einstBody').innerHTML = '<section class="ei-buehne" aria-label="Sicherung"><div>'
     + '<div class="eyebrow">Sicherung</div><p class="fa-lead">' + satz + '</p><div class="fa-chips">' + chips + '</div></div>'
     + '<div class="fa-orb-wrap"><div class="fa-orb ei-orb ' + ton + '" style="--p:' + p.toFixed(3) + '">'
@@ -2212,6 +2305,7 @@ $('#dlgEinst').addEventListener('click', async e => {
     if (b.dataset.ei === 'sichern') await alleSichernJson(false);
     else if (b.dataset.ei === 'waehlen') await sgOrdner(true);
     else if (b.dataset.ei === 'erlauben') { const h = await sgHandle(); if (h) await h.requestPermission({ mode:'readwrite' }); }
+    else if (b.dataset.ei === 'passwort') { const s = await pwNeu(true); if (s) fxHinweis(s.gemerkt ? 'Passwort geändert. Sichere jetzt einmal neu.' : 'Das Passwort ließ sich auf diesem Gerät nicht merken.'); }
     else if (b.dataset.ei === 'vergessen') await sgMerken(null);
   } catch (x) { if (!(x && x.name === 'AbortError')) fxHinweis('Ordner nicht möglich: ' + (x && x.message || x)); }
   einstFuellen();
@@ -2241,7 +2335,11 @@ $('#ladeDatei').addEventListener('change', async ev => {
 });
 async function sicherungEinspielen(text){
   try {
-    const o = JSON.parse(text);
+    let o = JSON.parse(text);
+    if (o && o.app === 'werkbank-kontor-sicherung' && o.schutz && typeof o.inhalt === 'string') {
+      const klar = await sgEntschluesseln(o); if (klar === null) return;
+      o = JSON.parse(klar);
+    }
     if (!o || o.app !== 'werkbank-kontor-sicherung' || !o.daten || typeof o.daten !== 'object') {
       fxHinweis('Diese Datei ist keine Sicherung aus dem Kontor.'); return;
     }
