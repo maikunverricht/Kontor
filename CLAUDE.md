@@ -30,6 +30,8 @@ Ein neues Werkzeug fehlt in der Sicherung, bis es in `index.html` eingetragen is
 - `SG_DBS`: gesicherte IndexedDB-Datenbanken
 - `FREI_LADEN` (ohne Lizenz nutzbar) oder `kennungVonSchluessel` (mit Lizenz): sonst wird es zwar gesichert, aber nicht wieder geladen
 
+Die Datei ist mit einem Passwort verschlüsselt (`sgVerschluesseln`, `sgEntschluesseln`). Ändert sich das Format, müssen ältere Dateien ladbar bleiben, auch die unverschlüsselten von vor dem 25.12.2026. Passwort und Schlüssel nie in `localStorage` oder in die Sicherung schreiben.
+
 Danach Sichern und Laden einmal komplett durchspielen. Belege sind nicht enthalten, sie liegen im iCloud-Ordner des Belegbuchs.
 
 ## Aussehen
