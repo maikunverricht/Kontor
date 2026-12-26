@@ -1044,6 +1044,18 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
 </div>
 
 
+<div class="sheet" id="eigSheet" role="dialog" aria-modal="true" aria-labelledby="eigTitle">
+  <form class="inner" id="eigForm">
+    <div class="top2"><h3 id="eigTitle">Eintrag</h3></div>
+    <div id="eigFelder"></div>
+    <div class="btns">
+      <button type="button" id="eigNo">Abbrechen</button>
+      <button type="button" id="eigWeg" hidden>Löschen</button>
+      <button class="prim" id="eigYes">Speichern</button>
+    </div>
+  </form>
+</div>
+
 <div class="sheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">
   <div class="inner">
     <div class="top2"><h3 id="askTitle">Eingabe</h3></div>
@@ -1103,18 +1115,23 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
 
           <h2>Vorbereiten</h2>
           <div id="packToday"></div>
-          <button class="meal" data-go="kueche">
+          <button class="meal" data-go="kueche" id="heuteEssen" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11"/><path d="M17 3c-1.5 2-2 4-2 6s.5 3 2 3 2-1 2-3-.5-4-2-6zM17 12v9"/></svg>
+            <div><div class="title"></div><div class="meta"></div></div></button>
+          <button class="meal" data-go="kueche" data-bsp="essen">
             <svg viewBox="0 0 24 24"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11"/><path d="M17 3c-1.5 2-2 4-2 6s.5 3 2 3 2-1 2-3-.5-4-2-6zM17 12v9"/></svg>
             <div><div class="title">Ofengemüse mit Feta</div><div class="meta">3 Zutaten fehlen</div></div></button>
         </div>
         <div class="col">
           <h2>Fahrdienst offen</h2>
-          <div class="panel">
+          <div data-eigen="fahrt"></div>
+          <div class="panel" data-bsp="fahrt">
             <div class="open"><span class="g">Do, Zahnarzt</span><button>Übernehmen</button></div>
             <div class="open"><span class="g">Sa, Geburtstag</span><button>Übernehmen</button></div>
           </div>
-          <h2>Läuft ab</h2>
-          <div class="panel">
+          <h2 id="ablaufTitel">Läuft ab</h2>
+          <div class="panel" id="ablauf" hidden></div>
+          <div class="panel" data-bsp="vorrat">
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#EEF1F7,#C9D2E0)">🥛</span><span class="g">Joghurt<span class="warn">morgen</span></span><span class="qty">4</span></div>
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#FAEBC8,#E3C579)">🧈</span><span class="g">Butter<span class="warn">fast leer</span></span><span class="qty">1</span></div>
           </div>
@@ -1130,7 +1147,8 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
       </div>
       <div class="week" id="weekGrid"></div>
       <h2>Fahrdienst offen</h2>
-      <div class="panel">
+      <div data-eigen="fahrt"></div>
+      <div class="panel" data-bsp="fahrt">
         <div class="open"><span class="g">Donnerstag, Zahnarzt</span><button>Übernehmen</button></div>
         <div class="open"><span class="g">Samstag, Geburtstag</span><button>Übernehmen</button></div>
       </div>
@@ -1151,8 +1169,8 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
             <button class="sec" id="copyRem" aria-label="Liste kopieren">Kopieren</button>
           </div>
 
-          <h2>Vorschläge</h2>
-          <div class="panel">
+          <h2 data-bsp="nur">Vorschläge</h2>
+          <div class="panel" data-bsp="nur">
             <div class="sugg"><span class="thumb sm" style="background-image:linear-gradient(150deg,#F2D9E4,#C98BA8)">🧅</span><span class="g">Rote Zwiebeln<small>für Donnerstag</small></span><button aria-label="Auf die Liste">+</button></div>
             <div class="sugg"><span class="thumb sm" style="background-image:linear-gradient(150deg,#FAEBC8,#E3C579)">🧈</span><span class="g">Butter<small>Vorrat fast leer</small></span><button aria-label="Auf die Liste">+</button></div>
           </div>
@@ -1165,28 +1183,28 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
 
         <div class="col tab off" data-tab="essen">
           <h2>Essen</h2>
-          <div class="dish">
+          <div class="dish" data-bsp="essen">
             <div class="pic">🫒<div class="cap"><b>Ofengemüse mit Feta</b><small>Heute Abend · 45 Minuten</small></div></div>
             <div class="row"><span class="warn">3 Zutaten fehlen</span><button>Auf die Liste</button></div>
           </div>
-          <div class="panel">
+          <div class="panel" data-bsp="essen">
             <div class="mealrow"><div class="dl">Mi</div><span class="thumb" style="background-image:linear-gradient(150deg,#F3E0C4,#D9A96A)">🫒</span><div class="g">Ofengemüse mit Feta<small>3 Zutaten fehlen</small></div></div>
             <div class="mealrow"><div class="dl">Do</div><span class="thumb" style="background-image:linear-gradient(150deg,#DDEBC6,#9BBE72)">🌿</span><div class="g">Nudeln mit Pesto</div></div>
             <div class="mealrow"><div class="dl">Fr</div><span class="thumb" style="background-image:linear-gradient(150deg,#F6D6CC,#DE8A6E)">🍅</span><div class="g">Pizza, selbstgemacht<small>Teig am Vorabend</small></div></div>
             <div class="mealrow"><div class="dl">Sa</div><span class="thumb" style="background-image:linear-gradient(150deg,#F1D8E6,#CE87AF)">🎈</span><div class="g">Auswärts, Geburtstag</div></div>
             <div class="mealrow"><div class="dl">So</div><span class="thumb" style="background-image:linear-gradient(150deg,#E4E8EF,#C3CAD6)">·</span><div class="g">noch offen</div></div>
           </div>
-          <button class="add">Gericht einplanen</button>
+          <div data-eigen="essen"></div>
         </div>
         <div class="col tab off" data-tab="vorrat">
           <h2>Vorrat</h2>
-          <div class="panel">
+          <div class="panel" data-bsp="vorrat">
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#EEF1F7,#C9D2E0)">🥛</span><span class="g">Joghurt<span class="warn">läuft morgen ab</span></span><span class="qty">4</span></div>
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#FAEBC8,#E3C579)">🧈</span><span class="g">Butter<span class="warn">fast leer</span></span><span class="qty">1</span></div>
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#F6EEE2,#DCC9AE)">🥚</span><span class="g">Eier<small>bis 18.9.</small></span><span class="qty">9</span></div>
             <div class="stock"><span class="thumb sm" style="background-image:linear-gradient(150deg,#F6D3CB,#D98770)">🥫</span><span class="g">Passierte Tomaten<small>bis 03/27</small></span><span class="qty">3</span></div>
           </div>
-          <button class="add">Vorrat erfassen</button>
+          <div data-eigen="vorrat"></div>
         </div>
       </div>
     </section>
@@ -1205,9 +1223,12 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
               </div>
               <div><div class="nm" data-nm="k1">Kind 1</div><div class="st">42 Punkte · 3 offen heute</div></div>
             </div>
+            <div data-bsp="aufg_k1">
             <div class="li"><span class="bx"></span><span class="thumb">🧸</span><span class="t">Zimmer aufräumen</span></div>
             <div class="li"><span class="bx"></span><span class="thumb">📖</span><span class="t">Lesepass, 10 Minuten</span></div>
             <div class="li"><span class="bx"></span><span class="thumb">👟</span><span class="t">Turnbeutel packen</span></div>
+            </div>
+            <div data-eigen="aufg_k1"></div>
           </div>
         </div>
         <div class="col">
@@ -1218,12 +1239,15 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
               </div>
               <div><div class="nm" data-nm="k2">Kind 2</div><div class="st">28 Punkte · 1 offen heute</div></div>
             </div>
+            <div data-bsp="aufg_k2">
             <div class="li"><span class="bx"></span><span class="thumb">👞</span><span class="t">Schuhe wegräumen</span></div>
+            </div>
+            <div data-eigen="aufg_k2"></div>
           </div>
         </div>
         <div class="col">
-          <h2>Diese Woche</h2>
-          <div class="panel">
+          <h2 data-bsp="nur">Diese Woche</h2>
+          <div class="panel" data-bsp="nur">
             <div class="open"><span class="g">Lesepass drei Tage offen</span></div>
             <div class="open"><span class="g">Turnbeutel für Freitag</span></div>
             <div class="open"><span class="g">Ab 50 Punkten: Kino</span></div>
@@ -1260,18 +1284,24 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
           </div>
           <div class="pack" id="pack-k1">
             <h3>Morgen einpacken</h3>
+            <div data-bsp="pack_k1">
             <div class="sub">Donnerstag · Sport und Musik</div>
             <div class="pk"><span class="bx"></span><span class="thumb">🎒</span><span class="t">Sportbeutel</span></div>
             <div class="pk"><span class="bx"></span><span class="thumb">👟</span><span class="t">Turnschuhe, hell</span></div>
             <div class="pk"><span class="bx"></span><span class="thumb">🎵</span><span class="t">Blockflöte</span></div>
             <div class="pk"><span class="bx"></span><span class="thumb">✉️</span><span class="t">Elternbrief unterschrieben</span></div>
+            </div>
+            <div data-eigen="pack_k1"></div>
           </div>
           <div class="pack p" id="pack-k2" hidden>
             <h3>Morgen einpacken</h3>
+            <div data-bsp="pack_k2">
             <div class="sub">Donnerstag · Waldtag</div>
             <div class="pk"><span class="bx"></span><span class="thumb">🥾</span><span class="t">Gummistiefel</span></div>
             <div class="pk"><span class="bx"></span><span class="thumb">🧥</span><span class="t">Matschhose</span></div>
             <div class="pk"><span class="bx"></span><span class="thumb">🧃</span><span class="t">Trinkflasche</span></div>
+            </div>
+            <div data-eigen="pack_k2"></div>
           </div>
         </div>
         <div class="col" id="plan-k1">
@@ -1281,7 +1311,8 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
             <button data-d="mi" aria-pressed="true">Mi</button>
             <button data-d="do">Do</button><button data-d="fr">Fr</button>
           </div>
-          <div class="panel">
+          <div data-eigen="plan_k1"></div>
+          <div class="panel" data-bsp="plan_k1">
             <div class="period"><span class="h">8:00</span><span class="s">Deutsch<small>Raum 2b</small></span></div>
             <div class="period"><span class="h">8:50</span><span class="s">Mathematik<small>Raum 2b</small></span></div>
             <div class="period"><span class="h">9:55</span><span class="s">Sport<small>Turnhalle</small></span><span class="mark" style="background:var(--k1)"></span></div>
@@ -1291,7 +1322,8 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         </div>
         <div class="col" id="plan-k2" hidden>
           <h2>Wochentag</h2>
-          <div class="panel">
+          <div data-eigen="plan_k2"></div>
+          <div class="panel" data-bsp="plan_k2">
             <div class="period"><span class="h">Mo</span><span class="s">Turntag<small>bequeme Kleidung</small></span></div>
             <div class="period"><span class="h">Di</span><span class="s">Musik und Singen</span></div>
             <div class="period"><span class="h">Mi</span><span class="s">Backtag<small>Schürze bleibt da</small></span></div>
@@ -1303,13 +1335,15 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         <div class="col">
           <div id="rest-k1">
             <h2>Fristen</h2>
-            <div class="panel">
+            <div data-eigen="frist_k1"></div>
+            <div class="panel" data-bsp="frist_k1">
               <div class="frist"><span class="g">Klassenfahrt zusagen<small>Elternbrief vom 4.9.</small></span><span class="due soon">Freitag</span></div>
               <div class="frist"><span class="g">Fotogeld abgeben<small>im Umschlag, passend</small></span><span class="due">18.9.</span></div>
               <div class="frist"><span class="g">Schwimmkurs anmelden<small>begrenzte Plätze</small></span><span class="due">24.9.</span></div>
             </div>
             <h2>Ferien und freie Tage</h2>
-            <div class="panel">
+            <div data-eigen="frei_k1"></div>
+            <div class="panel" data-bsp="frei_k1">
               <div class="fer"><span class="g">Beweglicher Ferientag<small>Montag</small></span><span class="cnt">in 32 Tagen</span></div>
               <div class="fer"><span class="g">Herbstferien<small>27.10. bis 31.10.</small></span><span class="cnt">in 47 Tagen</span></div>
               <div class="fer"><span class="g">Weihnachtsferien<small>22.12. bis 6.1.</small></span><span class="cnt">in 103 Tagen</span></div>
@@ -1317,12 +1351,14 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
           </div>
           <div id="rest-k2" hidden>
             <h2>Fristen</h2>
-            <div class="panel">
+            <div data-eigen="frist_k2"></div>
+            <div class="panel" data-bsp="frist_k2">
               <div class="frist"><span class="g">Betreuungszeiten bestätigen<small>nächstes Halbjahr</small></span><span class="due soon">Montag</span></div>
               <div class="frist"><span class="g">Wechselwäsche auffüllen<small>Größe passt nicht mehr</small></span><span class="due">bald</span></div>
             </div>
             <h2>Schließtage</h2>
-            <div class="panel">
+            <div data-eigen="frei_k2"></div>
+            <div class="panel" data-bsp="frei_k2">
               <div class="fer"><span class="g">Teamtag, Kita zu<small>Freitag</small></span><span class="cnt">in 9 Tagen</span></div>
               <div class="fer"><span class="g">Herbstschließung<small>28.10. bis 30.10.</small></span><span class="cnt">in 48 Tagen</span></div>
             </div>
@@ -1427,8 +1463,8 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         </div>
         <div class="dat">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-          <span class="g">Beispieltermine zeigen<small>Ausschalten, wenn der Kalender eingelesen ist</small></span>
-          <button class="sw" id="swDemo" aria-pressed="true" aria-label="Beispieltermine zeigen"></button>
+          <span class="g">Beispiele zeigen<small>Termine, Schule und Küche. Eigene Einträge ersetzen sie Liste für Liste</small></span>
+          <button class="sw" id="swDemo" aria-pressed="true" aria-label="Beispiele zeigen"></button>
         </div>
       </div>
     </section>
@@ -1483,7 +1519,7 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
           <button id="wipe">Löschen</button>
         </div>
       </div>
-      <p class="note" style="max-width:560px">Bildschirm wachhalten und Beispieltermine stehen unter Daten, weil sie dort zum Aufstellen des Geräts gehören.</p>
+      <p class="note" style="max-width:560px">Bildschirm wachhalten und Beispiele stehen unter Daten, weil sie dort zum Aufstellen des Geräts gehören.</p>
     </section>
 
     <section class="screen" id="s-budget" hidden>
@@ -1540,11 +1576,11 @@ document.documentElement.setAttribute('data-theme',t||(window.matchMedia&&window
         <button class="mrow"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M17 8v6M14 11h6"/></svg>
           <span class="g">Personen und Farben<small>Namen, Farben, Fotos</small></span><span class="chev">›</span></button>
         <button class="mrow"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>
-          <span class="g">Daten<small>Zuletzt gesichert heute, 6:12</small></span><span class="chev">›</span></button>
+          <span class="g">Daten<small id="mehrGesichert">Noch nie gesichert</small></span><span class="chev">›</span></button>
         <button class="mrow"><svg viewBox="0 0 24 24"><path d="M10 5h4l.4 2.2 2 .9 2-1.1 2 3.4-1.6 1.6v2l1.6 1.6-2 3.4-2-1.1-2 .9L14 19h-4l-.4-2.2-2-.9-2 1.1-2-3.4L5.2 12v-2L3.6 8.4l2-3.4 2 1.1 2-.9z"/><circle cx="12" cy="12" r="2.4"/></svg>
           <span class="g">Einstellungen<small>Töne, PIN, Anzeige</small></span><span class="chev">›</span></button>
         <button class="mrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8.5v.01"/></svg>
-          <span class="g">Version<small>v11 · Budget, mehrere Fenster</small></span></button>
+          <span class="g">Version<small>v12 · Eigene Listen für Schule und Küche</small></span></button>
       </div>
     </section>
   </main>
@@ -1695,7 +1731,7 @@ let store={done:{},added:{einkauf:[],essen:[],vorrat:[]},taken:{},theme:null,
   photos:{},points:{k1:42,k2:28},redeemed:[],ics:{},icsRep:[],
   changedAt:0,exportedAt:0,demo:true,wake:false,
   cart:[],catalog:null,shortcut:'Einkauf übernehmen',tasks:null,taskDay:'',
-  routines:null,rtDone:{d:'',k:{}},sound:false,pin:'',themeMode:'auto'};
+  routines:null,rtDone:{d:'',k:{}},sound:false,pin:'',themeMode:'auto',eigen:{}};
 let letzterStand=null; // Rohtext, den dieses Fenster zuletzt gelesen oder geschrieben hat
 try{
   letzterStand=localStorage.getItem(STORE_KEY);
@@ -1792,7 +1828,7 @@ function allesNeuZeichnen(budgetNeu){
   an('swSound',store.sound);an('swDemo',store.demo!==false);
   applyTheme();
   [renderRewards,renderTasks,renderDay,renderWeek,renderCart,renderCatalog,renderRoutines,renderHeuteKinder,
-   renderPackToday,markNow,refreshICSInfo,refreshDaten,renderKidmode,window.fpBuehne].forEach(f=>{
+   renderEigen,renderPackToday,markNow,refreshICSInfo,refreshDaten,renderKidmode,window.fpBuehne].forEach(f=>{
     try{if(f)f();}catch(e){console.error(e);}
   });
   applyPhotos();
@@ -1812,6 +1848,7 @@ function save(){
   saveTimer=setTimeout(schreiben,120);
 }
 function keyOf(el,textSel){
+  if(el.dataset.k)return el.dataset.k; // eigene Einträge: Haken gilt für einen Tag
   const scope=el.closest('.screen');
   const tab=el.closest('[data-tab]');
   const txt=(el.querySelector(textSel)||el).textContent.trim();
@@ -1950,13 +1987,16 @@ function renderRewards(){
 function openCount(who){
   const card=document.querySelector('.kperson.'+(who==='k1'?'e':'p'));
   if(!card)return 0;
-  return [...card.querySelectorAll('.li .bx')].filter(b=>b.dataset.done!=='1').length;
+  return sichtbare(card,'.li').filter(l=>l.querySelector('.bx').dataset.done!=='1').length;
 }
-function redeem(r){
-  const pts=store.points[rewKid]||0;
+async function redeem(r){
+  const kid=rewKid;
+  if((store.points[kid]||0)<r.c)return;
+  if(!await frageJaNein(r.t+' einlösen?',nm(kid)+' hat '+store.points[kid]+' Punkte. Danach bleiben '+(store.points[kid]-r.c)+'.','Einlösen'))return;
+  const pts=store.points[kid]||0;
   if(pts<r.c)return;
-  store.points[rewKid]=pts-r.c;
-  store.redeemed.push({kid:rewKid,t:r.t,d:new Date().toISOString().slice(0,10)});
+  store.points[kid]=pts-r.c;
+  store.redeemed.push({kid:kid,t:r.t,d:new Date().toISOString().slice(0,10)});
   save();renderRewards();
   showToast(r.t+' eingelöst, '+r.c+' Punkte abgezogen');
 }
@@ -2028,28 +2068,52 @@ document.querySelectorAll('[data-ics-who]').forEach(b=>{
   });
 });
 function unfold(text){return text.replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'');}
-function icsDate(val){
-  const m=val.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
+// Zeiten in Weltzeit (Z) oder einer anderen Zeitzone werden in die Zeit dieses Geräts umgerechnet
+const HIERZONE=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function icsOrt(m,tz){
+  const wand=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);
+  if(!tz)return new Date(wand);
+  try{
+    const p={};
+    new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'})
+      .formatToParts(new Date(wand)).forEach(x=>{p[x.type]=+x.value;});
+    return new Date(2*wand-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute));
+  }catch(e){return null;} // unbekannte Zone: Uhrzeit so lassen
+}
+function icsDate(val,name){
+  const m=val.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z?))?/);
   if(!m)return null;
+  const tz=((name||'').match(/TZID="?([^";:]+)/i)||[])[1];
+  if(m[4]&&(m[6]||(tz&&tz!==HIERZONE))){
+    const d=icsOrt(m,m[6]?'':tz);
+    if(d)return {date:isoDay(d),s:d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+  }
   return {date:m[1]+'-'+m[2]+'-'+m[3],s:m[4]?(+m[4])+':'+m[5]:''};
 }
 function parseICS(text){
   const out=[];
   unfold(text).split('\n').reduce((cur,line)=>{
     if(line.startsWith('BEGIN:VEVENT'))return {ex:[]};
-    if(line.startsWith('END:VEVENT')){if(cur&&cur.date)out.push(cur);return null;}
+    if(line.startsWith('END:VEVENT')){
+      if(cur&&cur.date){
+        // Ganztägig endet am Vortag des angegebenen Datums, ebenso ein Ende um Mitternacht
+        if(cur.bis&&cur.bis>cur.date&&(!cur.e||cur.e==='0:00')){cur.bis=isoDay(addDays(dOf(cur.bis),-1));if(cur.e&&cur.bis===cur.date)cur.e='24:00';}
+        out.push(cur);
+      }
+      return null;
+    }
     if(!cur)return cur;
     const i=line.indexOf(':');if(i<0)return cur;
     const name=line.slice(0,i),val=line.slice(i+1).trim();
     const key=name.split(';')[0].toUpperCase();
     if(key==='SUMMARY')cur.t=val.replace(/\\,/g,',').replace(/\\n/g,' ');
     if(key==='UID')cur.uid=val;
-    if(key==='DTSTART'){const p=icsDate(val);if(p){cur.date=p.date;cur.s=p.s;}}
-    if(key==='DTEND'){const p=icsDate(val);if(p&&p.s)cur.e=p.s;}
+    if(key==='DTSTART'){const p=icsDate(val,name);if(p){cur.date=p.date;cur.s=p.s;}}
+    if(key==='DTEND'){const p=icsDate(val,name);if(p){cur.bis=p.date;if(p.s)cur.e=p.s;}}
     if(key==='LOCATION'&&val)cur.loc=val;
     if(key==='RRULE')cur.rrule=val;
-    if(key==='EXDATE')val.split(',').forEach(v=>{const p=icsDate(v);if(p)cur.ex.push(p.date);});
-    if(key==='RECURRENCE-ID'){const p=icsDate(val);if(p)cur.recId=p.date;}
+    if(key==='EXDATE')val.split(',').forEach(v=>{const p=icsDate(v,name);if(p)cur.ex.push(p.date);});
+    if(key==='RECURRENCE-ID'){const p=icsDate(val,name);if(p)cur.recId=p.date;}
     return cur;
   },null);
   return out;
@@ -2115,9 +2179,9 @@ function countZuUntil(ser){
   const r=ser.rule;
   if(!r.count)return;
   let n=0,d=dOf(ser.date);
-  for(let i=0;i<2000&&n<r.count;i++){
+  for(let i=0;i<20000&&n<r.count;i++){
     const iso=isoDay(d);
-    if(regelTrifft({date:ser.date,rule:{freq:r.freq,iv:r.iv,byday:r.byday,bymd:r.bymd},ex:ser.ex},iso)){
+    if(regelTrifft({date:ser.date,rule:{freq:r.freq,iv:r.iv,byday:r.byday,bymd:r.bymd}},iso)){ // ausgefallene Termine zählen mit
       n++;if(n===r.count){r.until=iso;return;}
     }
     d.setDate(d.getDate()+1);
@@ -2135,6 +2199,7 @@ function mergeICS(events,who){
   events.filter(e=>e.rrule).forEach(e=>{
     const ser={p:who,t:e.t,s:e.s||'',e:e.e,loc:e.loc,date:e.date,
                ex:(e.ex||[]).slice(),rule:parseRule(e.rrule),src:1,uid:e.uid};
+    if(e.bis>e.date)ser.dauer=tage(e.date,e.bis);
     countZuUntil(ser);
     serien[e.uid||e.t]=ser;
     store.icsRep.push(ser);
@@ -2146,13 +2211,33 @@ function mergeICS(events,who){
       const s=serien[e.uid||e.t];
       if(s&&s.ex.indexOf(e.recId)<0)s.ex.push(e.recId);
     }
-    (store.ics[e.date]=store.ics[e.date]||[]).push({p:who,t:e.t,s:e.s||'',e:e.e,loc:e.loc,src:1});
+    const n=e.bis>e.date?Math.min(tage(e.date,e.bis),400):0;
+    for(let i=0;i<=n;i++){
+      const iso=isoDay(addDays(dOf(e.date),i));
+      (store.ics[iso]=store.ics[iso]||[]).push(tagTeil({p:who,t:e.t,s:e.s||'',e:e.e,loc:e.loc,src:1},e.date,e.bis,i,n));
+    }
   });
   save();
 }
+// Ein Termin über mehrere Tage: am ersten Tag gilt der Beginn, am letzten das Ende, dazwischen ganztägig
+function tagTeil(e,von,bis,i,n){
+  if(!n)return e;
+  e.von=von;e.bis=bis;
+  if(e.s||e.e){e.s0=e.s;e.e0=e.e;}
+  if(i>0)e.s='';
+  if(i<n)e.e='';
+  return e;
+}
 function serienAn(iso){
-  return (store.icsRep||[]).filter(s=>regelTrifft(s,iso))
-    .map(s=>({p:s.p,t:s.t,s:s.s,e:s.e,loc:s.loc,src:1}));
+  const out=[];
+  (store.icsRep||[]).forEach(s=>{
+    const n=s.dauer||0;
+    for(let i=0;i<=n;i++){
+      const von=i?isoDay(addDays(dOf(iso),-i)):iso;
+      if(regelTrifft(s,von)){out.push(tagTeil({p:s.p,t:s.t,s:s.s,e:s.e,loc:s.loc,src:1},von,isoDay(addDays(dOf(von),n)),i,n));break;}
+    }
+  });
+  return out;
 }
 function icsCount(){return Object.values(store.ics||{}).reduce((n,a)=>n+a.length,0);}
 function serienCount(){return (store.icsRep||[]).length;}
@@ -2169,17 +2254,21 @@ if(icsFile)icsFile.addEventListener('change',()=>{
     try{evs=parseICS(String(fr.result));}catch(e){}
     if(!evs.length){showToast('Keine Termine in der Datei gefunden');return;}
     mergeICS(evs,icsWho);
+    const bspWeg=store.demo!==false;
+    if(bspWeg){store.demo=false;save();if(swDemo)swDemo.setAttribute('aria-pressed','false');renderEigen();renderPackToday();renderRewards();}
     const st=document.getElementById('icsStatus');
     const ser=evs.filter(x=>x.rrule).length;
     if(st)st.textContent=evs.length+' Einträge'+(ser?', davon '+ser+' Serien':'')+', '+new Date().toLocaleDateString('de-DE');
     refreshICSInfo();renderWeek();renderDay();
-    showToast(evs.length+' Einträge übernommen');
+    showToast(evs.length+' Einträge übernommen'+(bspWeg?', Beispiele ausgeblendet':''));
   };
   fr.readAsText(f);
   icsFile.value='';
 });
 const icsClear=document.getElementById('icsClear');
-if(icsClear)icsClear.addEventListener('click',()=>{
+if(icsClear)icsClear.addEventListener('click',async()=>{
+  if(!icsCount()&&!serienCount())return;
+  if(!await frageJaNein('Eingelesene Termine löschen?','Im Kalender selbst bleibt alles erhalten.','Löschen'))return;
   store.ics={};store.icsRep=[];save();refreshICSInfo();renderWeek();renderDay();
   const st=document.getElementById('icsStatus');if(st)st.textContent='Noch nichts eingelesen';
   showToast('Eingelesene Termine gelöscht');
@@ -2187,20 +2276,37 @@ if(icsClear)icsClear.addEventListener('click',()=>{
 const icsExport=document.getElementById('icsExport');
 if(icsExport)icsExport.addEventListener('click',()=>{
   const pad=n=>String(n).padStart(2,'0');
+  // Nur echte Termine, die Beispiele gehören nicht in einen Kalender
+  if(!icsCount()&&!serienCount()){showToast('Noch keine eigenen Termine zum Ausgeben');return;}
   let out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Familienplan//DE','CALSCALE:GREGORIAN'];
-  const all=Object.assign({},eventsByDate);
-  Object.keys(store.ics||{}).forEach(d=>{all[d]=(all[d]||[]).concat(store.ics[d]);});
-  Object.keys(all).forEach(d=>{
-    all[d].forEach((e,i)=>{
-      const day=d.replace(/-/g,'');
-      const tm=(e.s||'').match(/^(\d{1,2}):(\d{2})/);
-      out.push('BEGIN:VEVENT');
-      out.push('UID:'+day+'-'+i+'@familienplan');
-      out.push('SUMMARY:'+String(e.t).replace(/,/g,'\\,'));
-      if(tm)out.push('DTSTART:'+day+'T'+pad(tm[1])+tm[2]+'00');
-      else out.push('DTSTART;VALUE=DATE:'+day);
-      out.push('END:VEVENT');
-    });
+  const txt=x=>String(x).replace(/([\\,;])/g,'\\$1').replace(/\n/g,'\\n');
+  const zeit=(name,iso,uhr)=>{
+    const tm=(uhr||'').match(/^(\d{1,2}):(\d{2})/);
+    if(!tm)return name+';VALUE=DATE:'+iso.replace(/-/g,'');
+    if(+tm[1]===24){iso=isoDay(addDays(dOf(iso),1));tm[1]='0';}
+    return name+':'+iso.replace(/-/g,'')+'T'+pad(tm[1])+tm[2]+'00';
+  };
+  const stempel=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  const termin=(uid,e,von,bis,s,ende,mehr)=>{
+    out.push('BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stempel,'SUMMARY:'+txt(e.t),zeit('DTSTART',von,s));
+    if(s&&ende)out.push(zeit('DTEND',bis,ende));
+    else if(!s&&bis>von)out.push(zeit('DTEND',isoDay(addDays(dOf(bis),1)),''));
+    if(e.loc)out.push('LOCATION:'+txt(e.loc));
+    out.push(...(mehr||[]),'END:VEVENT');
+  };
+  Object.keys(store.ics||{}).forEach(d=>store.ics[d].forEach((e,i)=>{
+    if(e.von&&e.von!==d)return; // Folgetag eines mehrtägigen Termins
+    termin(d.replace(/-/g,'')+'-'+i+'@familienplan',e,d,e.bis||d,e.s,e.von?e.e0:e.e);
+  }));
+  const kurz=Object.keys(BYDAY);
+  (store.icsRep||[]).forEach((s,i)=>{
+    const r=s.rule,teile=['FREQ='+r.freq];
+    if(r.iv>1)teile.push('INTERVAL='+r.iv);
+    if(r.until)teile.push('UNTIL='+r.until.replace(/-/g,'')+(s.s?'T235959':''));
+    if(r.byday&&r.byday.length)teile.push('BYDAY='+r.byday.map(b=>(b.ord||'')+kurz[b.d]).join(','));
+    if(r.bymd)teile.push('BYMONTHDAY='+r.bymd.join(','));
+    termin(s.uid||('serie-'+i+'@familienplan'),s,s.date,isoDay(addDays(dOf(s.date),s.dauer||0)),s.s,s.e,
+      ['RRULE:'+teile.join(';')].concat((s.ex||[]).map(x=>zeit('EXDATE',x,s.s))));
   });
   out.push('END:VCALENDAR');
   const blob=new Blob([out.join('\r\n')],{type:'text/calendar'});
@@ -2223,7 +2329,7 @@ function showEvent(e,datum){
   av.textContent=e.p?ini(e.p):'·';
   const tag=datum?WDvoll[datum.getDay()]+', '+datum.getDate()+'. '+
     ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][datum.getMonth()]:'';
-  const zeit=e.s?(e.e?e.s+' bis '+e.e:'ab '+e.s):'ganztägig';
+  const zeit=e.s?(e.e?e.s+' bis '+e.e:'ab '+e.s):(e.e?'bis '+e.e:'ganztägig');
   document.getElementById('evWhen').textContent=[tag,zeit].filter(Boolean).join(' · ');
   const wo=document.getElementById('evWhere');
   wo.textContent=e.loc||'';wo.hidden=!e.loc;
@@ -2298,21 +2404,22 @@ function applyFilter(){
   if(grp)grp.classList.toggle('filtering',!!active);
 }
 function eventsOn(iso){
-  return ownOn(iso).concat((store.ics&&store.ics[iso])||[])
+  return ownOn(iso).concat((store.ics&&store.ics[iso])||[],serienAn(iso))
     .filter(e=>e.t).slice().sort((a,b)=>(toMin(a.s)??1e9)-(toMin(b.s)??1e9));
 }
 function renderDay(){
   const rail=document.getElementById('rail');if(!rail)return;
-  const evs=eventsOn(isoDay(new Date())).filter(e=>toMin(e.s)!==null);
+  const heute=eventsOn(isoDay(new Date())),mitZeit=e=>toMin(e.s)!==null;
+  const evs=heute.filter(e=>!mitZeit(e)).concat(heute.filter(mitZeit)); // ganztägige zuerst
   rail.innerHTML='';
   evs.forEach(e=>{
     const a=toMin(e.s),b=toMin(e.e)||a+60;
     const slot=document.createElement('div');
     slot.className='slot';
-    slot.dataset.start=a;slot.dataset.end=b;
+    if(a!==null){slot.dataset.start=a;slot.dataset.end=b;}
     const people=[e.p||'e2'];if(e.drive&&people.indexOf(e.drive)<0)people.push(e.drive);
     slot.dataset.p=people.join(' ');
-    const tm=document.createElement('span');tm.className='time';tm.textContent=e.s;
+    const tm=document.createElement('span');tm.className='time';tm.textContent=e.s||'';
     const nd=document.createElement('span');nd.className='node';
     const card=document.createElement('div');card.className='card';
 
@@ -2320,9 +2427,9 @@ function renderDay(){
     const body=document.createElement('div');
     const ttl=document.createElement('div');ttl.className='title';ttl.textContent=e.t;
     body.appendChild(ttl);
-    if(e.loc||e.e){
+    if(e.loc||e.e||!e.s){
       const meta=document.createElement('div');meta.className='meta';
-      meta.textContent=[e.loc,e.e?'bis '+e.e:''].filter(Boolean).join(' · ');
+      meta.textContent=[e.loc,e.e?'bis '+e.e:(e.s?'':'ganztägig')].filter(Boolean).join(' · ');
       body.appendChild(meta);
     }
     if(e.drive||e.open){
@@ -2354,11 +2461,12 @@ function fmtWhen(ts){
          d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 }
 function refreshDaten(){
-  const el=document.getElementById('datSaved');
+  const el=document.getElementById('datSaved'),mg=document.getElementById('mehrGesichert');
   if(!el)return;
   const when=fmtWhen(store.exportedAt);
-  if(!when){el.textContent='Noch nie gesichert';el.className='due';return;}
+  if(!when){el.textContent='Noch nie gesichert';el.className='due';if(mg)mg.textContent='Noch nie gesichert';return;}
   const stale=store.changedAt>store.exportedAt+2000;
+  if(mg)mg.textContent='Zuletzt gesichert '+when+(stale?', seitdem geändert':'');
   el.textContent=when+(stale?' · seitdem geändert':'');
   el.className=stale?'due':'';
 }
@@ -2462,8 +2570,9 @@ if(swDemo)swDemo.addEventListener('click',()=>{
   const on=swDemo.getAttribute('aria-pressed')!=='true';
   store.demo=on;save();
   swDemo.setAttribute('aria-pressed',on);
+  renderEigen();renderPackToday();renderRewards();
   renderWeek();renderDay();markNow();
-  showToast(on?'Beispieltermine an':'Beispieltermine aus');
+  showToast(on?'Beispiele an':'Beispiele aus');
 });
 
 // === Einkaufszettel und Artikelstamm ===
@@ -2812,7 +2921,7 @@ function kmItems(){
   const rout=store.routines.filter(r=>r.p===kmKid&&r.w===when)
     .map(r=>({em:r.em||'✅',t:r.t,done:rtDone(r),go:()=>rtToggle(r)}));
   const card=document.querySelector('.kperson.'+(kmKid==='k1'?'e':'p'));
-  const tasks=card?[...card.querySelectorAll('.li')].map(li=>({
+  const tasks=card?sichtbare(card,'.li').map(li=>({
     em:(li.querySelector('.thumb')||{}).textContent||'⭐',
     t:li.querySelector('.t').textContent,
     done:li.querySelector('.bx').dataset.done==='1',
@@ -2905,6 +3014,210 @@ if(wipe)wipe.addEventListener('click',async()=>{
   location.reload();
 });
 
+
+// === Eigene Listen für Schule, Küche und Fahrdienst (26.12.2026) ===
+// Beispiele stehen fest im HTML ([data-bsp]) und verschwinden, sobald die Liste einen eigenen Eintrag hat
+// oder „Beispiele zeigen“ aus ist. Eigene Einträge liegen in store.eigen[liste] und haben immer eine id.
+const EIG_TAGE=['mo','di','mi','do','fr','sa','so'];
+const EIG_TAGLANG=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const EIG_FELDER={
+  essen:{titel:'Gericht',neu:'Gericht einplanen',leer:'Noch kein Gericht eingeplant.',f:[['w','Tag','tag','ohne Tag'],['t','Gericht'],['x','Zusatz (freiwillig)']]},
+  vorrat:{titel:'Vorrat',neu:'Vorrat erfassen',leer:'Noch kein Vorrat erfasst.',f:[['t','Was'],['x','Menge (freiwillig)'],['d','Haltbar bis (freiwillig)','date']]},
+  fahrt:{titel:'Fahrdienst',neu:'Fahrt eintragen',leer:'Keine Fahrt offen.',f:[['t','Wohin'],['d','Tag','date']]},
+  aufg:{titel:'Aufgabe',neu:'Aufgabe hinzufügen',leer:'Noch keine Aufgaben.',f:[['t','Aufgabe, gilt jeden Tag']]},
+  pack:{titel:'Einpacken',neu:'Sache hinzufügen',leer:'Für morgen ist nichts eingetragen.',f:[['w','Wird gebraucht am','tag','jeden Schultag'],['t','Was']]},
+  plan:{titel:'Stundenplan',neu:'Stunde hinzufügen',leer:'Für diesen Tag ist nichts eingetragen.',f:[['w','Tag','tag'],['s','Beginn (freiwillig)','time'],['t','Fach oder Anlass'],['x','Raum oder Zusatz (freiwillig)']]},
+  frist:{titel:'Frist',neu:'Frist hinzufügen',leer:'Keine Fristen offen.',weg:'Erledigt',f:[['t','Was'],['d','Bis','date'],['x','Zusatz (freiwillig)']]},
+  frei:{titel:'Freie Zeit',neu:'Ferien oder freien Tag hinzufügen',leer:'Nichts eingetragen.',f:[['t','Name'],['d','Von','date'],['b','Bis (freiwillig)','date']]}
+};
+const EIG_FREIWILLIG=/freiwillig/;
+let eigTag=Math.min((new Date().getDay()+6)%7,4),eigHeute='';
+function sichtbare(box,sel){return [...box.querySelectorAll(sel)].filter(x=>!x.closest('[data-bsp][hidden]'));}
+function eigArt(liste){return EIG_FELDER[liste.split('_')[0]];}
+function eigListe(liste){return (store.eigen&&store.eigen[liste])||[];}
+function eigDatum(iso){const d=dOf(iso);return WD[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.';}
+function eigFern(iso){
+  const n=tage(isoDay(new Date()),iso);
+  return n<0?'überfällig':n===0?'heute':n===1?'morgen':n<7?WDvoll[dOf(iso).getDay()]:dOf(iso).getDate()+'.'+(dOf(iso).getMonth()+1)+'.';
+}
+function eigEl(tag,klasse,text){const e=document.createElement(tag);if(klasse)e.className=klasse;if(text!=null)e.textContent=text;return e;}
+
+// Früher eingegebene Gerichte und Vorräte lagen nur als Text im Speicher und wurden nie wieder angezeigt
+function eigenUebernehmen(){
+  store.eigen=store.eigen||{};
+  let neu=false;
+  ['essen','vorrat'].forEach(k=>{
+    const alt=(store.added&&store.added[k])||[];
+    if(!alt.length)return;
+    const l=store.eigen[k]=store.eigen[k]||[];
+    alt.forEach((t,i)=>{const id='alt'+i+'-'+t;if(!l.some(x=>x.id===id))l.push({id:id,t:t,w:'',d:''});});
+    store.added[k]=[];neu=true;
+  });
+  // Haken eigener Einträge gelten für einen Tag, alte räumen
+  const grenze=isoDay(addDays(new Date(),-14));
+  Object.keys(store.done).forEach(k=>{const m=k.match(/^(?:pack|aufg)\|(\d{4}-\d\d-\d\d)\|/);if(m&&m[1]<grenze){delete store.done[k];neu=true;}});
+  if(neu)save();
+  eigTagWaehlen(eigTag);
+}
+
+function eigenForm(liste,eintrag){
+  const art=eigArt(liste),box=document.getElementById('eigFelder'),form=document.getElementById('eigForm');
+  document.getElementById('eigTitle').textContent=art.titel;
+  box.innerHTML='';
+  const felder={};
+  art.f.forEach(([k,name,typ,ohne])=>{
+    const l=eigEl('label','',name),i=document.createElement(typ==='tag'?'select':'input');
+    i.className='askinput';
+    if(typ==='tag'){
+      if(ohne)i.appendChild(new Option(ohne,''));
+      EIG_TAGLANG.forEach((t,n)=>i.appendChild(new Option(t,String(n))));
+      i.value=eintrag?String(eintrag.w??''):ohne==='jeden Schultag'?String((new Date().getDay()+7)%7):String(liste==='plan_k1'?eigTag:(new Date().getDay()+6)%7);
+    }else{
+      i.type=typ||'text';i.autocomplete='off';
+      i.value=eintrag?eintrag[k]||'':'';
+    }
+    l.appendChild(i);box.appendChild(l);felder[k]=i;
+  });
+  const sh=document.getElementById('eigSheet'),weg=document.getElementById('eigWeg');
+  weg.hidden=!eintrag;weg.textContent=art.weg||'Löschen';
+  const zu=()=>sh.classList.remove('on');
+  document.getElementById('eigNo').onclick=zu;
+  sh.onclick=e=>{if(e.target===sh&&![...box.querySelectorAll('input')].some(i=>i.value!==i.defaultValue&&i.value))zu();};
+  sh.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();zu();}};
+  const fertig=text=>{save();zu();renderEigen();renderPackToday();renderRewards();if(window.fpBuehne)window.fpBuehne();showToast(text);};
+  weg.onclick=async()=>{
+    if(!art.weg&&!await frageJaNein('„'+eintrag.t+'“ löschen?','','Löschen'))return;
+    store.eigen[liste]=eigListe(liste).filter(x=>x.id!==eintrag.id);
+    fertig(art.weg?'Erledigt':'Gelöscht');
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const neu={};
+    for(const [k,name,typ] of art.f){
+      neu[k]=felder[k].value.trim();
+      if(!neu[k]&&typ!=='tag'&&!EIG_FREIWILLIG.test(name)){showToast('Bitte „'+name+'“ ausfüllen');felder[k].focus();return;}
+    }
+    if(neu.b&&neu.b<neu.d){showToast('„Bis“ liegt vor „Von“');felder.b.focus();return;}
+    store.eigen=store.eigen||{};
+    const l=store.eigen[liste]=store.eigen[liste]||[],da=eintrag&&l.find(x=>x.id===eintrag.id);
+    if(da)Object.assign(da,neu);
+    else l.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)},neu));
+    if(liste==='plan_k1'&&+neu.w<5)eigTagWaehlen(+neu.w);
+    fertig(eintrag?'Geändert':'Hinzugefügt');
+  };
+  sh.classList.add('on');
+  setTimeout(()=>{if(!eintrag)felder.t.focus();},60);
+}
+function eigTagWaehlen(n){
+  eigTag=n;
+  document.querySelectorAll('.days button').forEach(b=>{if(b.dataset.d===EIG_TAGE[n])b.setAttribute('aria-pressed','true');else b.removeAttribute('aria-pressed');});
+}
+
+// Zeile zum Antippen: öffnet den Eintrag zum Ändern
+function eigZeile(liste,x,klasse,teile){
+  const z=eigEl('div',klasse+' eigz');
+  teile.forEach(t=>t&&z.appendChild(t));
+  z.setAttribute('role','button');z.tabIndex=0;z.setAttribute('aria-label',x.t+' ändern');
+  z.addEventListener('click',()=>eigenForm(liste,x));
+  z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z){e.preventDefault();eigenForm(liste,x);}});
+  return z;
+}
+function eigText(klasse,t,klein,warn){
+  const g=eigEl('span',klasse);g.appendChild(document.createTextNode(t));
+  if(klein)g.appendChild(eigEl(warn?'span':'small',warn?'warn':'',klein));
+  return g;
+}
+// Zeile zum Abhaken (Packliste, Aufgaben der Kinder) mit Stift zum Ändern
+function eigHaken(liste,x,klasse,schluessel){
+  const z=eigEl('div',klasse),bx=eigEl('span','bx'),t=eigEl('span','t',x.t);
+  z.dataset.k=schluessel;z.setAttribute('role','button');z.tabIndex=0;
+  const st=eigEl('button','eigstift','✎');st.type='button';st.setAttribute('aria-label',x.t+' ändern');
+  st.addEventListener('click',e=>{e.stopPropagation();eigenForm(liste,x);});
+  z.append(bx,t,st);
+  if(store.done[schluessel])paint(bx,t,true);
+  z.addEventListener('click',()=>{
+    const r=tick(z,'.bx','.t');
+    if(klasse==='li')awardFor(z,r.done);else renderPackToday();
+  });
+  z.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===z){e.preventDefault();z.click();}});
+  return z;
+}
+function eigInhalt(liste,box){
+  const art=liste.split('_')[0],alle=eigListe(liste),heute=isoDay(new Date()),panel=eigEl('div','panel');
+  const nachTag=(a,b)=>(a.w===''?9:+a.w)-(b.w===''?9:+b.w)||(toMin(a.s)??0)-(toMin(b.s)??0);
+  const wt=(new Date().getDay()+6)%7;
+  if(art==='essen')alle.slice().sort(nachTag).forEach(x=>panel.appendChild(eigZeile(liste,x,'mealrow',
+    [eigEl('div','dl',x.w===''||x.w==null?'–':dayAbbr[+x.w]),eigText('g',x.t,[x.w!==''&&+x.w===wt?'heute':'',x.x].filter(Boolean).join(' · '))])));
+  if(art==='vorrat')alle.slice().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')).forEach(x=>panel.appendChild(eigZeile(liste,x,'stock',
+    [eigText('g',x.t,eigHaltbar(x),eigLaeuftAb(x)),x.x&&eigEl('span','qty',x.x)])));
+  if(art==='fahrt')alle.filter(x=>x.d>=heute).sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{
+    const z=eigZeile(liste,x,'open',[eigText('g',eigDatum(x.d)+' · '+x.t)]),b=eigEl('button','',x.wer?nm(x.wer)+' fährt':'Übernehmen');
+    if(x.wer)b.dataset.taken='1';
+    b.addEventListener('click',async e=>{
+      e.stopPropagation();
+      const offen='Noch offen',w=await frageAuswahl('Wer fährt?',[nm('e1'),nm('e2'),offen],x.wer?nm(x.wer):nm('e1'));
+      if(w===null)return;
+      const da=eigListe(liste).find(y=>y.id===x.id);if(!da)return;
+      da.wer=w===offen?'':w===nm('e1')?'e1':'e2';
+      save();renderEigen();if(window.fpBuehne)window.fpBuehne();
+    });
+    z.appendChild(b);panel.appendChild(z);
+  });
+  if(art==='frist')alle.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>panel.appendChild(eigZeile(liste,x,'frist',
+    [eigText('g',x.t,x.x),eigEl('span','due'+(tage(heute,x.d)<=3?' soon':''),eigFern(x.d))])));
+  if(art==='frei')alle.filter(x=>(x.b||x.d)>=heute).sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{
+    const n=tage(heute,x.d);
+    panel.appendChild(eigZeile(liste,x,'fer',[eigText('g',x.t,eigDatum(x.d)+(x.b&&x.b!==x.d?' bis '+eigDatum(x.b):'')),
+      eigEl('span','cnt',n<0?'läuft':n===0?'heute':n===1?'morgen':'in '+n+' Tagen')]));
+  });
+  if(art==='plan')alle.filter(x=>liste==='plan_k2'||+x.w===eigTag).sort(nachTag).forEach(x=>panel.appendChild(eigZeile(liste,x,'period',
+    [eigEl('span','h',liste==='plan_k2'?dayAbbr[+x.w]:(x.s||'').replace(/^0/,'')),eigText('s',x.t,[liste==='plan_k2'?(x.s||'').replace(/^0/,''):'',x.x].filter(Boolean).join(' · '))])));
+  if(art==='aufg')alle.forEach(x=>box.appendChild(eigHaken(liste,x,'li','aufg|'+heute+'|'+x.id)));
+  if(art==='pack'){
+    const m=addDays(new Date(),1),mt=(m.getDay()+6)%7,passt=x=>x.w===''?mt<5:+x.w===mt;
+    box.appendChild(eigEl('div','sub',EIG_TAGLANG[mt]));
+    alle.filter(passt).forEach(x=>box.appendChild(eigHaken(liste,x,'pk','pack|'+isoDay(m)+'|'+x.id)));
+    if(!alle.some(passt))box.appendChild(eigEl('p','eigleer',eigArt(liste).leer));
+    const rest=alle.filter(x=>!passt(x)).sort(nachTag);
+    if(rest.length){
+      const r=eigEl('div','eigrest');
+      rest.forEach(x=>{const b=eigEl('button','',(x.w===''?'täglich':dayAbbr[+x.w])+' · '+x.t);b.type='button';b.addEventListener('click',()=>eigenForm(liste,x));r.appendChild(b);});
+      box.appendChild(r);
+    }
+  }
+  if(panel.children.length)box.appendChild(panel);
+  return panel.children.length>0;
+}
+function eigLaeuftAb(x){return !!x.d&&tage(isoDay(new Date()),x.d)<=3;}
+function eigHaltbar(x){
+  if(!x.d)return '';
+  const n=tage(isoDay(new Date()),x.d);
+  return n<0?'abgelaufen':n===0?'läuft heute ab':n===1?'läuft morgen ab':n<=3?'läuft in '+n+' Tagen ab':'bis '+dOf(x.d).toLocaleDateString('de-DE');
+}
+function renderEigen(){
+  eigHeute=isoDay(new Date());
+  const bsp=store.demo!==false;
+  document.querySelectorAll('[data-bsp]').forEach(e=>{e.hidden=!bsp||eigListe(e.dataset.bsp).length>0;});
+  document.querySelectorAll('[data-eigen]').forEach(box=>{
+    const liste=box.dataset.eigen,art=eigArt(liste),eigene=eigListe(liste).length>0,karte=/^(aufg|pack)/.test(liste);
+    box.innerHTML='';
+    const da=(eigene||(!bsp&&/^pack/.test(liste)))&&eigInhalt(liste,box);
+    if(!da&&!bsp&&!karte||(!eigene&&!bsp&&/^aufg/.test(liste))||(eigene&&!da&&!karte))box.appendChild(eigEl('p','eigleer',art.leer));
+    const b=eigEl('button','add',art.neu);b.type='button';
+    b.addEventListener('click',()=>eigenForm(liste,null));
+    box.appendChild(b);
+  });
+  // Heute: das Gericht des Tages und was bald abläuft
+  const wt=(new Date().getDay()+6)%7,ess=eigListe('essen').filter(x=>x.w!==''&&x.w!=null&&+x.w===wt),he=document.getElementById('heuteEssen');
+  he.hidden=!ess.length;
+  if(ess.length){he.querySelector('.title').textContent=ess.map(x=>x.t).join(', ');he.querySelector('.meta').textContent=ess.map(x=>x.x).filter(Boolean).join(', ');}
+  const ab=document.getElementById('ablauf'),bald=eigListe('vorrat').filter(eigLaeuftAb).sort((a,b)=>a.d.localeCompare(b.d));
+  ab.innerHTML='';ab.hidden=!bald.length;
+  bald.forEach(x=>ab.appendChild(eigZeile('vorrat',x,'stock',[eigText('g',x.t,eigHaltbar(x),true),x.x&&eigEl('span','qty',x.x)])));
+  document.getElementById('ablaufTitel').hidden=!bald.length&&!(bsp&&!eigListe('vorrat').length);
+}
+// Über Mitternacht offen (iPad an der Wand): Tageslisten neu zeichnen
+setInterval(()=>{if(eigHeute&&eigHeute!==isoDay(new Date())){renderEigen();renderPackToday();renderRewards();renderDay();markNow();}},60000);
 
 // === Wiederholung von Aufgaben ===
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -3266,7 +3579,7 @@ function packListe(kid){
   const sel=kid==='k1'?'#pack-k1':'#pack-k2';
   const box=document.querySelector(sel);
   if(!box)return [];
-  return [...box.querySelectorAll('.pk')].map(pk=>({
+  return sichtbare(box,'.pk').map(pk=>({
     el:pk,
     em:(pk.querySelector('.thumb')||{}).textContent||'🎒',
     t:pk.querySelector('.t').textContent,
@@ -3276,7 +3589,7 @@ function packListe(kid){
 function packUntertitel(kid){
   const sel=kid==='k1'?'#pack-k1':'#pack-k2';
   const box=document.querySelector(sel);
-  const s=box&&box.querySelector('.sub');
+  const s=box&&sichtbare(box,'.sub')[0];
   return s?s.textContent:'';
 }
 function miniKarte(kid,titel,zeilen,ziel,unter){
@@ -3410,7 +3723,8 @@ function evColor(e){return e.c||('var(--'+(e.p||'e2')+')');}
 function toMin(s){const m=(s||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null;}
 function evSub(e){
   const bits=[];
-  if(e.s)bits.push(e.e?e.s+' bis '+e.e:e.s);
+  if(e.s)bits.push(e.e?e.s+' bis '+e.e:(e.von?'ab ':'')+e.s);
+  else if(e.e)bits.push('bis '+e.e);
   if(e.drive)bits.push(nm(e.drive)+' fährt');
   else if(e.open)bits.push('Fahrdienst offen');
   return bits.join(' · ');
@@ -3604,6 +3918,7 @@ function go(name){
   document.getElementById('people').hidden=!(name==='heute'||name==='woche');
   window.scrollTo(0,0);
   document.body.classList.remove('dock');
+  if(name==='mehr'||name==='daten')refreshDaten();
 }
 document.querySelectorAll('.nav button[data-s]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.s)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
@@ -3650,6 +3965,7 @@ document.querySelectorAll('.days button').forEach(b=>{
   b.addEventListener('click',()=>{
     document.querySelectorAll('.days button').forEach(x=>x.removeAttribute('aria-pressed'));
     b.setAttribute('aria-pressed','true');
+    eigTag=EIG_TAGE.indexOf(b.dataset.d);renderEigen();
   });
 });
 
@@ -3844,76 +4160,18 @@ document.querySelectorAll('.sugg button').forEach(b=>{
   });
 });
 
-function setupAdd(btn,placeholder,createItem,listName){
-  btn.addEventListener('click',function(){
-    if(this.previousElementSibling&&this.previousElementSibling.tagName==='INPUT')return;
-    const input=document.createElement('input');
-    input.type='text';
-    input.placeholder=placeholder;
-    input.setAttribute('aria-label',placeholder);
-    input.style.cssText='width:100%;padding:15px;border-radius:var(--r);border:1.5px solid var(--e2);background:rgba(255,255,255,.6);font:inherit;font-size:14.5px;color:var(--ink);outline:none;margin-top:16px;box-shadow:0 0 0 4px rgba(61,78,168,.1)';
-    this.before(input);
-    input.focus();
-    let closed=false;
-    const finish=keep=>{
-      if(closed)return;
-      closed=true;
-      const val=input.value.trim();
-      if(keep&&val){
-        input.before(createItem(val));
-        if(listName){store.added[listName].push(val);save();}
-        showToast('Hinzugefügt');
-      }
-      input.remove();
-    };
-    input.addEventListener('keydown',e=>{
-      if(e.key==='Enter'){e.preventDefault();finish(true);}
-      else if(e.key==='Escape')finish(false);
-    });
-    input.addEventListener('blur',()=>setTimeout(()=>finish(true),80));
-  });
-}
-
-document.querySelectorAll('.add').forEach(btn=>{
-  const col=btn.closest('.col');if(!col)return;
-  const tab=col.dataset.tab;
-  if(tab==='einkauf')return;
-  if(tab==='essen')setupAdd(btn,'Gericht eingeben',v=>{
-    const d=document.createElement('div');d.className='mealrow';
-    const dl=document.createElement('div');dl.className='dl';
-    dl.textContent=dayAbbr[(new Date().getDay()+6)%7];
-    const g=document.createElement('div');g.className='g';g.textContent=v;
-    d.appendChild(dl);d.appendChild(mkThumb('·','linear-gradient(150deg,#E4E8EF,#C3CAD6)'));d.appendChild(g);
-    return d;
-  },'essen');
-  else if(tab==='vorrat')setupAdd(btn,'Vorrat eingeben',v=>{
-    const d=document.createElement('div');d.className='stock';
-    d.appendChild(mkThumb('·','linear-gradient(150deg,#E4E8EF,#C3CAD6)',true));
-    const g=document.createElement('span');g.className='g';
-    g.appendChild(document.createTextNode(v));
-    const s=document.createElement('small');s.textContent='gerade hinzugefügt';
-    g.appendChild(s);d.appendChild(g);
-    return d;
-  },'vorrat');
-});
-
-// === Kindmodus starten ===
-const startBtn=document.querySelector('.start');
-if(startBtn)startBtn.addEventListener('click',()=>showToast('Kindmodus: PIN erforderlich — noch nicht eingerichtet'));
-
 // === Mehr menu items ===
 document.querySelectorAll('.mrow').forEach(r=>{
   r.addEventListener('click',()=>{
     const label=r.querySelector('.g').childNodes[0].textContent.trim();
     if(label==='Kalender verbinden'){go('kalender');return;}
     if(label==='Daten'){go('daten');return;}
-    if(label==='Version'){showToast('v11 · Budget, mehrere Fenster');return;}
+    if(label==='Version'){showToast('v12 · Eigene Listen für Schule und Küche');return;}
     if(label==='Personen und Farben'){go('personen');return;}
     if(label==='Routinen'){go('routinen');return;}
     if(label==='Einstellungen'){go('einstellungen');return;}
     const msgs={
       'Routinen':'Routinen-Verwaltung folgt',
-      'Daten':'Zuletzt gesichert: heute, '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),
       'Einstellungen':'Einstellungen folgen'
     };
     showToast(msgs[label]||label+' folgt');
@@ -4023,9 +4281,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderWeek();
   renderDay();
   renderTasks();
+  eigenUebernehmen();
+  renderEigen();
   renderHeuteKinder();
-  renderPackToday();
   restore();
+  renderPackToday();
   markNow();
   applyPhotos();
   renderRewards();
@@ -4262,6 +4522,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(naechst)satz+=(gesamt&&offen?' – ':' ')+(laeuft?'gerade läuft <b>':'um '+naechst.s+' <b>')+esc(naechst.t)+'</b>'+(rest>1?', danach noch '+(rest-1)+(rest-1===1?' Termin':' Termine'):'')+'.';
     else satz+=(gesamt&&offen?'.':'')+' Keine Termine mehr heute.';
     var fahr=0;for(var i=0;i<7;i++){var d=new Date(jetzt);d.setDate(d.getDate()+i);eventsOn(isoDay(d)).forEach(function(e){if(e.open&&!e.drive)fahr++;});}
+    var ab=isoDay(jetzt),bis=isoDay(addDays(jetzt,6));eigListe('fahrt').forEach(function(x){if(!x.wer&&x.d>=ab&&x.d<=bis)fahr++;});
     var chips='';
     if(fahr)chips+='<button type="button" class="fp-chip" data-go="woche" style="--c:var(--k2)"><i></i>'+fahr+'× Fahrdienst offen</button>';
     if(store.cart&&store.cart.length)chips+='<button type="button" class="fp-chip" data-go="kueche" style="--c:var(--e1)"><i></i>'+store.cart.length+' auf dem Zettel</button>';
@@ -4943,6 +5204,23 @@ h2{font-family:"Archivo",sans-serif;font-size:calc(15px * var(--fs));font-weight
 html[data-himmel-dunkel] .date,html[data-himmel-dunkel] .date strong{color:#F4F7FB;text-shadow:0 1px 12px rgba(0,10,30,.35)}
 .budin input::placeholder{color:var(--ink-soft);opacity:1}
 .kperson .av span{font-size:calc(17px * var(--fs))}
+/* Reiter liegen am Handy auf dem Himmel: deckender Grund statt durchsichtig */
+html[data-himmel-dunkel] .seg,html[data-himmel-dunkel] .segk{background:var(--surface)}
+/* Eigene Listen (26.12.2026): Beispiele sind gekennzeichnet und weichen dem ersten eigenen Eintrag */
+[data-bsp][hidden],[data-eigen][hidden],#ablauf[hidden],#heuteEssen[hidden]{display:none!important}
+.panel[data-bsp]::before,.pack [data-bsp]::before,.kperson [data-bsp]::before{content:"Beispiel";display:block;font-size:calc(11.5px * var(--fs));color:var(--ink-soft);margin-bottom:9px}
+.pack [data-bsp]::before,.kperson [data-bsp]::before{color:rgba(255,255,255,.85);margin:10px 0 6px}
+[data-eigen]>.panel{margin-bottom:10px}
+[data-eigen]>.add{margin-bottom:14px;padding:12px}
+.eigz{cursor:pointer}
+.eigleer{font-size:calc(14px * var(--fs));color:var(--ink-soft);margin:0 0 10px}
+.pack .eigleer,.kperson .eigleer{color:rgba(255,255,255,.85);margin-top:12px}
+.eigstift{flex:none;width:34px;height:34px;margin:-6px -6px -6px 0;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}
+.pack .add,.kperson .add{margin:12px 0 0;border-color:rgba(255,255,255,.5)!important;color:#fff}
+.pack .eigrest{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pack .eigrest button{font:inherit;font-size:calc(13px * var(--fs));padding:8px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+#eigFelder label{display:block;margin-top:12px;font-size:calc(13px * var(--fs));color:var(--ink-soft)}
+#eigFelder .askinput{margin-top:5px;min-width:0;-webkit-appearance:none;appearance:none}
 
 </style>
 </body>

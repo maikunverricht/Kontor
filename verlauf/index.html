@@ -314,6 +314,10 @@ html header.kopf h1{font-weight:400;letter-spacing:-.02em;font-variation-setting
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
+<style>
+/* Am Handy steht das Band „Beispieldaten“ unter dem Kopf statt über dem Inhalt (26.12.2026) */
+@media (max-width:760px){.wrap .wbb{position:static;margin:0 0 12px;width:max-content;box-shadow:none}}
+</style>
 <!-- Himmel im Kopfband, eine Quelle für Kontor und alle Werkzeuge -->
 <script src="../himmel/himmel.js" defer></script>
 <link rel="stylesheet" href="../himmel/form.css">
@@ -380,11 +384,14 @@ html header.kopf h1{font-weight:400;letter-spacing:-.02em;font-variation-setting
       { t:n - 2*d - 5*h, w:'Notizbuch', a:'notiz', x:'Rückfrage Werk zur Dosiermenge' }
     ];
   }
+  /* Band „Beispieldaten“ am Handy in den Seitenfluss holen, damit es nichts verdeckt (26.12.2026) */
+  function bandPlatz(){ var b = document.querySelector('body > .wbb'), k = document.querySelector('main > .unter'); if (b && k && matchMedia('(max-width:760px)').matches) k.after(b); }
   function lesen(){
     var a = echt();
     BSP = !BSP_AUS && !a.some(function(e){ return e && e.a !== 'geoeffnet'; });
     if (window.WBBeispiel) WBBeispiel.setzen(BSP, { text:'erfundener Arbeitstag · echte Meldungen der Werkzeuge ersetzen ihn',
       leeren:function(){ BSP_AUS = true; werkzeugeFuellen(); zeichnen(); } });
+    bandPlatz();
     return BSP ? a.concat(beispiel()) : a;
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }

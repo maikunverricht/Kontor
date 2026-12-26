@@ -316,6 +316,10 @@ html .pill{display:inline-flex;align-items:center}
 })();
 /* ═══ WBBeispiel-Ende ═══ */
 </script>
+<style>
+/* Am Handy steht das Band „Beispieldaten“ unter dem Kopf statt über dem Inhalt (26.12.2026) */
+@media (max-width:760px){.wrap .wbb{position:static;margin:0 0 12px;width:max-content;box-shadow:none}}
+</style>
 <!-- Himmel im Kopfband, eine Quelle für Kontor und alle Werkzeuge -->
 <script src="../himmel/himmel.js" defer></script>
 <link rel="stylesheet" href="../himmel/form.css">
@@ -330,7 +334,7 @@ html .pill{display:inline-flex;align-items:center}
     <a class="pill" href="../verlauf/" style="text-decoration:none;color:inherit">Verlauf</a>
     <button class="pill" type="button" id="bTheme" aria-label="Hell oder dunkel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   </header>
-  <p class="unter">Eine ID, einen Namen oder ein Stichwort eingeben – z. B. WI-104, eine FC, ein Signal, ein Testfall oder eine Anforderung. Gesucht wird in allem, was die Werkzeuge auf diesem Gerät ablegen.</p>
+  <p class="unter">Eine ID, einen Namen oder ein Stichwort eingeben – z. B. WI-104, eine FC, ein Signal, ein Testfall oder eine Anforderung. Gesucht wird in allem, was die Produktiv-Werkzeuge auf diesem Gerät ablegen. Rechnungen, Zeiten und Termine aus „Meine Firma“ sind nicht dabei.</p>
 
   <div class="suchfeld glass" role="search">
     <input type="search" id="q" placeholder="Suchen …" aria-label="In allen Werkzeugen suchen" autocomplete="off" spellcheck="false">
@@ -427,6 +431,8 @@ html .pill{display:inline-flex;align-items:center}
   }
 
   var INDEX = [], STAND = {};
+  /* Band „Beispieldaten“ am Handy in den Seitenfluss holen, damit es nichts verdeckt (26.12.2026) */
+  function bandPlatz(){ var b = document.querySelector('body > .wbb'), k = document.querySelector('main > .unter'); if (b && k && matchMedia('(max-width:760px)').matches) k.after(b); }
   function aufbauen(){
     INDEX = []; STAND = {};
     QUELLEN.forEach(function(q){
@@ -457,6 +463,7 @@ html .pill{display:inline-flex;align-items:center}
     }
     if (window.WBBeispiel) WBBeispiel.setzen(BSP, { text:'erfundene Stände aus sechs Werkzeugen · such z. B. „SCRDos“',
       leeren:function(){ BSP_AUS = true; frisch(); } });
+    bandPlatz();
   }
   var BSP = false, BSP_AUS = false;
   var BEISPIEL = [

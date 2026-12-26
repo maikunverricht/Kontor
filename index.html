@@ -1964,7 +1964,8 @@ function ensureLoaded(t){
 const SICHERN_NIE = /^wb-(lizenz|signal)$/i;
 const ALLGEMEIN = /^wb-(theme|cockpit-theme|kontor-.+)$/i;
 /* Seit 23.12.2026: was ohne Lizenz nutzbar ist, wird auch ohne Lizenz wieder geladen. */
-const FREI_LADEN = /^(familienplan|wb-(budgetplaner|schnellnotiz|firma-ansicht))/i;
+/* Prozessbuch, Contribution, Suche und Verlauf laufen ohne Lizenz (seit 26.12.2026 hier eingetragen). */
+const FREI_LADEN = /^(familienplan|wb-(budgetplaner|schnellnotiz|firma-ansicht|prozessbuch|contribution|verlauf|suche))/i;
 const SICHERBAR = /^(wb-|stempeluhr|noteos|familienplan)/i;
 function kennungVonSchluessel(k){
   if (ALLGEMEIN.test(k) || FREI_LADEN.test(k)) return '';
@@ -2347,11 +2348,15 @@ async function sicherungEinspielen(text){
     const darf = await ladeErlaubnis();
     const dbs = SG_DBS.filter(q => o.datenbanken && o.datenbanken[q.db] && typeof o.datenbanken[q.db] === 'object');
     const dbJa = dbs.filter(q => !q.darf || darf(q.darf));
-    const keys = alle.filter(darf), weg = alle.length - keys.length + dbs.length - dbJa.length;
+    const keys = alle.filter(darf);
+    /* Zwei Gründe auseinanderhalten: keine Lizenz, oder der Bestand gehört zu einem Werkzeug außerhalb des Kontors */
+    const fremd = alle.filter(k => kennungVonSchluessel(k) === null).length;
+    const weg = alle.length - keys.length - fremd + dbs.length - dbJa.length;
     if (!keys.length && !dbJa.length) { fxHinweis(alle.length ? 'Für die Bestände in dieser Sicherung fehlt die Lizenz.' : 'Die Sicherung ist leer.'); return; }
     if (!confirm((keys.length + dbJa.length) + ' Bestände aus der Sicherung vom ' + String(o.exportiert || '?').slice(0, 10)
         + ' einspielen?\nBestehende Bestände gleichen Namens werden überschrieben.'
-        + (weg ? '\n' + weg + ' Bestände ohne Lizenz werden übersprungen.' : ''))) return;
+        + (weg ? '\n' + (weg === 1 ? '1 Bestand wird' : weg + ' Bestände werden') + ' übersprungen, weil die Lizenz fehlt.' : '')
+        + (fremd ? '\n' + (fremd === 1 ? '1 Bestand gehört' : fremd + ' Bestände gehören') + ' zu Werkzeugen außerhalb des Kontors und ' + (fremd === 1 ? 'bleibt unverändert.' : 'bleiben unverändert.') : ''))) return;
     /* Erst die Datenbanken: schlägt dort etwas fehl, bleibt der übrige Stand unberührt. */
     for (const q of dbJa) await sgDbSchreiben(q, o.datenbanken[q.db]);
     keys.forEach(k => {
@@ -4013,6 +4018,8 @@ if (byId[startId]) {
     + 'html[data-theme="light"] .wbs-feld button.k{border-color:rgba(17,28,44,.2)}html[data-theme="light"] .wbs-feld a{color:#0F6E5E}'
     + 'html[data-theme="light"] .wbs-letzte{border-color:rgba(17,28,44,.1)}html[data-theme="light"] .wbs-kreis{--c:#C98A0C}'
     + '@media (prefers-color-scheme: light){html:not([data-theme]) .wbs-knopf{background:rgba(255,255,255,.85);color:#8A5A00}html:not([data-theme]) .wbs-feld{background:rgba(248,250,252,.94);color:#111923}html:not([data-theme]) .wbs-scheibe{background:rgba(255,255,255,.92)}}'
+    /* Am Handy so schmal wie der Seitenrand, damit die Lasche nichts verdeckt; die Tippfläche ist größer */
+    + '@media (max-width:720px){.wbs-knopf{width:18px;height:52px;border-radius:9px 0 0 9px;padding:0}.wbs-knopf svg{width:13px;height:13px}.wbs-knopf::after{content:"";position:absolute;inset:-4px 0 -4px -8px}.wbs-knopf b{left:-10px}}'
     + '@media (max-width:720px){.wbs-kopf small:first-of-type{display:none}.wbs-feld{--r:112px}.wbs-werk{grid-template-columns:1fr}.wbs-mitte{order:-1;display:grid;place-items:center}'
     + '.wbs-bogen{height:auto;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px}.wbs-bt{display:none}'
     + '.wbs-pt{position:static;transform:none!important;filter:none!important;opacity:1!important;flex:none;width:auto;max-width:200px;scroll-snap-align:center;border:1px solid rgba(167,177,188,.3)}'

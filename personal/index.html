@@ -99,6 +99,7 @@ h1,h2,h3,p{margin:0}
 .tun{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;min-width:200px}
 .v .zusatz{grid-column:1/-1;display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center}
 .zusatz:empty{display:none}
+.zusatz .pill{max-width:100%;white-space:normal;text-align:left;padding-top:6px;padding-bottom:6px}
 .marke{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;background:var(--karte);box-shadow:inset 0 0 0 1px var(--linie);color:var(--t2)}
 .marke.warn{background:var(--gold-g);color:var(--gold);box-shadow:none}
 .marke.rot{background:var(--rot-g);color:var(--rot);box-shadow:none}
@@ -379,7 +380,9 @@ function schonBezahlt(v){ return Math.max(0, ...D.vorgaenge.filter(x => x !== v 
 function letzterMonat(){ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return isoTag(d).slice(0, 7); }
 function fehlende(){
   const ym = letzterMonat();
-  return D.leute.filter(p => p.aktiv && p.zettel && (!p.eintritt || p.eintritt.slice(0, 7) <= ym) && (!p.austritt || p.austritt.slice(0, 7) >= ym)
+  /* Ohne Eintrittsdatum zählt, seit wann jemand hier geführt wird: vorher kann kein Stundenzettel fehlen. */
+  const ab = p => (p.eintritt || p.angelegt || '').slice(0, 7);
+  return D.leute.filter(p => p.aktiv && p.zettel && ab(p) <= ym && (!p.austritt || p.austritt.slice(0, 7) >= ym)
     && !D.vorgaenge.some(v => v.personId === p.id && v.monat === ym));
 }
 function zeichnen(){
@@ -426,7 +429,7 @@ function ablaufHtml(){
   const offen = D.vorgaenge.filter(v => v.status !== 'fertig').sort(sort), fertig = D.vorgaenge.filter(v => v.status === 'fertig').sort(sort);
   const bereit = offen.filter(v => v.status === 'eingereicht' && v.personId), fehlt = fehlende();
   let h = '';
-  if (fehlt.length) h += '<section class="karte"><div class="bkopf"><h2>Stundenzettel ' + monatDe(letzterMonat()) + ' fehlt noch</h2></div><div class="zusatz" style="display:flex">'
+  if (fehlt.length) h += '<section class="karte"><div class="bkopf"><h2>Stundenzettel ' + monatDe(letzterMonat()) + ' fehlt noch</h2></div><div class="zusatz" style="display:flex;flex-wrap:wrap;gap:8px">'
     + fehlt.map(p => '<button type="button" class="pill still" data-tat="hand" data-id="' + esc(p.id) + '">' + esc(p.name) + ' · Stunden eintragen</button>').join('') + '</div></section>';
   h += '<section class="karte"><div class="bkopf"><h2>Offene Abrechnungen</h2><span class="sp"></span>'
     + (bereit.length > 1 ? '<button type="button" class="pill haupt" data-tat="alleUebergeben">Alle ' + bereit.length + ' an Buchführer geben</button>' : '')
@@ -506,7 +509,7 @@ function dlgPerson(id, vorgabe, danach){
     if (E.austritt.value && E.eintritt.value && E.austritt.value < E.eintritt.value) return 'Der Austritt liegt vor dem Eintritt.';
     const neu = { id:id || uid(), name, art:E.art.value, lohn, lohnart:E.lohnart.value, stunden, iban:E.iban.value.replace(/\s/g, '').toUpperCase(),
       eintritt:E.eintritt.value, austritt:E.austritt.value, zettel:E.zettel.checked, aktiv:E.aktiv.checked };
-    if (id) Object.assign(person(id), neu); else D.leute.push(neu);
+    if (id) Object.assign(person(id), neu); else D.leute.push(Object.assign(neu, { angelegt:isoTag(new Date()) }));
     D.vorgaenge.forEach(v => { if (!v.personId && gleich(v.name, name)) v.personId = neu.id; });
     if (danach) danach(neu);
     sichern(); zeichnen();

@@ -5,6 +5,7 @@
    2. Knopf mit Fortschritt: WBBewegung.fortschritt(knopf) – setze(0…100), fertig(), abbruch().
    3. Gleitende Auswahl in Umschaltern und in der Navigation.
    4. Menüs wachsen aus dem Knopf, der sie öffnet.
+   5. Esc in einem Formular mit Eingaben fragt erst nach, statt sie still zu verwerfen.
    Nachgebende Schalter stehen als reiner Stil in form.css. „Bewegung reduzieren“ wird beachtet.
    Einbinden vor </head>: <script src="../Kontor/himmel/bewegung.js" defer></script> */
 (function(){
@@ -55,6 +56,14 @@
     if (!b || frei === b || e.detail === 0) return;                                     // detail 0: Tastatur oder Vorlesehilfe
     e.preventDefault(); e.stopImmediatePropagation();
     if (!b.dataset.wbGerade) hinweis(b);
+  }, true);
+
+  /* ── 5. Esc verwirft Eingaben nicht still ── */
+  function dialogVon(e){ var d = e.target.closest && e.target.closest('dialog[open]'); return d && d.querySelector('form [type="submit"],form button.primary,.dfuss .primaer') ? d : null; }
+  ['input', 'change'].forEach(function(n){ addEventListener(n, function(e){ var d = e.isTrusted && dialogVon(e); if (d) d.dataset.wbEingabe = '1'; }, true); });
+  addEventListener('close', function(e){ if (e.target.dataset) delete e.target.dataset.wbEingabe; }, true);
+  addEventListener('cancel', function(e){
+    if (e.target.nodeName === 'DIALOG' && e.target.dataset.wbEingabe && !window.confirm('Eingaben verwerfen?')) e.preventDefault();
   }, true);
 
   /* ── 2. Knopf mit Fortschritt ── */

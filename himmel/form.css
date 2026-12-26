@@ -63,8 +63,14 @@ html .su-seg button.an,html .su-seg button[aria-selected="true"],html .rb-richtu
 /* ── Balken: gewölbt statt flach ── */
 
 /* ── Fingertauglich: auf Touch-Geräten mindestens 40 px ── */
-@media (pointer:coarse){html .pill.sm,html button.ghost{min-height:40px}html .icon-btn.sm{min-width:40px}}
+@media (pointer:coarse){html .pill.sm,html .pill.klein,html button.ghost,html .ofilter button,html button.del{min-height:40px}html .icon-btn.sm,html button.ghost,html button.del{min-width:40px}}
 }
+/* iOS vergrößert die Seite beim Tippen in Felder unter 16 px und bleibt danach vergrößert */
+@media (pointer:coarse){
+  html :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),select,textarea){font-size:16px!important}
+}
+/* Kleinschrift im Dunkeln: der Wert in den Werkzeugen (3,6 : 1) ist zu schwach */
+:root:root[data-theme="dark"]{--k-tinte-3:#9AA7B7;--text-3:#9AA7B7}
 @media (prefers-reduced-motion:reduce){html .pill,html .btn-main,html .btn-primary,html .fa-orb-knopf{transition:none!important}}
 
 /* ═══ Bewegung (Ablauf in bewegung.js) ═══ */
