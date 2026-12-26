@@ -710,6 +710,10 @@ html[data-theme="light"]{--glasFenster:rgba(255,255,255,.42);--glasLicht:rgba(25
   .leiste .sprung button .kurz{display:block;white-space:nowrap}
   .leiste .sprung button[aria-selected="true"]{color:var(--geld);border-top-color:var(--geld);background:color-mix(in srgb,var(--geld) 10%,transparent)}
   .lasche{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+  /* Geschlossen so schmal wie der Seitenrand, damit nichts darunter verschwindet; die Tippfläche ist breiter (26.12.2026) */
+  .lasche[aria-expanded="false"]{padding:10px 0;width:18px;font-size:11.5px;letter-spacing:.02em}
+  .lasche[aria-expanded="false"] svg,.lasche[aria-expanded="false"] b{display:none}
+  .lasche[aria-expanded="false"]::after{content:"";position:absolute;inset:-6px -10px}
   .toast{bottom:calc(env(safe-area-inset-bottom) + 76px)}
   table.karten,table.karten tbody,table.karten tfoot{display:block;width:100%}
   table.karten thead{display:none}
@@ -1032,7 +1036,7 @@ html .satz h2{font-weight:400;letter-spacing:-.02em;font-variation-settings:norm
       </section>
       <section class="karte glass breit">
         <h2>Feste Kosten nach Kategorie</h2>
-        <p class="sub" id="fixSub">Wiederkehrende Abbuchungen, je Kategorie zusammengefasst und auf den Monat gerechnet – darunter an wen.</p>
+        <p class="sub" id="fixSub">Wiederkehrende Abbuchungen, je Kategorie zusammengefasst und auf den Monat gerechnet – darunter an wen. Die Fixkosten im Budget können davon abweichen: Dort zählt alles Regelmäßige, das in dem einen Monat wirklich abgeht.</p>
         <div class="scroll" id="dFix"></div>
       </section>
       <section class="karte glass">
@@ -1542,8 +1546,15 @@ html .satz h2{font-weight:400;letter-spacing:-.02em;font-variation-settings:norm
         var z = ref ? ref.e.r - ref.s.r : -1;
         return z > best.z ? { n:n, z:z } : best;
       }, { n:MAPPE.SheetNames[0], z:-1 }).n;
+      /* Stand vorher merken: passt die neue Datei nicht zu den bisherigen Buchungen, wird gefragt (26.12.2026) */
+      var alt = ALLE.length ? { S:Object.assign({}, S), n:ALLE.length, z:spanne(), name:S.datei && S.datei.name } : null;
       S.datei = { name:f.name, zeit:Date.now(), blaetter:MAPPE.SheetNames.slice(0, 40), csv:info };
       blattLaden(blatt, true);
+      if (alt && !passtZu(alt, f.name)) {
+        S = alt.S; MAPPE = null; allesNeu();
+        toast('Nichts geändert – die ' + alt.n + ' bisherigen Buchungen bleiben.');
+        return;
+      }
       /* Nur aufklappen, wenn die Zuordnung nicht von selbst klappt oder die Prüfung etwas findet –
          dann auch die Einstellungen öffnen, damit die Hinweise nicht übersehen werden. */
       var warn = PRUEF.filter(function(p){ return p.a === 'warn'; }).length;
@@ -1551,6 +1562,16 @@ html .satz h2{font-weight:400;letter-spacing:-.02em;font-variation-settings:norm
       if (warn && ALLE.length && $('#einstPanel').hidden && !$('#bEinst').hidden) $('#bEinst').click();
     };
     rd.readAsArrayBuffer(f);
+  }
+
+  /* Zeitraum der eingelesenen Buchungen als [erster, letzter Monat] */
+  function spanne(){ var a = '', b = ''; ALLE.forEach(function(x){ if (!a || x.m < a) a = x.m; if (!b || x.m > b) b = x.m; }); return [a, b]; }
+  /* Eine Fortschreibung (gleicher Beginn, mindestens so viele Buchungen) läuft ohne Rückfrage durch. */
+  function passtZu(alt, name){
+    var z = spanne(), mon = function(p){ return p[0] === p[1] ? p[0] : p[0] + ' bis ' + p[1]; };
+    if (ALLE.length >= alt.n && z[0] <= alt.z[0] && z[1] >= alt.z[1]) return true;
+    return confirm((ALLE.length ? '„' + name + '“ enthält ' + ALLE.length + (ALLE.length === 1 ? ' Buchung' : ' Buchungen') + ' (' + mon(z) + ').' : 'In „' + name + '“ wurden keine Buchungen erkannt.')
+      + '\n\nBisher sind ' + alt.n + ' Buchungen (' + mon(alt.z) + ')' + (alt.name ? ' aus „' + alt.name + '“' : '') + ' geladen. Sie werden ersetzt, nicht ergänzt.\n\nWirklich ersetzen?');
   }
 
   /* ───────── CSV lesen (04.12.2026) ─────────
@@ -2239,7 +2260,7 @@ html .satz h2{font-weight:400;letter-spacing:-.02em;font-variation-settings:norm
       ['Saldo', eur0(saldo), saldo >= 0 ? 'übrig im Zeitraum' : 'mehr ausgegeben als eingenommen'],
       ['Sparquote', proz(quote), M.filter(function(r){ return r.saldo >= 0; }).length + ' von ' + M.length + ' Monaten im Plus'],
       ['Größte Kategorie', kat ? esc(kat.k) : '–', kat ? eur0(kat.s) + ' · ' + proz(kat.s / (aus || 1)) + ' der Ausgaben' : ''],
-      ['Feste Kosten', eur0(fixM), fix.length + ' wiederkehrende Zahlungen je Monat'],
+      ['Feste Kosten', eur0(fixM), fix.length + ' wiederkehrende Zahlungen, im Schnitt je Monat'],
       ['Trend', trend ? (trend.indexOf('steigen') >= 0 ? '▲' : trend.indexOf('sinken') >= 0 ? '▼' : '◆') + ' ' + (trend.match(/[\d.]+\s?€/) || [''])[0] : '–', trend || 'ab vier Monaten']
     ];
     $('#kpis').innerHTML = K.map(function(k){ return '<div class="kpi"><span>' + (k[3] ? '<i style="background:' + k[3] + '"></i>' : '') + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join('');

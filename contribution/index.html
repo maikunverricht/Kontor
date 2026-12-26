@@ -216,6 +216,7 @@ table.t th{font-size:11px;color:var(--text-3);font-weight:700;text-transform:upp
 @media (max-width:640px){
   .buehne{grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px}
   .gespraech{justify-content:center}
+  .buehne>*,.gespraech label{min-width:0;max-width:100%}.gespraech select{min-width:0;max-width:100%;text-overflow:ellipsis}
   .ring{width:100px;height:100px}
   .car .drei,.ziel .felder,.kern,.erfolg3,.zweisp{grid-template-columns:1fr}
   .car .zwei{grid-template-columns:1fr}
@@ -354,6 +355,8 @@ html body>div>.wbl-band.wbl-still{margin-left:clamp(14px,2.4vw,36px);margin-righ
   html .wbl-band:not(.wbl-ok) .wbl-sp{display:none}
   html .wbl-band:not(.wbl-ok) .wbl-btn{display:flex;width:fit-content;margin-top:10px}
 }
+/* Am Handy steht das Band „Beispieldaten“ unter dem Kopf statt über dem Inhalt (26.12.2026) */
+@media (max-width:760px){.wrap .wbb{position:static;margin:12px 0;width:max-content;box-shadow:none}}
 /* Goldene und türkise Schrift auf Weiß dunkler, damit sie lesbar bleibt */
 html[data-theme="light"]{--k-gold-text:#8A5A00}
 html:root[data-theme="light"]{--teal:#1B7F70;--accent2:#1B7F70}
@@ -590,7 +593,8 @@ function beispiel(){
 if(!S||!Array.isArray(S.gespraeche)||!S.gespraeche.length){S=beispiel();BSP=true;}
 function bspBand(){if(window.WBBeispiel)WBBeispiel.setzen(BSP,{text:'erfundenes, ausgefülltes Gespräch · wird nicht gespeichert',
   leeren:function(){BSP=false;S={gespraeche:[leer()],akt:null,tagebuch:[]};S.akt=S.gespraeche[0].id;speichern(true);zeichne();toast('Eigenes Gespräch begonnen');}});
-  var b=document.querySelector('.wbb [data-wbb="leeren"]');if(b){b.textContent='Eigenes Gespräch beginnen';b.title='';}}
+  var b=document.querySelector('.wbb [data-wbb="leeren"]');if(b){b.textContent='Eigenes Gespräch beginnen';b.title='';}
+  var bd=document.querySelector('body > .wbb'),nav=document.querySelector('.wrap > .nav');if(bd&&nav&&matchMedia('(max-width:760px)').matches)nav.after(bd);}
 if(!Array.isArray(S.tagebuch))S.tagebuch=[];
 /* Seit 21.11.2026: alte Gespräche (Felder können/machen/sollten …) auf den Leitfaden übertragen */
 S.gespraeche.forEach(function(g){
