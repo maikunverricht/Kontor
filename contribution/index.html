@@ -407,6 +407,7 @@ html .buehne::before{display:none}
       'padding:7px 8px 7px 14px;border-radius:999px;font:600 12.5px/1.25 var(--display,system-ui,sans-serif);' +
       'color:#1A1204;background:var(--amber,var(--accent,#F2B33D));' +
       'box-shadow:0 10px 30px -10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--amber,var(--accent,#F2B33D)) 28%,transparent)}' +
+      '.wbb.wbb-weich{transition:bottom .35s cubic-bezier(.2,.8,.2,1)}@media (prefers-reduced-motion:reduce){.wbb.wbb-weich{transition:none}}' +
       '.wbb .wbb-p{width:8px;height:8px;border-radius:50%;background:#1A1204;flex:none;animation:wbbP 1.8s ease-in-out infinite}' +
       '.wbb b{letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}' +
       '.wbb .wbb-t{font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:min(30vw,380px)}' +
@@ -438,6 +439,49 @@ html .buehne::before{display:none}
     });
     document.body.appendChild(el);
   }
+  /* Seit 26.12.2026 (Testfälle, Maik): das Band verdeckt keinen Knopf. Es steht unten links; liegt dort etwas
+     Bedienbares, das man nicht wegscrollen kann, rückt es nach oben bis zur ersten freien Stelle (höchstens halbe
+     Fensterhöhe, sonst dorthin, wo es am wenigsten verdeckt) und kehrt zurück, sobald unten wieder frei ist. */
+  var uhr = 0, RASTER = 8, BEDIEN = 'button,a[href],input,select,textarea,summary,label,[tabindex="0"],[role=slider],[role=status],[role=alert],[role=button],[role=tab],[role=link],[role=menuitem],[role=switch],[role=checkbox]';
+  function bedienbar(e, oben) {
+    var z = e.closest(BEDIEN) || (getComputedStyle(e).cursor === 'pointer' ? e : null);
+    if (!z || el.contains(z)) return false;
+    var r = z.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * .2) return false;
+    for (var p = z; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      var s = getComputedStyle(p); if (s.position === 'fixed') return true;
+      if (p !== z && /auto|scroll/.test(s.overflowY) && p.scrollHeight - p.clientHeight - p.scrollTop > r.bottom - oben) return false;
+    }
+    var d = document.scrollingElement || document.documentElement;
+    if (/hidden|clip/.test(getComputedStyle(document.body).overflowY + getComputedStyle(document.documentElement).overflowY)) return true;
+    return d.scrollHeight - d.clientHeight - d.scrollTop <= r.bottom - oben;
+  }
+  function platz() {
+    if (!el || document.hidden) return;
+    var alt = el.style.bottom; el.classList.remove('wbb-weich'); el.style.bottom = '';
+    var grund = parseFloat(getComputedStyle(el).bottom) || 14, w = el.offsetWidth, h = el.offsetHeight, links = el.offsetLeft, reihen = {};
+    el.style.bottom = alt; void el.offsetHeight; el.classList.add('wbb-weich');
+    function reihe(k, oben) { /* belegte Punkte einer Zeile, je Durchgang einmal gemessen */
+      if (reihen[k] != null) return reihen[k];
+      var n = 0, y = innerHeight - k * RASTER - RASTER / 2;
+      for (var x = links + 2; x < links + w; x += 18) {
+        var l = document.elementsFromPoint(x, y);
+        for (var i = 0; i < l.length && i < 6; i++) if (!el.contains(l[i]) && bedienbar(l[i], oben)) { n++; break; }
+      }
+      return (reihen[k] = n);
+    }
+    var best = grund, wenig = Infinity;
+    for (var b = grund; b + h < innerHeight * .5 + grund; b += RASTER) {
+      var n = 0; for (var k = Math.floor((b - 3) / RASTER); k <= Math.floor((b + h + 3) / RASTER); k++) n += reihe(k, innerHeight - b - h);
+      if (n < wenig) { wenig = n; best = b; } if (!n) break;
+    }
+    var neu = best === grund ? '' : Math.round(best) + 'px'; if (neu !== alt) el.style.bottom = neu;
+  }
+  function wache(an) {
+    if (!an) { clearInterval(uhr); uhr = 0; return; }
+    if (uhr) return;
+    uhr = setInterval(platz, 900); requestAnimationFrame(platz);
+    if (!wache.an) { wache.an = true; addEventListener('resize', platz); document.addEventListener('click', function () { setTimeout(platz, 250); }, true); }
+  }
   /* Seit 18.12.2026 (Review): im Arbeitsplatz zeigt das Werkzeug kein eigenes Band mehr.
      Es meldet den Zustand nach oben; der Arbeitsplatz zeigt ihn schmal im Werkzeugkopf und
      ruft über WBBeispiel.tun('laden'|'leeren') zurück. So verdeckt nichts den Inhalt. */
@@ -455,13 +499,14 @@ html .buehne::before{display:none}
       document.documentElement.classList.toggle('wbb-an', an0);
       return;
     }
-    if (!an) { if (el) { el.remove(); el = null; } return; }
+    if (!an) { wache(false); if (el) { el.remove(); el = null; } return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setzen(an, o); }, { once: true }); return; }
     if (!el) bauen();
     var t = o.text || 'erfunden, zeigt, wofür das Werkzeug da ist · wird nicht gespeichert';
     el.querySelector('.wbb-t').textContent = t; el.title = 'Beispieldaten: ' + t;
     el.querySelector('[data-wbb="laden"]').hidden = typeof o.laden !== 'function';
     el.querySelector('[data-wbb="leeren"]').hidden = typeof o.leeren !== 'function';
+    wache(true);
   }
   window.WBBeispiel = { setzen: setzen, an: function () { return imAp ? an0 : !!el; },
     info: function () { return { an:imAp ? an0 : !!el, text:imAp ? t0 : (o.text || ''), laden:typeof o.laden === 'function', leeren:typeof o.leeren === 'function' }; },
