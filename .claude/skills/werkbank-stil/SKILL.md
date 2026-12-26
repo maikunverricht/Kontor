@@ -62,13 +62,17 @@ Immer die Variablen verwenden, nie feste Farbwerte. Die Werte stehen im Leitstan
 - **Gold** nur für Zeit (Stempeluhr) und Lizenz.
 - **Umschalter:** `.seg` oder `.tb-seg`; die aktive Wahl trägt `aria-pressed="true"` oder `aria-selected="true"`.
 - **Schrift auf dem Himmel:** Bei `html[data-himmel-dunkel]` muss sie hell sein.
-- **Tippflächen** auf Touch-Geräten mindestens 40 px hoch.
+- **Tippflächen** auf Touch-Geräten mindestens 40 px hoch, auch kleine Pillen (`form.css`).
+- **Eingabefelder** auf Touch-Geräten mit 16 px Schrift, sonst vergrößert das iPhone beim Antippen die Seite.
+- **Beispielband** am Handy im Seitenfluss unter der Einleitung, nicht schwebend über dem Inhalt.
 
 ## Bewegung
 
 - **Löschen ohne Rückweg:** Knopf gedrückt halten. Neue Löschknöpfe in `bewegung.js` in der Liste `HALTEN` eintragen.
 - **Löschen mit „Rückgängig“:** ein einfacher Tipp genügt.
 - **Rückfrage** nur, wenn sie Folgen nennt, zum Beispiel „samt 3 Aufträgen“.
+- **Esc bei angefangener Eingabe** fragt „Eingaben verwerfen?“ (`bewegung.js`). Ein unberührter Dialog schließt sofort.
+- **Datei ersetzt den Bestand:** vorher fragen und beide Umfänge nennen. Dateien eines anderen Werkzeugs abweisen.
 - **Längere Vorgänge:** `WBBewegung.fortschritt(knopf)` mit `setze(0…100)`, `fertig()` und `abbruch()`.
 - „Bewegung reduzieren“ immer beachten.
 
