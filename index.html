@@ -2018,6 +2018,7 @@ async function sgOrdner(neu){
 async function sgSchreiben(dir, name, text){ const f = await dir.getFileHandle(name, { create:true }), w = await f.createWritable(); await w.write(text); await w.close(); }
 /* Seit 23.12.2026: Bestände außerhalb des localStorage. Verknüpfte Dateien und Ordner (Handles) lassen sich nicht
    mitnehmen und bleiben draußen. Die Belege selbst liegen im iCloud-Ordner des Belegbuchs, nicht hier. */
+/* ImmoOS bleibt bei darf:null: Die Kachel braucht eine Lizenz, die eigenen Daten lassen sich aber immer sichern und laden. */
 const SG_DBS = [
   { db:'immotool',        lager:'daten',   name:'ImmoOS',           darf:null },
   { db:'wb-budgetplaner', lager:'kv',      name:'Budgetplaner',     darf:null },
@@ -2534,7 +2535,8 @@ const PRIVAT = [
     zahl:() => { const d = WB.lesen('wb-budgetplaner-stand'); const n = d && Array.isArray(d.ueber) ? d.ueber.length : 0;
       return n ? { n, rot:true, titel:n + (n === 1 ? ' Kategorie' : ' Kategorien') + ' über Budget: ' + d.ueber.join(', ') } : null; },
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M10 16V8M14 16v-6M18 16V5"/><circle cx="18" cy="5" r="0.6" fill="currentColor"/></svg>' },
-  /* Seit 22.12.2026: Zeit für uns und ImmoOS – eigene Seiten, Daten nur auf dem Gerät, keine Lizenz nötig. */
+  /* Seit 22.12.2026: Zeit für uns und ImmoOS – eigene Seiten, Daten nur auf dem Gerät. Zeit für uns braucht keine
+     Lizenz, ImmoOS seit 27.12.2026 schon. */
   { id:'zeit-fuer-uns', name:'Zeit für uns', tag:'Adventskalender', url:'https://maikunverricht.github.io/zeit-fuer-uns/',
     desc:'Adventskalender für gemeinsame Zeit – Türchen für Türchen.', farbe:'var(--amber)',
     zeichen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>' },
@@ -2602,8 +2604,9 @@ const LIZ_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESwn5vJH6rMd87uKAXdmC4qXnI47
 const LIZ_KACHEL = { stempeluhr:['stempeluhr','personal'], noteos:['notizbuch'], kapazitaetenplaner:['kapazitaetenplaner','zeiterfassung','contribution','prozessbuch','verlauf','suche'], auswertung:['auswertung','contribution','verlauf','suche'],
   anforderungsbuch:['anforderungsbuch','prozessbuch','verlauf','suche'], funktionsentwurf:['funktionsentwurf','verlauf','suche'], schaltplan:['schaltplan','verlauf','suche'],
   codecompare:['codecompare','verlauf','suche'], testcasemanager:['testcasemanager','verlauf','suche'] };
-/* Seit 21.11.2026: Werkzeuge, die ohne Lizenz sichtbar sind (privat, keine Firmendaten). */
-const OHNE_LIZENZ = new Set(['familienplan', 'budgetplaner', 'zeit-fuer-uns', 'immoos']);
+/* Seit 21.11.2026: Werkzeuge, die ohne Lizenz sichtbar sind (privat, keine Firmendaten).
+   Seit 27.12.2026 gehört ImmoOS nicht mehr dazu: sichtbar nur mit der Kennung `immoos` oder `*`. */
+const OHNE_LIZENZ = new Set(['familienplan', 'budgetplaner', 'zeit-fuer-uns']);
 const KATALOG = [].concat(
   APPS.map(a => Object.assign({}, a, { zeichen:ZEICHEN[a.id], farbe:SYMFARBE[a.id], bereich:'firma' })),
   PRIVAT.map(a => Object.assign({}, a, { bereich:'privat' }))

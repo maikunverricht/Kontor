@@ -11,7 +11,7 @@ Live: <https://maikunverricht.github.io/Kontor/>
 - `vendor/` enthält fremde Bibliotheken, nicht bearbeiten.
 - Kein Build, kein Paketmanager, kein Server.
 - Auftragsbuch, Stempeluhr, Auftragsstatus, Terminbuch, Rechnungsbuch, Belegbuch und ImmoOS haben eigene Repos und werden eingebettet. Neue Werkzeuge in `index.html` bei `APPS` (Firma) oder `PRIVAT` eintragen.
-- Ohne Lizenz zeigt das Kontor nur den Bereich Privat. Das ist Absicht, kein Fehler.
+- Ohne Lizenz zeigt das Kontor nur den Bereich Privat. Das ist Absicht, kein Fehler. ImmoOS erscheint dort nur mit einer Lizenz, die `immoos` oder alle Werkzeuge umfasst (`OHNE_LIZENZ`); seine Daten sichert und lädt das Kontor trotzdem immer.
 - `familienplan/` ist die einzige gepflegte Fassung des Familienplaners (Schlüssel `familienplan.v1`), das Repo Familienplaner leitet nur hierher weiter. Im Code stehen keine Namen, nur `e1`, `e2`, `k1`, `k2`. Wer dort speichert, geht über `save()`, damit Änderungen aus anderen Fenstern zusammengeführt werden.
 
 ## Daten
