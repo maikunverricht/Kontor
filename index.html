@@ -1035,6 +1035,11 @@ html[data-theme="dark"] .dock-btn:hover{background:rgba(255,255,255,.12)}
 html .nav-in{-webkit-backdrop-filter:none;backdrop-filter:none}
 html .brand{max-width:min(260px,52vw)}
 html .brand b{overflow:hidden;text-overflow:ellipsis}
+html .brand b[hidden],html.wb-vorab .brand b{display:none}
+/* Firma | Privat neben dem Logo, so hoch wie Bahn und Menüknopf */
+html .nav .bereich-wahl{flex:none;height:48px;padding:4px;margin-left:-4px}
+html .nav .bereich-wahl button{height:40px;padding:0 13px;font-size:14px;-webkit-tap-highlight-color:transparent}
+html .nav .bereich-wahl button:focus-visible{outline:2px solid var(--k-blau);outline-offset:-2px}
 html .clock{display:block;margin:0 4px 0 0;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
 html .km{position:relative;width:48px;height:48px;flex:none}
 html .km-koerper{position:absolute;top:0;right:0;width:48px;height:48px;border-radius:24px;overflow:hidden;background:var(--f-blatt,var(--k-karte));color:var(--k-tinte);
@@ -1057,8 +1062,6 @@ html .km-seite{padding:0 8px 10px}
 html .km-seite[hidden]{display:none}
 html .km-kopf{display:flex;align-items:center;gap:6px;height:48px;margin:0 44px 4px 0;padding-left:4px}
 html .km-titel{padding-left:8px;font-size:15px;font-weight:600}
-html .km-kopf .bereich-wahl{height:40px;padding:4px;margin-top:6px}
-html .km-kopf .bereich-wahl button{height:32px;padding:0 16px}
 html .km-zurueck{width:40px;height:40px;padding:0 2px 3px 0;border:0;border-radius:12px;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer}
 html .km-z{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:5px 12px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html .km-z:hover,html .km-z:active,html .km-zurueck:hover{background:var(--k-mulde)}
@@ -1096,8 +1099,8 @@ html[data-theme="dark"] .km-haken path,html[data-theme="dark"] .km.fertig .km-ri
 /* Apricot-Punkt: letzte Sicherung länger als sieben Tage her */
 html .km-punkt{position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;background:#F29A5C;box-shadow:0 0 0 2.5px var(--k-karte),0 2px 5px rgba(120,60,10,.4);pointer-events:none;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.35,.5,1)}
 html .km.faellig:not(.auf):not(.laeuft) .km-punkt{transform:none}
-html .km-grund{position:fixed;inset:0;z-index:59;background:rgba(10,22,44,.16);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
-html.km-offen .km-grund{opacity:1;visibility:visible;transition-delay:0s}
+html .km-grund{position:fixed;inset:0;z-index:59;background:rgba(10,22,44,.16);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+html.km-offen .km-grund{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
 html.km-offen .nav{z-index:60}
 html.km-offen .wbs-knopf{visibility:hidden}
 @media (max-height:480px){html .km-z{min-height:40px}}
@@ -1289,7 +1292,9 @@ html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opac
 
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="#" id="home"><span class="mark" aria-hidden="true"><svg viewBox="15 5 90 102"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="64" r="18.5" fill="var(--amber,#F2B33D)"/></svg></span><b>Kontor</b></a>
+    <a class="brand" href="#" id="home" aria-label="Zur Übersicht"><span class="mark" aria-hidden="true"><svg viewBox="15 5 90 102"><path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="64" r="18.5" fill="var(--amber,#F2B33D)"/></svg></span><b>Kontor</b></a>
+    <!-- Seit 28.12.2026: der Umschalter steht anstelle der Überschrift. Gibt es nur einen Bereich, steht dort sein Name. -->
+    <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich" hidden><button type="button" data-bereich="firma" class="an" aria-pressed="true">Firma</button><button type="button" data-bereich="privat" aria-pressed="false">Privat</button></div>
     <div class="nav-r">
       <span class="clock" id="clock"></span>
       <input type="file" id="ladeDatei" accept=".json,application/json,.xlsx,.xls,.xlsm,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
@@ -1299,8 +1304,7 @@ html .ue-hilfe{position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opac
         <div class="km-koerper">
           <div class="km-inhalt" id="kmInhalt" role="group" aria-label="Menü">
             <div class="km-seite" id="kmHaupt">
-              <div class="km-kopf"><span class="km-titel" id="kmTitel">Menü</span>
-                <div class="bereich-wahl" id="bereichWahl" role="group" aria-label="Bereich"><button type="button" data-bereich="firma" class="an" aria-pressed="true">Firma</button><button type="button" data-bereich="privat" aria-pressed="false">Privat</button></div></div>
+              <div class="km-kopf"><span class="km-titel">Menü</span></div>
               <button class="km-z" id="alleSichern" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span><b>Sichern</b><small id="kmStand"></small></span></button>
               <button class="km-z" id="alleLaden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg><span><b>Laden</b><small>Sicherung oder Excel-Datei</small></span></button>
               <button class="km-z" id="xlBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.5h16M10 5v14"/></svg><span><b>Excel</b><small>Aufträge und Stunden</small></span><i class="km-pfeil" aria-hidden="true">›</i></button>
@@ -3545,10 +3549,12 @@ function bereichSetzen(b, key){
 const berWahl = $('#bereichWahl');
 berWahl.addEventListener('click', e => {
   const b = e.target.closest('[data-bereich]');
-  if (b && b.dataset.bereich !== BEREICH) { scrollTo({ top:0, behavior:'auto' }); bereichSetzen(b.dataset.bereich); setTimeout(() => kmMenue(false), 260); }
+  if (!b) return;
+  if (b.dataset.bereich === BEREICH) { $('#home').click(); return; }   /* wie das Logo: zurück zur Übersicht */
+  scrollTo({ top:0, behavior:'auto' }); bereichSetzen(b.dataset.bereich);
 });
 function bereichWahlZeigen(da){
-  berWahl.hidden = !(da.firma && da.privat); $('#kmTitel').hidden = !berWahl.hidden;
+  berWahl.hidden = !(da.firma && da.privat); $('#home b').hidden = !berWahl.hidden;
   berWahl.querySelectorAll('[data-bereich]').forEach(b => {
     const an = b.dataset.bereich === BEREICH;
     b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an));
@@ -3708,7 +3714,7 @@ const Dock = (function(){
     root.classList.toggle('im-werkzeug', (btns[i].dataset.key||'').startsWith('w:'));
     farbe();
     kugelZeigt(btns[i]);
-    /* Seit 21.11.2026: die Marke nennt den Bereich, in dem man steht. */
+    /* Die Marke nennt den Bereich, in dem man steht. Sichtbar nur, wenn es keinen Umschalter gibt. */
     const markeName=document.querySelector('#home b'); if (markeName) markeName.textContent=btns[i].dataset.marke||btns[i].getAttribute('aria-label');
     bead.setAttribute('aria-valuenow', i+1);
     bead.setAttribute('aria-valuetext', nameVon(btns[i]));
